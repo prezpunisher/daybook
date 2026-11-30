@@ -1,6 +1,97 @@
 {
  "runs": [
   {
+   "time": "2026-11-30T09:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/46405699243",
+   "kind": "premarket",
+   "universe": 2029,
+   "downloaded": 2029,
+   "aligned": 1000,
+   "market": "S&P fut -0.4% \u00b7 Nasdaq fut -0.4% \u00b7 VIX 23.7 (elevated, options pricier)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "SPY",
+    "QQQ",
+    "MU",
+    "AMD",
+    "AVGO",
+    "TSM",
+    "GEV",
+    "BE",
+    "AMAT"
+   ],
+   "picks": [
+    {
+     "ticker": "IWM",
+     "direction": "PUTS",
+     "price": 273.79,
+     "stop": 279.6,
+     "premarket": 274.76,
+     "day_chg": 0.35
+    },
+    {
+     "ticker": "NVDA",
+     "direction": "PUTS",
+     "price": 150.49,
+     "stop": 171.9,
+     "premarket": 147.11,
+     "day_chg": -2.25
+    },
+    {
+     "ticker": "AAPL",
+     "direction": "CALLS",
+     "price": 358.54,
+     "stop": 333.0,
+     "premarket": 358.28,
+     "day_chg": -0.07
+    },
+    {
+     "ticker": "MSFT",
+     "direction": "PUTS",
+     "price": 492.85,
+     "stop": 540.06,
+     "premarket": 492.0,
+     "day_chg": -0.17
+    },
+    {
+     "ticker": "SNDK",
+     "direction": "PUTS",
+     "price": 94.39,
+     "stop": 133.89,
+     "premarket": 89.88,
+     "day_chg": -4.78
+    },
+    {
+     "ticker": "ORCL",
+     "direction": "PUTS",
+     "price": 107.13,
+     "stop": 128.55,
+     "premarket": 107.68,
+     "day_chg": 0.51
+    },
+    {
+     "ticker": "WMT",
+     "direction": "CALLS",
+     "price": 133.13,
+     "stop": 124.12,
+     "premarket": 133.25,
+     "day_chg": 0.09
+    },
+    {
+     "ticker": "NBIS",
+     "direction": "PUTS",
+     "price": 89.46,
+     "stop": 131.99,
+     "premarket": 88.73,
+     "day_chg": -0.82
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 160
+  },
+  {
    "time": "2026-11-27T16:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/46064040734",
@@ -10765,7 +10856,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-11-27T16:15:01-05:00",
+ "last_checked": "2026-11-30T09:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

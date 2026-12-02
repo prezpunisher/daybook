@@ -1,6 +1,96 @@
 {
  "runs": [
   {
+   "time": "2026-12-02T09:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/46887263929",
+   "kind": "premarket",
+   "universe": 2062,
+   "downloaded": 2061,
+   "aligned": 789,
+   "market": "S&P fut +0.4% \u00b7 Nasdaq fut +0.4% \u00b7 VIX 19.2 (normal)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AMD",
+    "META",
+    "BE",
+    "COHR",
+    "ASML",
+    "APP",
+    "ADI",
+    "GS"
+   ],
+   "picks": [
+    {
+     "ticker": "MSFT",
+     "direction": "PUTS",
+     "price": 475.46,
+     "stop": 526.7,
+     "premarket": 478.84,
+     "day_chg": 0.71
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 180.55,
+     "stop": 145.79,
+     "premarket": 180.6,
+     "day_chg": 0.03
+    },
+    {
+     "ticker": "ORCL",
+     "direction": "PUTS",
+     "price": 109.23,
+     "stop": 128.55,
+     "premarket": 107.78,
+     "day_chg": -1.33
+    },
+    {
+     "ticker": "PANW",
+     "direction": "CALLS",
+     "price": 397.57,
+     "stop": 322.84,
+     "premarket": 390.88,
+     "day_chg": -1.68
+    },
+    {
+     "ticker": "XOM",
+     "direction": "PUTS",
+     "price": 162.11,
+     "stop": 169.23,
+     "premarket": 164.37,
+     "day_chg": 1.39
+    },
+    {
+     "ticker": "UNH",
+     "direction": "PUTS",
+     "price": 350.6,
+     "stop": 384.47,
+     "premarket": 354.7,
+     "day_chg": 1.17
+    },
+    {
+     "ticker": "JPM",
+     "direction": "PUTS",
+     "price": 324.11,
+     "stop": 339.37,
+     "premarket": 326.97,
+     "day_chg": 0.88
+    },
+    {
+     "ticker": "KO",
+     "direction": "PUTS",
+     "price": 93.98,
+     "stop": 100.33,
+     "premarket": 94.36,
+     "day_chg": 0.4
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 432
+  },
+  {
    "time": "2026-12-01T16:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/46738396439",
@@ -11701,7 +11791,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-01T16:15:01-05:00",
+ "last_checked": "2026-12-02T09:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

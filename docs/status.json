@@ -1,6 +1,85 @@
 {
  "runs": [
   {
+   "time": "2026-12-03T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/47125334531",
+   "kind": "watchlist",
+   "universe": 2062,
+   "downloaded": 2062,
+   "session": "2026-12-03",
+   "vix": 20.1,
+   "vix_text": "VIX 20.1 (elevated, options pricier)",
+   "aligned": 772,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AMD",
+    "MSFT",
+    "BE",
+    "MRNA",
+    "PANW",
+    "UNH",
+    "APP",
+    "ADI",
+    "MPWR",
+    "NET",
+    "AMGN",
+    "PWR"
+   ],
+   "skipped_thin": [
+    "AMZN (374/day)",
+    "SNDK (21/day)",
+    "ORCL (309/day)",
+    "V (29/day)",
+    "JPM (28/day)",
+    "MSTR (119/day)",
+    "ANET (48/day)",
+    "CBRS (162/day)",
+    "NXPI (26/day)",
+    "DIS (201/day)",
+    "INSM (1/day)",
+    "UBER (216/day)",
+    "IBM (49/day)",
+    "T (277/day)",
+    "RTX (57/day)",
+    "TMUS (83/day)",
+    "PM (8/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 182.3,
+     "stop": 153.9,
+     "day_chg": -0.84,
+     "contract": "Dec 11 $182.5C (8 DTE) 5.80/6.15 at 8:47 CT, OI 702, IV 52%",
+     "target": "+3% target: option ~$6.15 \u2248 stock $182.62",
+     "symbol": "PLTR261211C00182500",
+     "qty": 1,
+     "opt_avg_vol": 771,
+     "size": "max 1 contract ($615)",
+     "mid": 5.97
+    },
+    {
+     "ticker": "PFE",
+     "direction": "PUTS",
+     "price": 28.36,
+     "stop": 29.37,
+     "day_chg": -0.86,
+     "contract": "Dec 11 $28.5P (8 DTE) 0.21/0.58 at 8:48 CT, OI 5,586, IV 30% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$0.41 \u2248 stock $28.33",
+     "symbol": "PFE261211P00028500",
+     "qty": 17,
+     "opt_avg_vol": 1212,
+     "size": "max 17 contracts ($986)",
+     "mid": 0.39
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 181
+  },
+  {
    "time": "2026-12-03T09:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/47111558418",
@@ -12247,7 +12326,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-03T09:15:01-05:00",
+ "last_checked": "2026-12-03T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

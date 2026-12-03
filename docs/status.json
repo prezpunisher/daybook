@@ -1,6 +1,85 @@
 {
  "runs": [
   {
+   "time": "2026-12-03T16:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/47196600422",
+   "kind": "review",
+   "scorecard": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "symbol": "PLTR261211C00182500",
+     "label": "182.5C",
+     "alert": "8:48",
+     "quoted_mid": 5.97,
+     "entry": 5.2,
+     "entry_time": "8:49",
+     "qty": 1,
+     "vol_alert_min": 5,
+     "vol_before_alert": 42,
+     "hit3": "8:51",
+     "hit5": "8:51",
+     "hit10": "8:51",
+     "hit20": null,
+     "min3": 2,
+     "min5": 2,
+     "min10": 2,
+     "min20": null,
+     "best_in": {
+      "5": 0.192,
+      "15": 0.279,
+      "30": 0.279,
+      "60": 0.279
+     },
+     "at_alert_entry": 5.2,
+     "at_alert_hit3": "8:51",
+     "at_alert_hit20": null,
+     "best": 0.36,
+     "now": 0.048,
+     "result": 0.03,
+     "pnl": 16
+    },
+    {
+     "ticker": "PFE",
+     "direction": "PUTS",
+     "symbol": "PFE261211P00028500",
+     "label": "28.5P",
+     "alert": "8:48",
+     "quoted_mid": 0.39,
+     "entry": 0.44,
+     "entry_time": "9:04",
+     "qty": 22,
+     "vol_alert_min": 0,
+     "vol_before_alert": 0,
+     "hit3": "9:17",
+     "hit5": "9:17",
+     "hit10": "9:17",
+     "hit20": null,
+     "min3": 13,
+     "min5": 13,
+     "min10": 13,
+     "min20": null,
+     "best_in": {
+      "5": 0.0,
+      "15": 0.227,
+      "30": 0.227,
+      "60": 0.432
+     },
+     "at_alert_entry": 0.44,
+     "at_alert_hit3": "9:17",
+     "at_alert_hit20": null,
+     "best": 0.432,
+     "now": 0.159,
+     "result": 0.03,
+     "pnl": 29
+    }
+   ],
+   "result": "review sent",
+   "notified": true,
+   "seconds": 3
+  },
+  {
    "time": "2026-12-03T15:30:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/47191863106",
@@ -12335,7 +12414,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-03T15:30:01-05:00",
+ "last_checked": "2026-12-03T16:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

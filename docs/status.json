@@ -1,6 +1,105 @@
 {
  "runs": [
   {
+   "time": "2026-12-03T09:15:01-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/47111558418",
+   "kind": "premarket",
+   "universe": 2062,
+   "downloaded": 2062,
+   "aligned": 795,
+   "market": "S&P fut -0.8% \u00b7 Nasdaq fut -1.1% \u00b7 VIX 20.2 (elevated, options pricier)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AMD",
+    "META",
+    "MSFT",
+    "BE",
+    "MRNA",
+    "PANW",
+    "TXN",
+    "COHR",
+    "UNH",
+    "APP",
+    "MA",
+    "ADI",
+    "GS",
+    "ANET",
+    "MPWR",
+    "CBRS",
+    "NXPI"
+   ],
+   "picks": [
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 262.47,
+     "stop": 239.56,
+     "premarket": 258.59,
+     "day_chg": -1.48
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 183.84,
+     "stop": 153.9,
+     "premarket": 182.52,
+     "day_chg": -0.72
+    },
+    {
+     "ticker": "ORCL",
+     "direction": "PUTS",
+     "price": 107.19,
+     "stop": 127.23,
+     "premarket": 105.36,
+     "day_chg": -1.71
+    },
+    {
+     "ticker": "V",
+     "direction": "CALLS",
+     "price": 433.11,
+     "stop": 404.43,
+     "premarket": 424.5,
+     "day_chg": -1.99
+    },
+    {
+     "ticker": "JPM",
+     "direction": "PUTS",
+     "price": 325.1,
+     "stop": 339.37,
+     "premarket": 317.82,
+     "day_chg": -2.24
+    },
+    {
+     "ticker": "MSTR",
+     "direction": "PUTS",
+     "price": 83.97,
+     "stop": 102.96,
+     "premarket": 71.48,
+     "day_chg": -14.88
+    },
+    {
+     "ticker": "GE",
+     "direction": "CALLS",
+     "price": 338.16,
+     "stop": 310.36,
+     "premarket": 336.7,
+     "day_chg": -0.43
+    },
+    {
+     "ticker": "DIS",
+     "direction": "CALLS",
+     "price": 131.35,
+     "stop": 120.99,
+     "premarket": 130.45,
+     "day_chg": -0.69
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 254
+  },
+  {
    "time": "2026-12-02T16:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/46963998941",
@@ -12148,7 +12247,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-02T16:15:01-05:00",
+ "last_checked": "2026-12-03T09:15:01-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

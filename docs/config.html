@@ -81,7 +81,7 @@ th { color: var(--text-muted); font-weight: 500; font-size: 12px; }
     <div class="actions" style="margin:0"><a class="btn" href="small.html">Small account</a><a class="btn" href="index.html">← Daybook</a></div>
   </header>
 
-  <h2>Live now <span class="meta" id="liveMeta"></span></h2>
+  <h2 id="hLiveNow">Live now <span class="meta" id="liveMeta"></span></h2>
   <div class="tiles" id="liveTiles"></div>
 
   <h2>Draft <span class="meta" id="draftMeta"></span></h2>
@@ -117,7 +117,7 @@ th { color: var(--text-muted); font-weight: 500; font-size: 12px; }
     <p class="note" style="margin-top:10px">Run backtest opens a pre-filled GitHub issue in trade-advisor; submit it while signed in. A GitHub job replays the draft and posts the results below and on the issue (10 to 40 minutes). Nothing changes for the bot until you press <b>Make live</b> on a finished backtest.</p>
   </section>
 
-  <h2>Backtests <span class="meta">newest first · 1 contract per trade, real 1-minute prices from Massive</span></h2>
+  <h2 id="hBts">Backtests <span class="meta">newest first · 1 contract per trade, real 1-minute prices from Massive</span></h2>
   <div class="scroll"><table id="bts"></table></div>
 
   <h2>How it works</h2>
@@ -131,6 +131,7 @@ th { color: var(--text-muted); font-weight: 500; font-size: 12px; }
     </ol>
   </section>
 </main>
+<script src="ui.js"></script>
 <script>
 const RAW = "https://raw.githubusercontent.com/prezpunisher/trade-advisor/main/";
 const ISSUES = "https://github.com/prezpunisher/trade-advisor/issues/new";
@@ -351,7 +352,10 @@ document.addEventListener("click", async ev => {
   try { cheap = await (await fetch("https://prezpunisher.github.io/trade-advisor/cheap.json?t=" + Date.now())).json(); } catch (e) {}
   liveTiles(cheap);
   render();
-  try { backtests(await get("docs/backtests/index.json")); } catch (e) { backtests({ runs: [] }); }
+  const loadBts = async () => { try { backtests(await get("docs/backtests/index.json")); } catch (e) { backtests({ runs: [] }); } };
+  await loadBts();
+  UI.tools($("hLiveNow"), { reload: () => location.reload(), note: `strategy version ${LIVE.version}, ${LIVE.updated}` });
+  UI.tools($("hBts"), { reload: loadBts, note: "a new run shows up here when its GitHub job finishes" });
 })();
 </script>
 </body>

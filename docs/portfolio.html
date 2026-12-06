@@ -201,14 +201,14 @@ td.wrap { white-space: normal; min-width: 180px; }
   </div>
   <p class="note" id="scenNote"></p>
 
-  <h2>Four $1,000 accounts <span class="meta" id="acctMeta"></span></h2>
+  <h2 id="hAcct">Four $1,000 accounts <span class="meta" id="acctMeta"></span></h2>
   <div class="accts" id="accts"></div>
 
   <h2>Account equity <span class="meta">each account from its own start · $1,000 line dashed</span>
     <span class="seg" id="rangeSeg"><button data-v="1">1D</button><button data-v="5">1W</button><button data-v="21">1M</button><button data-v="all" class="on">All</button></span></h2>
   <div class="chartbox" id="chartBox"><div class="legend" id="legend"></div><div id="chart"></div><div class="tip" id="tip"></div></div>
 
-  <h2>Day by day <span class="meta">green/red per session · tap a day for its trades</span></h2>
+  <h2 id="hCal">Day by day <span class="meta">green/red per session · tap a day for its trades · grouped by week, older by month</span></h2>
   <div id="cal"></div>
   <div class="drill" id="drill"></div>
 
@@ -226,6 +226,7 @@ td.wrap { white-space: normal; min-width: 180px; }
 
   <footer>Simulated accounts, research only. Not your Robinhood balance and not realized brokerage P&amp;L. Nothing on this page sends a push or places an order.</footer>
 </main>
+<script src="ui.js"></script>
 <script>
 const TZ = "America/Chicago";
 const $ = id => document.getElementById(id);
@@ -342,13 +343,16 @@ function renderCalendar() {
   const all = sessionsUnion().slice().reverse();
   if (!all.length) { $("cal").innerHTML = `<div class="empty">Each session's result per account shows here once it's booked.</div>`; $("drill").innerHTML = ""; return; }
   const by = Object.fromEntries(accts().map(a => { const r = run(a.id); return [a.id, r.status === "ok" ? Object.fromEntries(r.days.map(d => [d.d, d])) : {}]; }));
-  $("cal").innerHTML = `<div class="card"><table class="cal"><thead><tr><th>Session</th>${accts().map(a => `<th class="r"><span style="color:${COLORS[a.id]}">●</span> ${esc(a.id)}</th>`).join("")}</tr></thead><tbody>
-    ${all.map(d => `<tr class="drow ${d === pickDay ? "on" : ""}" data-d="${d}"><td>${esc(fmtDay(d))}</td>${accts().map(a => {
+  const sumAcct = ds => accts().map(a => { const t = ds.reduce((x, d) => x + ((by[a.id][d] || {}).pnl || 0), 0); return `${esc(a.id)} <span class="${t > 0 ? "pos" : t < 0 ? "neg" : ""}">${money(t)}</span>`; }).join(" · ");
+  $("cal").innerHTML = UI.grouped("cal", all, { date: d => d, summary: ds => `${ds.length} session${ds.length === 1 ? "" : "s"} · ` + sumAcct(ds),
+    render: ds => `<table class="cal"><thead><tr><th>Session</th>${accts().map(a => `<th class="r"><span style="color:${COLORS[a.id]}">●</span> ${esc(a.id)}</th>`).join("")}</tr></thead><tbody>
+    ${ds.map(d => `<tr class="drow ${d === pickDay ? "on" : ""}" data-d="${d}"><td>${esc(fmtDay(d))}</td>${accts().map(a => {
       const x = by[a.id][d];
       if (!x) return `<td class="c"><span class="flag">—</span></td>`;
       if (x.flag === "no data") return `<td class="c"><span class="flag">no data</span></td>`;
       return `<td class="c ${x.pnl > 0 ? "g" : x.pnl < 0 ? "rd" : ""}">${money(x.pnl)}<div class="flag">${x.fills ? Math.round(x.fills / 2) + " trade" + (x.fills > 2 ? "s" : "") : "no trades"}${x.flag === "incomplete" ? " · incomplete" : ""}</div></td>`;
-    }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }).join("")}</tr>`).join("")}</tbody></table>` });
+  UI.wire($("cal"), "cal");
   $("cal").querySelectorAll("tr.drow").forEach(tr => tr.onclick = () => { pickDay = pickDay === tr.dataset.d ? null : tr.dataset.d; renderCalendar(); });
   if (!pickDay) { $("drill").innerHTML = ""; return; }
   $("drill").innerHTML = `<div class="card"><table><thead><tr><th>${esc(fmtDay(pickDay))}</th><th>Option</th><th class="r">Contracts</th><th class="r">Buy</th><th class="r">Sell</th><th class="r">Net</th><th class="r">Balance</th></tr></thead><tbody>
@@ -398,8 +402,9 @@ function renderLedger() {
   const r = run(ledgerAcct);
   if (r.status !== "ok") { $("ledger").innerHTML = `<div class="empty">${esc(r.reason)}</div>`; return; }
   const ts = r.trades.slice().reverse();
-  $("ledger").innerHTML = `<div class="card"><table><thead><tr><th>Signal (CT)</th><th>Trade</th><th>Option</th><th class="r">Qty</th><th class="r">Buy</th><th class="r">Sell</th><th class="r">Gross</th><th class="r hide-sm">Fees</th><th class="r hide-sm">Spread</th><th class="r">Net</th><th class="r">Balance</th><th>Exit / skip reason</th></tr></thead><tbody>
-    ${ts.map(t => { const c = cand(t.id), f = t.fees || {};
+  $("ledger").innerHTML = UI.grouped("ledger", ts, { date: t => cand(t.id).date, summary: grp => { const f = grp.filter(t => t.st === "filled"), net = f.reduce((a, t) => a + (t.net || 0), 0); return `${grp.length} signal${grp.length === 1 ? "" : "s"} · ${f.length} filled · <span class="${net >= 0 ? "pos" : "neg"}">${money(net)}</span>`; },
+    render: grp => `<table><thead><tr><th>Signal (CT)</th><th>Trade</th><th>Option</th><th class="r">Qty</th><th class="r">Buy</th><th class="r">Sell</th><th class="r">Gross</th><th class="r hide-sm">Fees</th><th class="r hide-sm">Spread</th><th class="r">Net</th><th class="r">Balance</th><th>Exit / skip reason</th></tr></thead><tbody>
+    ${grp.map(t => { const c = cand(t.id), f = t.fees || {};
       const fe = t.fees ? `ORF+OCC ${usd(f.orf)} · CAT ${usd(f.cat)} · TAF ${usd(f.taf)} · SEC ${usd(f.sec)} · commission ${usd(f.com)}` : "";
       const qt = c.quote ? `Alert quote ${c.quote.bid.toFixed(2)}/${c.quote.ask.toFixed(2)} at ${clock(c.quote.time)} (spread ${(c.quote.spread_pct * 100).toFixed(1)}%)` : "No recorded quote";
       return `<tr class="${t.st === "skipped" ? "skip" : ""}"><td>${esc(fmtShort(c.date))} ${esc(clock(c.push_hm))}</td><td>${c.dir === "CALLS" ? '<span class="pos">CALL</span>' : '<span class="neg">PUT</span>'} <b>${esc(c.ticker)}</b></td>
@@ -409,7 +414,9 @@ function renderLedger() {
         <td class="r">${t.st === "filled" ? money(t.gross) : ""}</td><td class="r hide-sm" title="${esc(fe)}">${t.st === "filled" ? money(-t.fee) : ""}</td><td class="r hide-sm">${t.st === "filled" ? (t.spr ? money(-t.spr) : '<span class="muted">—</span>') : ""}</td>
         <td class="r">${t.st === "filled" ? money(t.net) : ""}</td><td class="r">${t.bal != null ? usd(t.bal) : ""}</td>
         <td class="wrap">${t.st === "filled" ? `${esc({ target: `+${tgt}% target`, stop: `−${stp}% way out`, time: "2:50 CT exit" }[t.xr] || t.xr)}${t.amb ? ' <span class="flag">(target and stop in the same minute: counted as the stop)</span>' : ""}` : `<span class="muted">Skipped: ${esc(t.why)}</span>`}</td></tr>`; }).join("")}
-    </tbody></table></div><p class="note">Hover an option for its alert-time quote, and a fee cell for the itemized fees. Times are Central.</p>`;
+    </tbody></table>` }) + `<p class="note">Hover an option for its alert-time quote, and a fee cell for the itemized fees. Times are Central.</p>`;
+
+  UI.wire($("ledger"), "ledger-" + ledgerAcct);
 }
 
 function renderCoverage() {
@@ -444,13 +451,17 @@ document.querySelectorAll("details.more").forEach(d => {
   try { d.open = localStorage.getItem("open:" + d.dataset.key) === "1"; } catch (e) {}
   d.addEventListener("toggle", () => { try { localStorage.setItem("open:" + d.dataset.key, d.open ? "1" : "0"); } catch (e) {} });
 });
-fetch("portfolio.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+function loadPortfolio() { return fetch("portfolio.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
   if (!d || !d.modes) { $("sub").textContent = "No portfolio data yet."; $("banner").textContent = "The portfolio job hasn't produced docs/portfolio.json yet. The rest of Daybook is unaffected."; return; }
   data = d;
   const fwdOk = accts().some(a => run(a.id).status === "ok");
   if (!fwdOk) { mode = "historical"; $("modeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "historical")); }
   render();
-});
+  const rerun = UI.issue("daybook", "Rerun: research", "Submit this issue to start it now. Daybook closes it with a link to the run.");
+  const stale = new Date().getDay() % 6 === 0 || new Date().getDay() === 1 ? 72 : 26;
+  for (const id of ["hAcct", "hCal"]) UI.tools($(id), { reload: loadPortfolio, updated: d.generated, staleHours: stale, run: rerun, runLabel: "↻ Rerun portfolios" });
+}); }
+loadPortfolio();
 </script>
 </body>
 </html>

@@ -118,7 +118,7 @@ tr.bot td { font-weight: 600; }
     </ol>
   </section>
 
-  <h2>Tracking <span class="meta" id="liveMeta"></span></h2>
+  <h2 id="hLive">Tracking <span class="meta" id="liveMeta"></span></h2>
   <div class="tiles" id="liveTiles"></div>
   <div class="scroll" style="margin-top:10px"><table id="liveTable"></table></div>
   <h2>Calendar <span class="meta">2-year test and tracking · click a day for its trades</span></h2>
@@ -137,15 +137,16 @@ tr.bot td { font-weight: 600; }
     <div id="calDay" class="dlist"><p class="muted" style="margin:0">Click a shaded day to see its trades.</p></div>
   </section>
 
-  <h2>Recent trades <span class="meta">every plan's trade, ★ = the ones the bot would take</span></h2>
-  <div class="scroll"><table id="liveRows"></table></div>
+  <h2 id="hRows">Tracked trades <span class="meta">every plan's trade, ★ = the ones the bot would take · grouped by week, older by month</span></h2>
+  <div id="liveRows"></div>
 
-  <h2>2-year test <span class="meta" id="testMeta"></span></h2>
+  <h2 id="hTest">2-year test <span class="meta" id="testMeta"></span></h2>
   <div class="scroll"><table id="testTable"></table></div>
   <h2>The bot by month <span class="meta">2-year test, the bot's trades</span></h2>
   <div class="months" id="months"></div>
   <p class="sub" id="foot"></p>
 </main>
+<script src="ui.js"></script>
 <script>
 const SRC = "https://prezpunisher.github.io/trade-advisor/cheap.json";
 const $ = id => document.getElementById(id);
@@ -241,7 +242,7 @@ function calendar(rows) {
   draw();
 }
 
-fetch(SRC + "?t=" + Date.now()).then(r => r.json()).then(d => {
+function loadSmall() { return fetch(SRC + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => {
   const live = d.live || { rows: [], summary: [], started: "2026-11-23", days: [] };
   const bot = (live.summary || []).find(s => s.id === "bot") || { n: 0 };
   $("liveMeta").textContent = `since ${live.started} · ${(live.days || []).length} trading days booked · updated ${d.updated?.replace("T", " ") || ""}`;
@@ -250,15 +251,18 @@ fetch(SRC + "?t=" + Date.now()).then(r => r.json()).then(d => {
     .map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join("");
   if ((live.summary || []).length) table($("liveTable"), live.summary);
   const picks = botPicks(live.rows || []);
-  const recent = [...(live.rows || [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
-  $("liveRows").innerHTML = recent.length ? `<thead><tr><th>Day</th><th>Plan</th><th>Contract</th><th>Buy</th><th>Sell</th>
-    <th class="hide-sm">Why</th><th>P&amp;L</th></tr></thead><tbody>` + recent.map(r => `<tr>
+  const tracked = [...(live.rows || [])].sort((a, b) => b.date.localeCompare(a.date) || (b.bot ? 1 : 0) - (a.bot ? 1 : 0));
+  const rowHtml = r => `<tr>
     <td>${picks.has(r) ? "★ " : ""}${esc(r.date.slice(5))} ${esc(r.ticker)} ${r.dir === "CALLS" ? "▲" : "▼"}</td>
     <td>${esc(NAME[r.plan])}</td><td class="muted">${esc(r.symbol)}</td>
     <td>$${r.entry.toFixed(2)} <span class="muted">${esc(r.entry_time)}</span></td>
     <td>$${r.exit.toFixed(2)} <span class="muted">${esc(r.exit_time)}</span></td>
-    <td class="hide-sm muted">${esc(r.why)}</td><td class="${cls(r.pnl)}">${money(r.pnl)}</td></tr>`).join("") + "</tbody>"
-    : `<tbody><tr><td class="empty">No trades booked yet. The first day is booked after the close.</td></tr></tbody>`;
+    <td class="hide-sm muted">${esc(r.why)}</td><td class="${cls(r.pnl)}">${money(r.pnl)}</td></tr>`;
+  $("liveRows").innerHTML = UI.grouped("tracked", tracked, { date: r => r.date,
+    summary: rs => { const bt = rs.filter(r => picks.has(r)); return UI.pnlSummary(rs) + (bt.length ? ` · the bot's: ${UI.pnlSummary(bt)}` : ""); },
+    render: rs => `<table><thead><tr><th>Day</th><th>Plan</th><th>Contract</th><th>Buy</th><th>Sell</th><th class="hide-sm">Why</th><th>P&amp;L</th></tr></thead><tbody>${rs.map(rowHtml).join("")}</tbody></table>`,
+    empty: "No trades booked yet. The first day is booked after the close." });
+  UI.wire($("liveRows"), "tracked");
 
   const t = d.test;
   table($("testTable"), t.summary);
@@ -267,7 +271,13 @@ fetch(SRC + "?t=" + Date.now()).then(r => r.json()).then(d => {
   $("months").innerHTML = (b.monthly || []).map(m => `<span class="m">${esc(m.m)} <b class="${cls(m.total)}">${money(m.total)}</b></span>`).join("");
   calendar([...(t.rows || []).map(r => ({ ...r, src: "test" })), ...(live.rows || []).map(r => ({ ...r, src: "tracking" }))]);
   $("foot").textContent ="All 3 has only been recorded since Oct 26, 2026, so its test is short. Prices are real 1-minute trades from Massive; a fill can be a bit worse than the price shown.";
-}).catch(() => { $("liveTiles").innerHTML = `<p class="empty">Couldn't load the results. Try again in a minute.</p>`; });
+  const run = UI.issue("trade-advisor", "Refresh advisor", "Submit to rerun the Advisor now, which books the latest days for this page. Results show up in about 10 minutes.");
+  const stale = new Date().getDay() % 6 === 0 || new Date().getDay() === 1 ? 72 : 30;
+  UI.tools($("hLive"), { reload: loadSmall, updated: d.updated, staleHours: stale, run, runLabel: "↻ Book latest days" });
+  UI.tools($("hRows"), { reload: loadSmall, updated: d.updated, staleHours: stale, run, runLabel: "↻ Book latest days" });
+  UI.tools($("hTest"), { reload: loadSmall, note: `Rerun only when the rules change (Automated Config)` });
+}).catch(() => { $("liveTiles").innerHTML = `<p class="empty">Couldn't load the results. Try again in a minute.</p>`; }); }
+loadSmall();
 </script>
 </body>
 </html>

@@ -145,20 +145,20 @@ footer { margin-top: 40px; color: var(--text-muted); font-size: 12px; }
 
   <div class="tiles" id="tiles"></div>
 
-  <h2>Today <span class="meta" id="todayMeta"></span></h2>
+  <h2 id="hToday">Today <span class="meta" id="todayMeta"></span></h2>
   <div class="day" id="day"></div>
 
   <h2>Run something now <span class="meta">each opens a prefilled GitHub issue: tap Submit new issue, it starts within a minute</span></h2>
   <div class="reruns" id="reruns"></div>
   <p class="note">Reruns always run, even if that step already ran today. Premarket, watchlist and the reminder send their usual push. A watchlist rerun becomes the day's list, so that's what the 3:15 review will score.</p>
 
-  <h2>Past days <span class="meta">tap a day to see its watchlist and scorecard</span></h2>
-  <div class="days" id="days"></div>
+  <h2 id="hDays">Past days <span class="meta">tap a day to see its watchlist and scorecard</span></h2>
+  <div id="days"></div>
 
-  <h2>Watchlist <span class="meta" id="wlMeta"></span></h2>
+  <h2 id="hWl">Watchlist <span class="meta" id="wlMeta"></span></h2>
   <div id="watchlist"></div>
 
-  <h2>Scorecard <span class="meta" id="scMeta"></span></h2>
+  <h2 id="hSc">Scorecard <span class="meta" id="scMeta"></span></h2>
   <div id="scorecard"></div>
 
   <h2>Stocks I won't trade <span class="meta">left out of every result: scorecard, Research, Portfolios</span></h2>
@@ -167,12 +167,13 @@ footer { margin-top: 40px; color: var(--text-muted); font-size: 12px; }
   <h2>Rules</h2>
   <div class="rules" id="rules"></div>
 
-  <h2>Run history <span class="meta">most recent first</span></h2>
+  <h2 id="hRuns">Run history <span class="meta">most recent first · grouped by week, older by month</span></h2>
   <div id="runs"></div>
 
   <footer id="foot">Refreshes every 5 minutes. Callouts only; nothing here places trades.</footer>
 </main>
 
+<script src="ui.js"></script>
 <script>
 const TZ = "America/Chicago";               // everything shown in Central
 const SLOTS = [{ hm: [8, 15], kind: "premarket", label: "Premarket check" }, { hm: [8, 45], kind: "watchlist", label: "Watchlist" }, { hm: [14, 30], kind: "reminder", label: "Close reminder" }, { hm: [15, 15], kind: "review", label: "Day review" }];
@@ -262,18 +263,25 @@ function render(status) {
   const scored = r => (r.kind === "review" || r.kind === "reminder") && r.scorecard && r.scorecard.length;
   const dates = [...new Set(runs.filter(r => (r.kind === "watchlist" && r.result !== "failed" && (r.picks || []).length) || scored(r)).map(dayKey))];
   if (!dates.includes(pickedDay)) pickedDay = dates[0] || null;
-  $("days").innerHTML = dates.length ? dates.map(d => {
+  const dayInfo = d => {
     const w = runs.find(r => r.kind === "watchlist" && r.result !== "failed" && dayKey(r) === d);
     const s = runs.find(r => scored(r) && dayKey(r) === d);
-    let line = w ? `${(w.picks || []).length} trades` : "—";
-    if (s) {
-      const kept = s.scorecard.filter(x => !skipT(x.ticker));
-      const pnl = kept.reduce((a, x) => a + (x.pnl || 0), 0);
-      line = `${kept.filter(x => x.result > 0).length}/${kept.length} won · <span class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : "−"}$${Math.abs(Math.round(pnl)).toLocaleString()}</span>`;
-    }
-    const at = (w || s).at;
-    return `<button data-day="${d}" class="${d === pickedDay ? "on" : ""}"><b>${esc(fmtDay(at))}</b>${line}</button>`;
-  }).join("") : `<div class="empty">Days show up here after the first watchlist.</div>`;
+    const kept = s ? s.scorecard.filter(x => !skipT(x.ticker)) : [];
+    return { d, w, s, kept, pnl: kept.reduce((a, x) => a + (x.pnl || 0), 0), won: kept.filter(x => x.result > 0).length };
+  };
+  const dayBtn = i => {
+    let line = i.w ? `${(i.w.picks || []).length} trades` : "—";
+    if (i.s) line = `${i.won}/${i.kept.length} won · <span class="${i.pnl >= 0 ? "pos" : "neg"}">${i.pnl >= 0 ? "+" : "−"}$${Math.abs(Math.round(i.pnl)).toLocaleString()}</span>`;
+    return `<button data-day="${i.d}" class="${i.d === pickedDay ? "on" : ""}"><b>${esc(fmtDay((i.w || i.s).at))}</b>${line}</button>`;
+  };
+  const infos = dates.map(dayInfo);
+  $("days").innerHTML = UI.grouped("days", infos, {
+    date: i => i.d,
+    render: is => `<div class="days">${is.map(dayBtn).join("")}</div>`,
+    summary: is => { const sc = is.filter(i => i.s), n = sc.reduce((a, i) => a + i.kept.length, 0), w = sc.reduce((a, i) => a + i.won, 0), pnl = sc.reduce((a, i) => a + i.pnl, 0);
+      return `${is.length} day${is.length === 1 ? "" : "s"}` + (n ? ` · ${w}/${n} won · <span class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : "−"}$${Math.abs(Math.round(pnl)).toLocaleString()}</span>` : ""); },
+    empty: "Days show up here after the first watchlist." });
+  UI.wire($("days"), "days");
   $("days").querySelectorAll("button").forEach(b => b.onclick = () => { pickedDay = b.dataset.day; render(lastStatus); });
 
   const wl = runs.find(r => r.kind === "watchlist" && r.result !== "failed" && dayKey(r) === pickedDay);
@@ -385,10 +393,7 @@ function render(status) {
   $("rules").innerHTML = rules.map(r => `<span>${esc(r)}</span>`).join("");
 
   // history
-  if (!okRuns.length) $("runs").innerHTML = `<div class="empty">Runs will appear here after the first scheduled scan.</div>`;
-  else $("runs").innerHTML = `<div class="card"><table>
-    <thead><tr><th>When (CT)</th><th>Run</th><th>Result</th><th class="r">Picks</th><th class="r">Push</th><th class="r hide-sm">Time</th><th class="hide-sm"></th></tr></thead>
-    <tbody>${okRuns.slice(0, 40).map(r => `<tr>
+  const runRow = r => `<tr>
       <td>${fmtDay(r.at)} ${fmtTime(r.at)}</td>
       <td>${esc({ watchlist: "Watchlist", reminder: "Close reminder", premarket: "Premarket check", review: "Day review" }[r.kind] || r.kind)}${r.trigger === "workflow_dispatch" ? ' <span class="muted">(manual)</span>' : ""}</td>
       <td class="${r.result === "failed" ? "neg" : ""}" title="${esc(r.error || "")}">${esc(r.result === "failed" ? "✗ " + (r.error || "failed").slice(0, 60) : r.result)}</td>
@@ -396,7 +401,24 @@ function render(status) {
       <td class="r ${r.notified === false ? "neg" : ""}">${"notified" in r ? (r.notified ? "✓" : "✗") : "—"}</td>
       <td class="r hide-sm">${r.seconds != null ? r.seconds + "s" : ""}</td>
       <td class="hide-sm">${r.run_url ? `<a href="${esc(r.run_url)}" target="_blank" rel="noopener">log</a>` : ""}</td>
-    </tr>`).join("")}</tbody></table></div>`;
+    </tr>`;
+  $("runs").innerHTML = UI.grouped("runs", okRuns, {
+    date: r => r.at,
+    render: rs => `<table><thead><tr><th>When (CT)</th><th>Run</th><th>Result</th><th class="r">Picks</th><th class="r">Push</th><th class="r hide-sm">Time</th><th class="hide-sm"></th></tr></thead><tbody>${rs.map(runRow).join("")}</tbody></table>`,
+    summary: rs => { const f = rs.filter(r => r.result === "failed").length; return `${rs.length} run${rs.length === 1 ? "" : "s"}` + (f ? ` · <span class="neg">${f} failed</span>` : " · all ok"); },
+    empty: "Runs will appear here after the first scheduled scan." });
+  UI.wire($("runs"), "runs");
+
+  // section toolbars: Reload fetches the published data again; Run update opens the rerun issue for that step
+  const stale = new Date().getDay() % 6 === 0 || new Date().getDay() === 1 ? 72 : 26;      // weekends/Mondays: Friday's data is fine
+  const upd = lastChecked || null;
+  UI.tools($("hToday"), { reload: load, updated: upd, staleHours: stale });
+  UI.tools($("hWl"), { reload: load, updated: latestWl ? latestWl.at : null, staleHours: stale,
+    run: rerunUrl(links, "watchlist"), runLabel: "↻ Rerun watchlist", runTitle: "New watchlist now (sends the trades push)" });
+  UI.tools($("hSc"), { reload: load, updated: (runs.find(r => scored(r)) || {}).at, staleHours: stale,
+    run: pickedDay ? rerunUrl(links, "review", pickedDay) : null, runLabel: "↻ Rescore this day", runTitle: "Rerun the day review for the selected day" });
+  UI.tools($("hDays"), { reload: load });
+  UI.tools($("hRuns"), { reload: load, updated: upd, staleHours: stale });
 }
 
 // no-trade list editor: edits are a local draft until saved; "Save list" opens a prefilled GitHub issue that only the

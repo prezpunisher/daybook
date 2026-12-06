@@ -94,6 +94,21 @@ tr.bot td { font-weight: 600; }
 .trow .sm { font-size: 12.5px; color: var(--text-muted); }
 .trow .pl { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
 .tagx { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--mid); color: var(--text-secondary); margin-left: 6px; }
+
+#chartModal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+#chartModal[hidden] { display: none; }
+#chartModal .box { background: var(--surface-1); border-radius: 14px; width: min(760px, 100%); max-height: 92vh; overflow: auto; padding: 18px; }
+#chartModal .x { all: unset; cursor: pointer; float: right; font-size: 22px; line-height: 1; color: var(--text-muted); padding: 2px 6px; }
+#chartModal h3 { margin: 0; font-size: 17px; }
+#chartModal .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 6px 0 12px; color: var(--text-secondary); }
+#chartModal .facts b { color: var(--text-primary); }
+#chartModal svg { width: 100%; height: auto; display: block; }
+#chartModal svg text { font-size: 11px; fill: var(--text-muted); font-family: inherit; }
+#chartModal .lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+#chartModal .lg i { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; vertical-align: middle; margin-right: 5px; }
+#chartModal .hover { font-size: 13px; color: var(--text-secondary); min-height: 18px; margin-top: 6px; }
+button.chartlink { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.chartlink:hover { color: var(--text-primary); }
 </style>
 </head>
 <body>
@@ -151,6 +166,10 @@ tr.bot td { font-weight: 600; }
   <div class="months" id="months"></div>
   <p class="sub" id="foot"></p>
 </main>
+<div id="chartModal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <button class="x" aria-label="Close">×</button><h3 id="cmTitle"></h3><div class="facts" id="cmFacts"></div>
+  <div id="cmChart"></div><div class="lg" id="cmLegend"></div><div class="hover" id="cmHover"></div>
+</div></div>
 <script src="ui.js"></script>
 <script>
 const SRC = "https://prezpunisher.github.io/trade-advisor/cheap.json";
@@ -259,7 +278,7 @@ function loadSmall() { return fetch(SRC + "?t=" + Date.now(), { cache: "no-store
   const tracked = [...(live.rows || [])].sort((a, b) => b.date.localeCompare(a.date) || (b.bot ? 1 : 0) - (a.bot ? 1 : 0));
   const rowHtml = r => `<tr>
     <td>${picks.has(r) ? "★ " : ""}${esc(r.date.slice(5))} ${esc(r.ticker)} ${r.dir === "CALLS" ? "▲" : "▼"}</td>
-    <td>${esc(NAME[r.plan])}</td><td class="muted">${esc(r.symbol)}</td>
+    <td>${esc(NAME[r.plan])}</td><td class="muted"><button class="chartlink" data-paper="${tracked.indexOf(r)}" title="See the option's price through that day">${esc(r.symbol)} 📈</button></td>
     <td>$${r.entry.toFixed(2)} <span class="muted">${esc(r.entry_time)}</span></td>
     <td>$${r.exit.toFixed(2)} <span class="muted">${esc(r.exit_time)}</span></td>
     <td class="hide-sm muted">${esc(r.why)}</td><td class="${cls(r.pnl)}">${money(r.pnl)}</td></tr>`;
@@ -268,6 +287,7 @@ function loadSmall() { return fetch(SRC + "?t=" + Date.now(), { cache: "no-store
     render: rs => `<table><thead><tr><th>Day</th><th>Plan</th><th>Contract</th><th>Buy</th><th>Sell</th><th class="hide-sm">Why</th><th>P&amp;L</th></tr></thead><tbody>${rs.map(rowHtml).join("")}</tbody></table>`,
     empty: "No trades booked yet. The first day is booked after the close." });
   UI.wire($("liveRows"), "tracked");
+  window._tracked = tracked;
 
   const t = d.test;
   table($("testTable"), t.summary);
@@ -298,7 +318,7 @@ function loadReal() {
     }).join("");
     $("realPlans").innerHTML = ts.length ? `<thead><tr><th>Plan</th><th>Trades</th><th>Won</th><th>Result</th></tr></thead><tbody>${plans}</tbody>` : "";
     const row = t => `<tr><td>${esc(t.date.slice(5))} <b>${esc(t.ticker)}</b> ${t.type === "CALL" ? "▲" : "▼"}</td><td>${esc(NAME[t.plan] || "Unknown")}</td>
-      <td class="muted">${esc(t.ticker)} ${esc(t.strike)} ${t.type === "CALL" ? "call" : "put"} · exp ${esc(t.expiry.slice(5))}</td>
+      <td class="muted"><button class="chartlink" data-real="${ts.indexOf(t)}" title="See the option's price through that day">${esc(t.ticker)} ${esc(t.strike)} ${t.type === "CALL" ? "call" : "put"} · exp ${esc(t.expiry.slice(5))} 📈</button></td>
       <td>$${(+t.buy_price).toFixed(2)} <span class="muted">${esc(t.buy_time)}</span></td>
       <td>${t.sell_price !== "" ? `$${(+t.sell_price).toFixed(2)} <span class="muted">${esc(t.sell_time)}${t.sell_date && t.sell_date !== t.date ? " (" + esc(t.sell_date.slice(5)) + ")" : ""}</span>` : '<span class="muted">still open</span>'}</td>
       <td class="hide-sm muted" title="${esc(t.note || "")}">${esc(t.exit)}${t.note ? " ⓘ" : ""}</td><td class="${cls(t.pnlN)}">${t.pnlN == null ? "—" : money(t.pnlN)}</td></tr>`;
@@ -306,11 +326,83 @@ function loadReal() {
       render: rs => `<table><thead><tr><th>Day</th><th>Plan</th><th>Contract</th><th>Bought</th><th>Sold</th><th class="hide-sm">How it closed</th><th>P&amp;L</th></tr></thead><tbody>${rs.map(row).join("")}</tbody></table>`,
       empty: "No real trades yet." });
     UI.wire($("realRows"), "real");
+    window._real = ts;
     const stale = new Date().getDay() % 6 === 0 || new Date().getDay() === 1 ? 72 : 30;
     UI.tools($("hReal"), { reload: loadReal, updated: d.updated, staleHours: stale });
   });
 }
 loadReal();
+
+// ---- option price through the day: 1-minute prices saved by the Trade Advisor job (trade-advisor/docs/cbars)
+const CBARS = "https://prezpunisher.github.io/trade-advisor/cbars/";
+const cbCache = {};
+const occ = t => `${t.ticker}${t.expiry.slice(2, 4)}${t.expiry.slice(5, 7)}${t.expiry.slice(8, 10)}${t.type === "CALL" ? "C" : "P"}${String(Math.round(+t.strike * 1000)).padStart(8, "0")}`;
+const toMin = s => { if (!s) return null; let [h, m] = s.split(":").map(Number); if (h < 7) h += 12; return h * 60 + m; };   // "2:49" = 2:49 PM
+const ampm = m => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h > 12 ? h - 12 : h}:${mm}`; };
+
+async function showChart(x) {
+  const M = document.getElementById("chartModal");
+  document.getElementById("cmTitle").textContent = x.title;
+  document.getElementById("cmFacts").innerHTML = x.facts;
+  document.getElementById("cmChart").innerHTML = `<div class="empty">Loading prices…</div>`;
+  document.getElementById("cmLegend").innerHTML = ""; document.getElementById("cmHover").textContent = "";
+  M.hidden = false; M.querySelector(".x").focus();
+  try { cbCache[x.date] = cbCache[x.date] || await fetch(CBARS + x.date + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}); }
+  catch (e) { cbCache[x.date] = {}; }
+  const b = cbCache[x.date][x.symbol];
+  if (!b || !b.t.length) { document.getElementById("cmChart").innerHTML = `<div class="empty">Prices for this contract aren't saved yet. They're added by the Trade Advisor job after the close.</div>`; return; }
+  const min = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const W = 720, H = 300, L = 46, R = 12, T = 12, B = 26, x0 = 8 * 60 + 30, x1 = 15 * 60;
+  const lines = [{ v: x.entry, c: "var(--text-muted)", l: "Bought" }];
+  if (x.stop != null) lines.push({ v: x.entry * (1 - x.stop), c: "var(--neg)", l: "Stop" });
+  const lo = Math.min(...b.l, ...lines.map(l => l.v)) * .95, hi = Math.max(...b.h, ...lines.map(l => l.v)) * 1.05;
+  const X = m => L + (m - x0) / (x1 - x0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const pts = b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.c[i]).toFixed(1)}`).join(" ");
+  const band = b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.h[i]).toFixed(1)}`).join(" ") + " " +
+    b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.l[i]).toFixed(1)}`).reverse().join(" ");
+  const ticks = [0, 1, 2, 3, 4].map(i => lo + (hi - lo) * i / 4);
+  const dot = (m, v, c) => m == null ? "" : `<circle cx="${X(m)}" cy="${Y(v)}" r="5" fill="${c}" stroke="var(--surface-1)" stroke-width="2"/>`;
+  const sameDay = !x.sellDate || x.sellDate === x.date;
+  document.getElementById("cmChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Option price through the day">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--border)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">$${v.toFixed(2)}</text>`).join("")}
+    ${["08:30", "10:00", "11:30", "13:00", "14:50"].map(s => `<text x="${X(min(s))}" y="${H - 6}" text-anchor="middle">${ampm(min(s))}</text>`).join("")}
+    ${lines.map(l => `<line x1="${L}" x2="${W - R}" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-dasharray="4 4" stroke-width="1.5"/>`).join("")}
+    <polygon points="${band}" fill="var(--text-primary)" opacity=".08"/>
+    <polyline points="${pts}" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linejoin="round"/>
+    ${dot(toMin(x.entryTime), x.entry, "var(--text-primary)")}${sameDay ? dot(toMin(x.exitTime), x.exit, x.exit >= x.entry ? "var(--pos)" : "var(--neg)") : ""}
+    <line id="cmX" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" opacity="0"/>
+    <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="cmHit"/></svg>`;
+  document.getElementById("cmLegend").innerHTML = lines.map(l => `<span><i style="border-color:${l.c}"></i>${l.l} $${l.v.toFixed(2)}</span>`).join("") +
+    `<span>● bought · ● sold${sameDay ? "" : " (sold on a later day, not on this chart)"}</span><span>Line = last trade each minute · shading = minute high–low · real prices from Massive</span>`;
+  const svg = document.querySelector("#cmChart svg"), hit = document.getElementById("cmHit"), mx = document.getElementById("cmX");
+  hit.addEventListener("mousemove", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse()), m = x0 + (q.x - L) / (W - L - R) * (x1 - x0);
+    let k = 0; b.t.forEach((s, i) => { if (Math.abs(min(s) - m) < Math.abs(min(b.t[k]) - m)) k = i; });
+    mx.setAttribute("x1", X(min(b.t[k]))); mx.setAttribute("x2", X(min(b.t[k]))); mx.setAttribute("opacity", ".6");
+    const chg = b.c[k] / x.entry - 1;
+    document.getElementById("cmHover").textContent = `${ampm(min(b.t[k]))} · $${b.c[k].toFixed(2)} (${chg >= 0 ? "+" : ""}${Math.round(chg * 100)}% from the buy) · high $${b.h[k].toFixed(2)} · low $${b.l[k].toFixed(2)} · ${b.v[k]} traded`;
+  });
+  hit.addEventListener("mouseleave", () => mx.setAttribute("opacity", "0"));
+}
+document.getElementById("chartModal").addEventListener("click", e => { if (e.target.id === "chartModal" || e.target.closest(".x")) e.currentTarget.hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("chartModal").hidden = true; });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.chartlink");
+  if (!b) return;
+  if (b.dataset.paper != null) {
+    const r = window._tracked[+b.dataset.paper];
+    showChart({ title: `${r.ticker} ${r.dir === "CALLS" ? "call" : "put"} · ${r.date} · paper (${NAME[r.plan]})`, date: r.date, symbol: r.symbol,
+      entry: r.entry, exit: r.exit, entryTime: r.entry_time, exitTime: r.exit_time, stop: 0.30,
+      facts: `<span>${esc(r.symbol)}</span><span>Bought <b>${esc(r.entry_time)} · $${r.entry.toFixed(2)}</b></span><span>Sold <b>${esc(r.exit_time)} · $${r.exit.toFixed(2)}</b> (${esc(r.why)})</span><span class="${cls(r.pnl)}"><b>${money(r.pnl)}</b></span>` });
+  } else if (b.dataset.real != null) {
+    const t = window._real[+b.dataset.real], sym = occ(t);
+    showChart({ title: `${t.ticker} ${t.strike} ${t.type === "CALL" ? "call" : "put"} · ${t.date} · real trade (${NAME[t.plan] || "unknown plan"})`, date: t.date, symbol: sym,
+      entry: +t.buy_price, exit: t.sell_price !== "" ? +t.sell_price : null, entryTime: t.buy_time, exitTime: t.sell_time, sellDate: t.sell_date, stop: 0.30,
+      facts: `<span>${esc(sym)}</span><span>Bought <b>${esc(t.buy_time)} · $${(+t.buy_price).toFixed(2)}</b></span><span>Sold <b>${t.sell_price !== "" ? esc(t.sell_time) + " · $" + (+t.sell_price).toFixed(2) + (t.sell_date && t.sell_date !== t.date ? " on " + esc(t.sell_date) : "") : "still open"}</b> (${esc(t.exit)})</span><span class="${cls(t.pnlN)}"><b>${t.pnlN == null ? "—" : money(t.pnlN)}</b></span>` });
+  }
+});
+
 </script>
 </body>
 </html>

@@ -121,6 +121,11 @@ tr.bot td { font-weight: 600; }
   <h2 id="hLive">Tracking <span class="meta" id="liveMeta"></span></h2>
   <div class="tiles" id="liveTiles"></div>
   <div class="scroll" style="margin-top:10px"><table id="liveTable"></table></div>
+  <h2 id="hReal">Live trades <span class="meta">real fills in the bot's Robinhood account, with the plan behind each · paper results are above</span></h2>
+  <div class="tiles" id="realTiles"></div>
+  <div class="scroll" style="margin-top:10px"><table id="realPlans"></table></div>
+  <div id="realRows" style="margin-top:6px"></div>
+
   <h2>Calendar <span class="meta">2-year test and tracking · click a day for its trades</span></h2>
   <section class="card cal">
     <div class="cal-top">
@@ -278,6 +283,34 @@ function loadSmall() { return fetch(SRC + "?t=" + Date.now(), { cache: "no-store
   UI.tools($("hTest"), { reload: loadSmall, note: `Rerun only when the rules change (Automated Config)` });
 }).catch(() => { $("liveTiles").innerHTML = `<p class="empty">Couldn't load the results. Try again in a minute.</p>`; }); }
 loadSmall();
+
+// real trades: docs/live_trades.json, copied each weekday at 3:10 PM CT from the bot's private trade log
+function loadReal() {
+  return fetch("live_trades.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { trades: [] }).catch(() => ({ trades: [] })).then(d => {
+    const ts = (d.trades || []).map(t => ({ ...t, pnlN: t.pnl === "" ? null : +t.pnl }));
+    const closed = ts.filter(t => t.pnlN != null), tot = closed.reduce((a, t) => a + t.pnlN, 0);
+    $("realTiles").innerHTML = [["Real trades", ts.length, ""], ["Won", closed.length ? `${closed.filter(t => t.pnlN > 0).length} of ${closed.length}` : "—", ""],
+      ["Total", money(tot), cls(tot)], ["Still open", ts.length - closed.length, ""]]
+      .map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join("");
+    const plans = ["2v", "5", "A3", "unknown"].map(p => {
+      const r = ts.filter(t => (t.plan || "unknown") === p), c = r.filter(t => t.pnlN != null), sum = c.reduce((a, t) => a + t.pnlN, 0);
+      return r.length ? `<tr><td>${esc(NAME[p] || "Unknown")}</td><td>${r.length}</td><td>${c.filter(t => t.pnlN > 0).length}</td><td class="${cls(sum)}">${money(sum)}</td></tr>` : "";
+    }).join("");
+    $("realPlans").innerHTML = ts.length ? `<thead><tr><th>Plan</th><th>Trades</th><th>Won</th><th>Result</th></tr></thead><tbody>${plans}</tbody>` : "";
+    const row = t => `<tr><td>${esc(t.date.slice(5))} <b>${esc(t.ticker)}</b> ${t.type === "CALL" ? "▲" : "▼"}</td><td>${esc(NAME[t.plan] || "Unknown")}</td>
+      <td class="muted">${esc(t.ticker)} ${esc(t.strike)} ${t.type === "CALL" ? "call" : "put"} · exp ${esc(t.expiry.slice(5))}</td>
+      <td>$${(+t.buy_price).toFixed(2)} <span class="muted">${esc(t.buy_time)}</span></td>
+      <td>${t.sell_price !== "" ? `$${(+t.sell_price).toFixed(2)} <span class="muted">${esc(t.sell_time)}${t.sell_date && t.sell_date !== t.date ? " (" + esc(t.sell_date.slice(5)) + ")" : ""}</span>` : '<span class="muted">still open</span>'}</td>
+      <td class="hide-sm muted" title="${esc(t.note || "")}">${esc(t.exit)}${t.note ? " ⓘ" : ""}</td><td class="${cls(t.pnlN)}">${t.pnlN == null ? "—" : money(t.pnlN)}</td></tr>`;
+    $("realRows").innerHTML = UI.grouped("real", [...ts].reverse(), { date: t => t.date, summary: rs => UI.pnlSummary(rs, t => t.pnlN),
+      render: rs => `<table><thead><tr><th>Day</th><th>Plan</th><th>Contract</th><th>Bought</th><th>Sold</th><th class="hide-sm">How it closed</th><th>P&amp;L</th></tr></thead><tbody>${rs.map(row).join("")}</tbody></table>`,
+      empty: "No real trades yet." });
+    UI.wire($("realRows"), "real");
+    const stale = new Date().getDay() % 6 === 0 || new Date().getDay() === 1 ? 72 : 30;
+    UI.tools($("hReal"), { reload: loadReal, updated: d.updated, staleHours: stale });
+  });
+}
+loadReal();
 </script>
 </body>
 </html>

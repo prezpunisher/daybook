@@ -4,7 +4,7 @@ name: Publish dashboard
 on:
   push:
     branches: [main]
-    paths: [docs/index.html, docs/research.html, docs/portfolio.html, docs/small.html, docs/config.html, docs/ui.js]
+    paths: [docs/index.html, docs/research.html, docs/portfolio.html, docs/small.html, docs/config.html, docs/ui.js, docs/live_trades.json]
   workflow_dispatch:
 
 permissions:

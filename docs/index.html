@@ -229,7 +229,8 @@ function repoLinks() {
 }
 
 let pickedDay = null;                           // "YYYY-MM-DD" chosen in Past days; null = most recent
-let noTrade = { tickers: [] };                   // docs/no_trade.json: names left out of the measured results
+let noTrade = { tickers: [] };
+let liveTrades = [];                            // docs/live_trades.json: the small-account bot's real trades                   // docs/no_trade.json: names left out of the measured results
 const skipT = t => (noTrade.tickers || []).includes(t);
 let lastStatus = { runs: [] };
 const dayKey = r => r.time.slice(0, 10);
@@ -376,7 +377,7 @@ function render(status) {
         <td class="r">${t(r.hit3 && (r.min3 != null ? `${r.hit3} (${r.min3}m)` : r.hit3), "pos")}</td><td class="r">${t(r.hit5 && (r.min5 != null ? `${r.hit5} (${r.min5}m)` : r.hit5), "pos")}</td><td class="r">${t(r.hit10 && (r.min10 != null ? `${r.hit10} (${r.min10}m)` : r.hit10), "pos")}</td><td class="r">${t(r.hit20, "neg")}</td>
         <td class="r hide-sm">${r.at_alert_entry != null ? `$${r.at_alert_entry.toFixed(2)} → ${t(r.at_alert_hit3, "pos")}` : ""}</td>
         <td class="r hide-sm">${pct(r.now)}</td>
-      </tr>`).join("")}</tbody></table></div>
+      </tr>${botLine(pickedDay, r)}`).join("")}</tbody></table></div>
       <p class="note">Tap a name to open that option's chart on Yahoo Finance (the data source). Bought = first option trade after the push. "If in at alert" = bought at the push minute's last print instead. Vol = contracts traded in the alert minute / earlier today. Low volume means the +3% print may be one small trade.</p>`;
   }
 
@@ -421,6 +422,17 @@ function render(status) {
   UI.tools($("hRuns"), { reload: load, updated: upd, staleHours: stale });
 }
 
+// the small-account bot's real trade on the same stock and day (it buys a cheaper contract than the one scored here)
+function botLine(day, r) {
+  const PLAN = { "2v": "#2v", "5": "#5", "A3": "All 3" };
+  return liveTrades.filter(t => t.date === day && t.ticker === r.ticker).map(t => {
+    const pnl = t.pnl === "" ? null : +t.pnl;
+    const sold = t.sell_price !== "" ? `→ sold $${(+t.sell_price).toFixed(2)} ${esc(t.sell_time)}${t.sell_date && t.sell_date !== t.date ? " (" + esc(t.sell_date.slice(5)) + ")" : ""} · ${esc(t.exit)}` : "→ still open";
+    return `<tr class="botrow"><td colspan="10"><span class="muted">↳ Bot (${esc(PLAN[t.plan] || "unknown plan")}) bought ${esc(t.ticker)} ${esc(t.strike)} ${t.type === "CALL" ? "call" : "put"} at $${(+t.buy_price).toFixed(2)} ${esc(t.buy_time)} ${sold}</span>
+      ${pnl == null ? "" : `<b class="${pnl >= 0 ? "pos" : "neg"}">${pnl >= 0 ? "+" : "−"}$${Math.abs(pnl).toFixed(2)}</b>`} <a href="small.html" class="muted">real trades ›</a></td></tr>`;
+  }).join("");
+}
+
 // no-trade list editor: edits are a local draft until saved; "Save list" opens a prefilled GitHub issue that only the
 // repo owner can submit, and the No-trade list workflow applies it (then everything re-measures in a few minutes)
 function draft() { try { const d = JSON.parse(localStorage.getItem("noTradeDraft") || "null"); return Array.isArray(d) ? d : null; } catch (e) { return null; } }
@@ -455,6 +467,7 @@ function removedOrAdded(a, b) {
 
 async function load() {
   try { const r = await fetch("no_trade.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) noTrade = await r.json(); } catch (e) {}
+  try { const r = await fetch("live_trades.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) liveTrades = (await r.json()).trades || []; } catch (e) {}
   try {
     const res = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
     render(res.ok ? await res.json() : { runs: [] });

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T22:41-06:00",
+ "updated": "2026-12-07T21:10+00:00",
  "note": "Real trades by the small-account bot (Robinhood MCP account). No account details.",
  "trades": [
   {
@@ -136,6 +136,23 @@
    "sell_price": "0.25",
    "exit": "You sold it in the app",
    "pnl": "1.00",
+   "note": ""
+  },
+  {
+   "date": "2026-12-07",
+   "plan": "2v",
+   "ticker": "ORCL",
+   "type": "PUT",
+   "strike": "80",
+   "expiry": "2026-12-11",
+   "qty": "1",
+   "buy_time": "8:47",
+   "buy_price": "0.38",
+   "sell_date": "2026-12-07",
+   "sell_time": "9:06",
+   "sell_price": "0.27",
+   "exit": "Stop -30%",
+   "pnl": "-11.00",
    "note": ""
   }
  ]

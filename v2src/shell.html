@@ -70,7 +70,11 @@ button { font: inherit; color: inherit; }
 #view-db h2, #view-sm h2 { font-family: var(--display); }
 
 /* ---- Overview */
-.ov-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.ov-top { display: grid; gap: 12px; margin-bottom: 16px; }
+.ov-top p { min-height: 1.5em; }
+.ctl { justify-content: flex-start; }
+#ovPlan { width: 250px; }
+#ovPlan[hidden] { display: inline-block !important; visibility: hidden; }
 .ov-top h1 { margin: 0; font: 700 clamp(24px, 3vw, 32px)/1.1 var(--display); letter-spacing: -.02em; }
 .ov-top p { margin: 4px 0 0; color: var(--fg-2); }
 .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

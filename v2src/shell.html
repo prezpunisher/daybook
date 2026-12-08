@@ -139,6 +139,24 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .mons2 button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } .mons2 button:disabled { opacity: .35; cursor: default; }
 .dlist2 { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; display: grid; gap: 8px; }
 .dlist2 .tr { display: flex; justify-content: space-between; gap: 10px; } .dlist2 .tr small { display: block; color: var(--fg-3); font-size: 11.5px; }
+.tk-top { display: grid; gap: 12px; margin-bottom: 14px; }
+.tk-top h1 { margin: 0; font: 700 clamp(24px, 3vw, 32px)/1.1 var(--display); }
+.tk-top p { margin: 4px 0 0; color: var(--fg-2); }
+.tk-pick { display: flex; gap: 10px; align-items: center; color: var(--fg-2); font-size: 13px; }
+.tk-pick select { width: min(420px, 100%); font-size: 14px; padding: 9px 12px; }
+.tk-about h2 { font: 600 18px var(--display); vertical-align: middle; }
+.tk-about p { min-height: 3em; max-width: 900px; }
+.tk-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.tk-stats div { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--panel); }
+.tk-stats small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
+.tk-stats b { font: 600 16px var(--display); }
+.tk-trade { align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.chartbtn { border: 1px solid var(--line-2); background: var(--panel); border-radius: 9px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+.chartbtn:hover { border-color: var(--accent); }
+@media (max-width: 700px) { .tk-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* the option-price popup (v1 design), now outside the tabs so any tab can open it */
+#sm-chartModal { --surface-1: var(--panel); --border: var(--line); --text-primary: var(--fg); --text-secondary: var(--fg-2); --text-muted: var(--fg-3); }
+#sm-chartModal .box { border: 1px solid var(--line-2); box-shadow: var(--shadow); }
 .moved { border: 1px dashed var(--line-2); border-radius: 14px; padding: 14px 16px; color: var(--fg-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 10px 0 24px; }
 .moved a { text-decoration: none; border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 12px; color: var(--accent); font-weight: 600; font-size: 13px; }
 @media (max-width: 700px) { .mons2 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -180,6 +198,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
     <div class="brand"><div class="mark">D</div><div><b>Daybook</b><small>Callouts, bot and research</small></div></div>
     <nav aria-label="Tabs" id="tabs">
       <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview</a>
+      <a href="#calendar" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
       <a href="#daybook" data-v="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Daybook</a>
       <a href="#small" data-v="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h4v8H6M16 4v16M14 7h4v6h-4"/></svg>Small account</a>
       <a href="#paper" data-v="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Paper &amp; backtest</a>
@@ -242,6 +261,17 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
       </div>
     </section>
 
+    <section class="view" id="view-cal" hidden>
+      <div class="tk-top">
+        <div><h1>Calendar</h1><p>Every trade idea you track, one at a time. Pick one, click a day for its trades, then 📈 for the option's price that day.</p></div>
+        <label class="tk-pick"><span>Showing</span><select class="sel" id="tkPick" aria-label="Which tracker"></select></label>
+      </div>
+      <section class="card2 tk-about">
+        <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
+        <div class="tk-stats" id="tkStats"></div>
+      </section>
+      <section class="card2" id="tkCal" style="margin-top:14px"></section>
+    </section>
     <section class="view" id="view-db" hidden><!--__VIEW_DB__--></section>
     <section class="view" id="view-sm" hidden><!--__VIEW_SM__--></section>
     <section class="view" id="view-pb" hidden><!--__VIEW_PB__--></section>
@@ -251,6 +281,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
     <section class="view" id="view-config" hidden><div class="placeholder"><h2>Automated Config moves here in stage 2</h2><p>Live rules, the draft editor, backtests and Make live.</p></div></section>
   </main>
 </div>
+<!--__MODAL__-->
 
 <script src="../ui.js"></script>
 <script>
@@ -264,8 +295,8 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 })();
 // ---- tabs: one page, the hash picks the view
 (() => {
-  const map = { overview: "overview", daybook: "db", small: "sm", paper: "pb", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
-  const names = { overview: "Overview", db: "Daybook", sm: "Small account", pb: "Paper & backtest", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
+  const map = { overview: "overview", calendar: "cal", daybook: "db", small: "sm", paper: "pb", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
+  const names = { overview: "Overview", cal: "Calendar", db: "Daybook", sm: "Small account", pb: "Paper & backtest", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
   const show = () => {
     const v = map[(location.hash || "#overview").slice(1).split("/")[0]] || "overview";
     document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "view-" + v);
@@ -284,6 +315,9 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 </script>
 <script>
 /*__OVERVIEW_JS__*/
+</script>
+<script>
+/*__TRACKERS_JS__*/
 </script>
 </body>
 </html>

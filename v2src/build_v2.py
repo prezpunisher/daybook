@@ -14,7 +14,7 @@ def between(s, a, b, start=0):
     return s[i:s.index(b, i)]
 
 
-def scope_css(css, scope):
+def scope_css(css, scope, prefix=None):
     """Prefix every selector with `scope`; drop token blocks (:root, theme) and global element rules."""
     out, i, n = [], 0, len(css)
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
@@ -32,7 +32,7 @@ def scope_css(css, scope):
         if sel.startswith("@media"):
             if "prefers-color-scheme" in sel:
                 continue                                    # old theme tokens: replaced by the new design's
-            inner = scope_css(body, scope)
+            inner = scope_css(body, scope, prefix)
             if inner.strip():
                 out.append(f"{sel} {{\n{inner}\n}}")
             continue
@@ -45,6 +45,10 @@ def scope_css(css, scope):
             if not s or s.startswith(":root") or s in ("*", "html", "body") or s.startswith("body"):
                 continue
             s = re.sub(r"^main\b", "", s).strip()
+            if prefix:
+                s = re.sub(r"#([A-Za-z][\w-]*)", lambda m: f"#{prefix}-{m.group(1)}", s)
+                if s.startswith(f"#{prefix}-chartModal"):          # the popup lives outside the tab, unscoped
+                    parts.append(s); continue
             parts.append(f"{scope} {s}".strip() if s else scope)
         if parts:
             out.append(f"{', '.join(parts)} {{{body}}}")
@@ -75,7 +79,7 @@ def port(file, prefix, drop_links=(), subs=()):
     # data files live one folder up
     js = re.sub(r'fetch\("((?:status|no_trade|live_trades|research|portfolio|cci_2y)\.json)', r'fetch("../\1', js)
     js = js.replace('href="small.html"', 'href="#small"').replace('href="./"', 'href="#daybook"')
-    return scope_css(css, f"#view-{prefix}"), html, f"(() => {{\n{js}\n}})();"
+    return scope_css(css, f"#view-{prefix}", prefix), html, f"(() => {{\n{js}\n}})();"
 
 
 db_css, db_html, db_js = port("index.html", "db", drop_links=[
@@ -100,6 +104,15 @@ a = sm_html.index('<h2 id="sm-hLive">'); b = sm_html.index('<h2 id="sm-hReal">')
 tracking, sm_html = sm_html[a:b], sm_html[:a] + sm_html[b:]
 a = sm_html.index('<h2 id="sm-hRows">'); b = sm_html.index('<div id="sm-chartModal"')
 paper_rest, sm_html = sm_html[a:b], sm_html[:a] + sm_html[b:]
+# the option-price popup: out of the tab (so every tab can open it), reads both price folders, draws a target line
+a = sm_html.index('<div id="sm-chartModal"'); modal, sm_html = sm_html[a:], sm_html[:a]
+FETCH = 'try { cbCache[x.date] = cbCache[x.date] || await fetch(CBARS + x.date + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}); }'
+assert FETCH in sm_js
+sm_js = sm_js.replace(FETCH, 'try { cbCache[x.date] = cbCache[x.date] || await Promise.all([CBARS, CBARS.replace("cbars/", "bars/")].map(u => fetch(u + x.date + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(([a, b]) => ({ ...b, ...a })); }')
+STOP = 'if (x.stop != null) lines.push({ v: x.entry * (1 - x.stop), c: "var(--neg)", l: "Stop" });'
+assert STOP in sm_js
+sm_js = sm_js.replace(STOP, STOP + '\n  if (x.target != null) lines.push({ v: x.entry * (1 + x.target), c: "var(--pos)", l: "Target" });')
+sm_js = sm_js.replace("async function showChart(x) {", "window.V2ShowChart = x => showChart(x);\nasync function showChart(x) {", 1)
 pb_html = ('<header><div><h1>Paper &amp; backtest</h1><p class="sub">Not real money. The bot\'s live rules on real option prices: paper tracking booked each day '
            'since Nov 23, and the same rules replayed over two years (backtest #10). What the bot really traded is on <a href="#small">Small account</a>.</p></div></header>\n  '
            + tracking + paper_rest)
@@ -118,6 +131,8 @@ out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)
             .replace("<!--__VIEW_DB__-->", db_html)
             .replace("<!--__VIEW_SM__-->", sm_html)
             .replace("<!--__VIEW_PB__-->", pb_html)
+            .replace("<!--__MODAL__-->", modal)
+            .replace("/*__TRACKERS_JS__*/", (HERE / "trackers.js").read_text())
             .replace("/*__CALENDAR_JS__*/", (HERE / "calendar.js").read_text())
             .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js)
             .replace("/*__OVERVIEW_JS__*/", (HERE / "overview.js").read_text()))

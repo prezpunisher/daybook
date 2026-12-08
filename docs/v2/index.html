@@ -139,6 +139,24 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .mons2 button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } .mons2 button:disabled { opacity: .35; cursor: default; }
 .dlist2 { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; display: grid; gap: 8px; }
 .dlist2 .tr { display: flex; justify-content: space-between; gap: 10px; } .dlist2 .tr small { display: block; color: var(--fg-3); font-size: 11.5px; }
+.tk-top { display: grid; gap: 12px; margin-bottom: 14px; }
+.tk-top h1 { margin: 0; font: 700 clamp(24px, 3vw, 32px)/1.1 var(--display); }
+.tk-top p { margin: 4px 0 0; color: var(--fg-2); }
+.tk-pick { display: flex; gap: 10px; align-items: center; color: var(--fg-2); font-size: 13px; }
+.tk-pick select { width: min(420px, 100%); font-size: 14px; padding: 9px 12px; }
+.tk-about h2 { font: 600 18px var(--display); vertical-align: middle; }
+.tk-about p { min-height: 3em; max-width: 900px; }
+.tk-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.tk-stats div { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--panel); }
+.tk-stats small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
+.tk-stats b { font: 600 16px var(--display); }
+.tk-trade { align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.chartbtn { border: 1px solid var(--line-2); background: var(--panel); border-radius: 9px; width: 34px; height: 30px; cursor: pointer; font-size: 15px; }
+.chartbtn:hover { border-color: var(--accent); }
+@media (max-width: 700px) { .tk-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* the option-price popup (v1 design), now outside the tabs so any tab can open it */
+#sm-chartModal { --surface-1: var(--panel); --border: var(--line); --text-primary: var(--fg); --text-secondary: var(--fg-2); --text-muted: var(--fg-3); }
+#sm-chartModal .box { border: 1px solid var(--line-2); box-shadow: var(--shadow); }
 .moved { border: 1px dashed var(--line-2); border-radius: 14px; padding: 14px 16px; color: var(--fg-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 10px 0 24px; }
 .moved a { text-decoration: none; border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 12px; color: var(--accent); font-weight: 600; font-size: 13px; }
 @media (max-width: 700px) { .mons2 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -327,18 +345,18 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 :is(#view-sm, #view-pb) .trow .sm { font-size: 12.5px; color: var(--text-muted); }
 :is(#view-sm, #view-pb) .trow .pl { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
 :is(#view-sm, #view-pb) .tagx { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--mid); color: var(--text-secondary); margin-left: 6px; }
-:is(#view-sm, #view-pb) #chartModal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-:is(#view-sm, #view-pb) #chartModal[hidden] { display: none; }
-:is(#view-sm, #view-pb) #chartModal .box { background: var(--surface-1); border-radius: 14px; width: min(760px, 100%); max-height: 92vh; overflow: auto; padding: 18px; }
-:is(#view-sm, #view-pb) #chartModal .x { all: unset; cursor: pointer; float: right; font-size: 22px; line-height: 1; color: var(--text-muted); padding: 2px 6px; }
-:is(#view-sm, #view-pb) #chartModal h3 { margin: 0; font-size: 17px; }
-:is(#view-sm, #view-pb) #chartModal .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 6px 0 12px; color: var(--text-secondary); }
-:is(#view-sm, #view-pb) #chartModal .facts b { color: var(--text-primary); }
-:is(#view-sm, #view-pb) #chartModal svg { width: 100%; height: auto; display: block; }
-:is(#view-sm, #view-pb) #chartModal svg text { font-size: 11px; fill: var(--text-muted); font-family: inherit; }
-:is(#view-sm, #view-pb) #chartModal .lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
-:is(#view-sm, #view-pb) #chartModal .lg i { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; vertical-align: middle; margin-right: 5px; }
-:is(#view-sm, #view-pb) #chartModal .hover { font-size: 13px; color: var(--text-secondary); min-height: 18px; margin-top: 6px; }
+#sm-chartModal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+#sm-chartModal[hidden] { display: none; }
+#sm-chartModal .box { background: var(--surface-1); border-radius: 14px; width: min(760px, 100%); max-height: 92vh; overflow: auto; padding: 18px; }
+#sm-chartModal .x { all: unset; cursor: pointer; float: right; font-size: 22px; line-height: 1; color: var(--text-muted); padding: 2px 6px; }
+#sm-chartModal h3 { margin: 0; font-size: 17px; }
+#sm-chartModal .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 6px 0 12px; color: var(--text-secondary); }
+#sm-chartModal .facts b { color: var(--text-primary); }
+#sm-chartModal svg { width: 100%; height: auto; display: block; }
+#sm-chartModal svg text { font-size: 11px; fill: var(--text-muted); font-family: inherit; }
+#sm-chartModal .lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+#sm-chartModal .lg i { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; vertical-align: middle; margin-right: 5px; }
+#sm-chartModal .hover { font-size: 13px; color: var(--text-secondary); min-height: 18px; margin-top: 6px; }
 :is(#view-sm, #view-pb) button.chartlink { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 :is(#view-sm, #view-pb) button.chartlink:hover { color: var(--text-primary); }
 .view#view-db, .view#view-sm, .view#view-pb { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 22px 28px !important; }
@@ -350,6 +368,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
     <div class="brand"><div class="mark">D</div><div><b>Daybook</b><small>Callouts, bot and research</small></div></div>
     <nav aria-label="Tabs" id="tabs">
       <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview</a>
+      <a href="#calendar" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
       <a href="#daybook" data-v="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Daybook</a>
       <a href="#small" data-v="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h4v8H6M16 4v16M14 7h4v6h-4"/></svg>Small account</a>
       <a href="#paper" data-v="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Paper &amp; backtest</a>
@@ -412,6 +431,17 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
       </div>
     </section>
 
+    <section class="view" id="view-cal" hidden>
+      <div class="tk-top">
+        <div><h1>Calendar</h1><p>Every trade idea you track, one at a time. Pick one, click a day for its trades, then 📈 for the option's price that day.</p></div>
+        <label class="tk-pick"><span>Showing</span><select class="sel" id="tkPick" aria-label="Which tracker"></select></label>
+      </div>
+      <section class="card2 tk-about">
+        <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
+        <div class="tk-stats" id="tkStats"></div>
+      </section>
+      <section class="card2" id="tkCal" style="margin-top:14px"></section>
+    </section>
     <section class="view" id="view-db" hidden>
   <header>
     <div>
@@ -478,11 +508,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   <h2>Calendar <span class="meta">real trades only · click a day for its trades</span></h2>
   <section class="card2" id="sm-smCalHost"></section>
 
-  <div id="sm-chartModal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sm-cmTitle">
-  <button class="x" aria-label="Close">×</button><h3 id="sm-cmTitle"></h3><div class="facts" id="sm-cmFacts"></div>
-  <div id="sm-cmChart"></div><div class="lg" id="sm-cmLegend"></div><div class="hover" id="sm-cmHover"></div>
-</div></div>
-</section>
+  </section>
     <section class="view" id="view-pb" hidden><header><div><h1>Paper &amp; backtest</h1><p class="sub">Not real money. The bot's live rules on real option prices: paper tracking booked each day since Nov 23, and the same rules replayed over two years (backtest #10). What the bot really traded is on <a href="#small">Small account</a>.</p></div></header>
   <h2 id="sm-hLive">Tracking <span class="meta" id="sm-liveMeta"></span></h2>
   <div class="tiles" id="sm-liveTiles"></div>
@@ -503,6 +529,11 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
     <section class="view" id="view-config" hidden><div class="placeholder"><h2>Automated Config moves here in stage 2</h2><p>Live rules, the draft editor, backtests and Make live.</p></div></section>
   </main>
 </div>
+<div id="sm-chartModal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sm-cmTitle">
+  <button class="x" aria-label="Close">×</button><h3 id="sm-cmTitle"></h3><div class="facts" id="sm-cmFacts"></div>
+  <div id="sm-cmChart"></div><div class="lg" id="sm-cmLegend"></div><div class="hover" id="sm-cmHover"></div>
+</div></div>
+
 
 <script src="../ui.js"></script>
 <script>
@@ -516,8 +547,8 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 })();
 // ---- tabs: one page, the hash picks the view
 (() => {
-  const map = { overview: "overview", daybook: "db", small: "sm", paper: "pb", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
-  const names = { overview: "Overview", db: "Daybook", sm: "Small account", pb: "Paper & backtest", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
+  const map = { overview: "overview", calendar: "cal", daybook: "db", small: "sm", paper: "pb", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
+  const names = { overview: "Overview", cal: "Calendar", db: "Daybook", sm: "Small account", pb: "Paper & backtest", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
   const show = () => {
     const v = map[(location.hash || "#overview").slice(1).split("/")[0]] || "overview";
     document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "view-" + v);
@@ -1070,6 +1101,7 @@ const occ = t => `${t.ticker}${t.expiry.slice(2, 4)}${t.expiry.slice(5, 7)}${t.e
 const toMin = s => { if (!s) return null; let [h, m] = s.split(":").map(Number); if (h < 7) h += 12; return h * 60 + m; };   // "2:49" = 2:49 PM
 const ampm = m => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h > 12 ? h - 12 : h}:${mm}`; };
 
+window.V2ShowChart = x => showChart(x);
 async function showChart(x) {
   const M = document.getElementById("sm-chartModal");
   document.getElementById("sm-cmTitle").textContent = x.title;
@@ -1077,7 +1109,7 @@ async function showChart(x) {
   document.getElementById("sm-cmChart").innerHTML = `<div class="empty">Loading prices…</div>`;
   document.getElementById("sm-cmLegend").innerHTML = ""; document.getElementById("sm-cmHover").textContent = "";
   M.hidden = false; M.querySelector(".x").focus();
-  try { cbCache[x.date] = cbCache[x.date] || await fetch(CBARS + x.date + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}); }
+  try { cbCache[x.date] = cbCache[x.date] || await Promise.all([CBARS, CBARS.replace("cbars/", "bars/")].map(u => fetch(u + x.date + ".json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(([a, b]) => ({ ...b, ...a })); }
   catch (e) { cbCache[x.date] = {}; }
   const b = cbCache[x.date][x.symbol];
   if (!b || !b.t.length) { document.getElementById("sm-cmChart").innerHTML = `<div class="empty">Prices for this contract aren't saved yet. They're added by the Trade Advisor job after the close.</div>`; return; }
@@ -1085,6 +1117,7 @@ async function showChart(x) {
   const W = 720, H = 300, L = 46, R = 12, T = 12, B = 26, x0 = 8 * 60 + 30, x1 = 15 * 60;
   const lines = [{ v: x.entry, c: "var(--text-muted)", l: "Bought" }];
   if (x.stop != null) lines.push({ v: x.entry * (1 - x.stop), c: "var(--neg)", l: "Stop" });
+  if (x.target != null) lines.push({ v: x.entry * (1 + x.target), c: "var(--pos)", l: "Target" });
   const lo = Math.min(...b.l, ...lines.map(l => l.v)) * .95, hi = Math.max(...b.h, ...lines.map(l => l.v)) * 1.05;
   const X = m => L + (m - x0) / (x1 - x0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const pts = b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.c[i]).toFixed(1)}`).join(" ");
@@ -1379,6 +1412,130 @@ cheap().then(d => {
 }).catch(() => {});
 { const [t, v] = (location.hash || "").slice(1).split("/"); if (t === "overview" && SOURCES[v]) src = v; }
 render();
+})();
+
+</script>
+<script>
+// ---- Calendar tab: every trade idea being tracked, one at a time, each in its own calendar.
+// A tracker = { id, group, name, about, load() -> rows }. A row = { date, ticker, dir, plan, entry, entryTime, exit, exitTime,
+// why, pnl, symbol, stop, target, sellDate }. Clicking a trade opens the option-price chart (V2ShowChart, the v1 popup).
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ADV = "https://prezpunisher.github.io/trade-advisor/";
+const get = (url) => fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(url.split("/").pop() + " " + r.status); return r.json(); });
+const memo = {}, once = (k, f) => memo[k] = memo[k] || f();
+const tracking = () => once("tracking", () => get(ADV + "tracking.json"));
+const cheap = () => once("cheap", () => get(ADV + "cheap.json"));
+const status = () => once("status", () => get("../status.json"));
+const research = () => once("research", () => get("../research.json"));
+const portfolio = () => once("portfolio", () => get("../portfolio.json"));
+const noTrade = () => once("nt", () => get("../no_trade.json").then(d => new Set(d.tickers || [])).catch(() => new Set()));
+const money = (v, d = 0) => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (v, d = 0) => (v > 0 ? "+" : "") + money(v, d);
+const tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
+const occ = t => `${t.ticker}${t.expiry.slice(2, 4)}${t.expiry.slice(5, 7)}${t.expiry.slice(8, 10)}${t.type === "CALL" ? "C" : "P"}${String(Math.round(+t.strike * 1000)).padStart(8, "0")}`;
+const PN = { "2v": "#2v", "5": "#5", A3: "All 3", L: "L" };
+const pn = p => PN[p] || "#" + p;
+const exitText = e => [e.target ? `take +${Math.round(e.target * 100)}%` : null, e.stop ? `stop −${Math.round(e.stop * 100)}%` : "no stop", e.cut ? `out by ${e.cut.replace(/^14:/, "2:").replace(/^12:/, "12:")} pm` : null].filter(Boolean).join(", ");
+const cheapRow = (r, stop) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan: r.plan, entry: r.entry, entryTime: r.entry_time, exit: r.exit, exitTime: r.exit_time, why: r.why, pnl: r.pnl, symbol: r.symbol, stop, ret: r.ret });
+const advRow = (r, plan) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan: r.plan, entry: r.entry, entryTime: r.entry_time, exit: r.exit, exitTime: r.exit_time, why: r.why, pnl: r.ret * 1000, ret: r.ret, symbol: r.symbol,
+  stop: plan && plan.exit ? plan.exit.stop : null, target: plan && plan.exit ? plan.exit.target : null });
+
+const TRACKERS = [
+  { id: "real", group: "Real money", name: "The bot: real trades", kind: "real", dp: 2,
+    about: "Trades the bot actually placed in the Robinhood account (live rules: #2v and #5, All 3 off). Results after the stop or the close; nothing else mixed in.",
+    load: () => get("../live_trades.json").then(d => (d.trades || []).filter(t => t.pnl !== "").map(t => ({ date: t.date, ticker: t.ticker, dir: t.type === "CALL" ? "CALLS" : "PUTS", plan: t.plan,
+      entry: +t.buy_price, entryTime: t.buy_time, exit: +t.sell_price, exitTime: t.sell_time, sellDate: t.sell_date, why: t.exit, pnl: +t.pnl, symbol: occ(t), stop: 0.30, label: `${t.strike} ${t.type.toLowerCase()} exp ${t.expiry}` }))) },
+  { id: "paper", group: "Paper (real prices, not real money)", name: "The bot's rules on paper", kind: "paper",
+    about: "What the bot would have done with the money: its live rules booked on real option prices each day since Nov 23, up to 5 a day. Days before Dec 7 were booked under the old $0.25 rules.",
+    load: () => cheap().then(d => ((d.live || {}).rows || []).filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
+  { id: "watch", group: "Paper (real prices, not real money)", name: "Daybook watchlist picks", kind: "paper",
+    about: "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
+    load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];
+      for (const run of s.runs) { if (!((run.kind === "review" || run.kind === "reminder") && run.scorecard && run.scorecard.length)) continue;
+        const d = run.time.slice(0, 10); if (seen.has(d)) continue; seen.add(d);
+        run.scorecard.filter(x => !nt.has(x.ticker)).forEach(x => out.push({ date: d, ticker: x.ticker, dir: x.direction, plan: "watch", entry: x.entry, entryTime: x.entry_time,
+          exit: x.entry != null && x.result != null ? Math.round(x.entry * (1 + x.result) * 100) / 100 : null, exitTime: x.result === 0.03 ? x.hit3 : null, why: x.result === 0.03 ? "Hit +3%" : x.result <= -0.2 ? "Stop −20%" : "At the close",
+          pnl: x.pnl || 0, ret: x.result, symbol: x.symbol, stop: 0.20, target: 0.03, label: x.label })); }
+      return out; }) },
+  { id: "small2", group: "Paper (real prices, not real money)", name: "Trade Advisor: small account, 2 a day", kind: "paper",
+    about: "The Trade Advisor's small-account idea: two trades a day (the 8:45 pick and a later one), $1,000 each, tracked on real prices.",
+    load: () => tracking().then(t => (t.small.picks || []).filter(r => "ret" in r).map(r => advRow(r, (t.plans || []).find(p => p.id === r.plan)))) },
+  { id: "shadow", group: "Paper (real prices, not real money)", name: "Research: 15m EMA50 + MACD + CCI signals", kind: "paper",
+    about: "Every 15-minute signal where the EMA50, MACD and CCI all agree (8:45 to 2:15), bought at the next candle and scored with +3% target / −20% stop. This is the 'All 3' idea's engine. Stocks you won't trade left out.",
+    load: () => Promise.all([research(), noTrade()]).then(([r, nt]) => (r.shadow || []).filter(x => x.entry != null && x.result != null && !nt.has(x.ticker)).map(x => ({ date: x.date, ticker: x.ticker, dir: x.direction, plan: "15m",
+      entry: x.entry, entryTime: x.entry_time, exit: Math.round(x.entry * (1 + x.result) * 100) / 100, exitTime: x.result === 0.03 ? x.hit3 : null, why: x.result === 0.03 ? "Hit +3%" : x.result <= -0.2 ? "Stop −20%" : "At the close",
+      pnl: x.pnl || 0, ret: x.result, symbol: x.symbol, stop: 0.20, target: 0.03, label: x.label }))) },
+  ...["A", "B", "C", "D"].map(a => ({ id: "pf" + a, group: "Paper (real prices, not real money)", name: `Portfolio ${a} ($1,000 account)`, kind: "paper",
+    about: null, load: () => portfolio().then(p => { const acct = (p.accounts || []).find(x => x.id === a) || {}, run = ((p.modes.forward || {}).accounts || {})[a]?.["3|20|proxy"] || { trades: [] };
+      TRACKERS.find(t => t.id === "pf" + a).about = `${acct.rule || ""} One $1,000 cash account with fees, +3% target / −20% stop, out by 2:50 pm. Forward paper trades since ${run.start || "Nov 10"}.`;
+      return (run.trades || []).filter(t => t.st === "filled").map(t => { const [, d, sym] = t.id.split(":"), m = sym.match(/^([A-Z]+)\d{6}([CP])/);
+        return { date: d, ticker: m ? m[1] : sym, dir: m && m[2] === "C" ? "CALLS" : "PUTS", plan: a, entry: t.bp, entryTime: t.bt, exit: t.xp, exitTime: t.xt, why: t.xr, pnl: t.net, ret: t.xp / t.bp - 1, symbol: sym, stop: 0.20, target: 0.03, qty: t.q }; }); }) })),
+  { id: "bt10", group: "Backtest (past prices, hypothetical)", name: "Backtest #10: the live rules over 2 years", kind: "test",
+    about: "The bot's live rules replayed on two years of past option prices: #2v and #5, up to 5 a day, up to $10 a contract, −30% stop, out by 2:50 pm. Hypothetical: nothing was traded or booked live.",
+    load: () => cheap().then(d => (d.test.rows || []).filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
+];
+// the Trade Advisor's tracked plans, one tracker each, described from their own definitions
+const advPlans = tracking().then(t => (t.plans || []).map(p => ({ id: "adv" + p.id, group: "Trade Advisor plans (paper, $1,000 a trade)", name: `${pn(p.id)} · ${p.setup}`, kind: "paper",
+  about: `${p.setup}${Object.keys(p.filters).length ? ": " + Object.values(p.filters).map(v => Array.isArray(v) ? "VIX " + v.map(x => x.replace(/^VIX /, "")).join(" or ") : v).join(" · ") : ", every gap (no filter)"}. ` +
+    `Exit: ${exitText(p.exit)}. Tracked on real option prices since Nov 4, $1,000 a trade; stocks you won't trade left out.${["2v", "5"].includes(p.id) ? " The bot trades this plan." : ""}`,
+  load: () => Promise.all([tracking()]).then(([t]) => { const skip = new Set(t.no_trade || []); return t.rows.filter(r => r.plan === p.id && "ret" in r && !skip.has(r.ticker)).map(r => advRow(r, p)); }) })))
+  .catch(() => []);
+
+let current = null, rows = [];
+const KIND = { real: ["real", "Real money"], paper: ["paper", "Paper"], test: ["test", "Backtest"] };
+
+async function init() {
+  const all = [...TRACKERS.slice(0, 2), ...(await advPlans), ...TRACKERS.slice(2)];
+  const groups = [...new Set(all.map(t => t.group))];
+  $("tkPick").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${all.filter(t => t.group === g).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
+  let start = "real"; try { start = localStorage.getItem("v2-tracker") || "real"; } catch (e) {}
+  if (!all.some(t => t.id === start)) start = "real";
+  $("tkPick").value = start;
+  $("tkPick").onchange = () => { try { localStorage.setItem("v2-tracker", $("tkPick").value); } catch (e) {} show(all.find(t => t.id === $("tkPick").value)); };
+  show(all.find(t => t.id === start));
+}
+
+async function show(t) {
+  current = t; $("tkCal")._cal = {};
+  $("tkKind").className = "kind " + KIND[t.kind][0]; $("tkKind").textContent = KIND[t.kind][1];
+  $("tkName").textContent = t.name; $("tkAbout").textContent = t.about || "Loading…";
+  $("tkStats").innerHTML = ""; $("tkCal").innerHTML = `<div class="empty">Loading…</div>`;
+  try { rows = (await t.load()).filter(r => r.date).sort((a, b) => (a.entryTime || "").localeCompare(b.entryTime || "")); }
+  catch (e) { $("tkCal").innerHTML = `<div class="empty">Couldn't load this tracker: ${esc(e.message)}</div>`; return; }
+  if (current !== t) return;
+  $("tkAbout").textContent = t.about || "";
+  const dp = t.dp || 0, n = rows.length, net = rows.reduce((a, r) => a + r.pnl, 0), w = rows.filter(r => r.pnl > 0).length, l = rows.filter(r => r.pnl < 0).length;
+  const days = new Map(); rows.forEach(r => { const x = days.get(r.date) || { date: r.date, pnl: 0, n: 0 }; x.pnl += r.pnl; x.n++; days.set(r.date, x); });
+  const ds = [...days.keys()].sort();
+  $("tkStats").innerHTML = [["Trades", n], ["Net", `<span class="${tone(net)}">${signed(net, dp)}</span>`], ["Won", w + l ? Math.round(w / (w + l) * 100) + "%" : "—"],
+    ["Per trade", n ? `<span class="${tone(net)}">${signed(net / n, 2)}</span>` : "—"], ["Days", ds.length], ["Since", ds.length ? new Date(ds[0] + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"]]
+    .map(([k, v]) => `<div><small>${k}</small><b class="num">${v}</b></div>`).join("");
+  V2Calendar($("tkCal"), { title: "", dp, days: [...days.values()], hint: "Click a shaded day to see its trades, then 📈 to see the option's price that day.",
+    dayHtml: k => dayList(k, dp) });
+}
+
+function dayList(k, dp) {
+  const rs = rows.filter(r => r.date === k); if (!rs.length) return "";
+  const t = rs.reduce((a, r) => a + r.pnl, 0);
+  return `<div class="tr"><b>${new Date(k + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` +
+    rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : r.plan === "15m" ? "15m signal" : current.id.startsWith("pf") ? "Portfolio " + r.plan : pn(r.plan))}</span>
+      <small>${esc(r.label || r.symbol || "")} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
+      <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%</small>` : ""}</span>
+      ${r.symbol && r.entry != null ? `<button class="chartbtn" data-i="${rows.indexOf(r)}" title="See the option's price through that day" aria-label="Option price chart">📈</button>` : ""}</span></div>`).join("");
+}
+
+$("tkCal").addEventListener("click", e => {
+  const b = e.target.closest("button.chartbtn"); if (!b) return;
+  e.stopPropagation();
+  const r = rows[+b.dataset.i], dp = current.dp || 0;
+  V2ShowChart({ title: `${r.ticker} ${r.dir === "CALLS" ? "call" : "put"} · ${r.date} · ${current.name}`, date: r.date, symbol: r.symbol, entry: r.entry, exit: r.exit,
+    entryTime: r.entryTime, exitTime: r.exitTime, sellDate: r.sellDate, stop: r.stop, target: r.target,
+    facts: `<span>${esc(r.symbol)}</span><span>Bought <b>${esc(r.entryTime || "—")} · $${r.entry.toFixed(2)}</b></span>${r.exit != null ? `<span>Out <b>${esc(r.exitTime || "—")} · $${r.exit.toFixed(2)}</b>${r.why ? ` (${esc(r.why)})` : ""}</span>` : ""}<span class="${tone(r.pnl)}"><b>${signed(r.pnl, dp)}</b></span>` });
+}, true);
+
+init();
 })();
 
 </script>

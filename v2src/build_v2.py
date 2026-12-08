@@ -1,0 +1,93 @@
+"""Builds daybook/docs/v2/index.html: the new app shell + Overview, with the Daybook and Small account pages ported in
+unchanged (same JS, same numbers), their element ids prefixed and their CSS scoped to their tab.
+
+  python3 v2src/build_v2.py   -> writes docs/v2/index.html (rerun after editing index.html, small.html or anything in v2src/)
+"""
+import pathlib, re
+
+DOCS = pathlib.Path(__file__).resolve().parent.parent / "docs"
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def between(s, a, b, start=0):
+    i = s.index(a, start) + len(a)
+    return s[i:s.index(b, i)]
+
+
+def scope_css(css, scope):
+    """Prefix every selector with `scope`; drop token blocks (:root, theme) and global element rules."""
+    out, i, n = [], 0, len(css)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    while i < n:
+        j = css.find("{", i)
+        if j < 0:
+            break
+        sel = css[i:j].strip()
+        depth, k = 1, j + 1
+        while depth and k < n:
+            depth += {"{": 1, "}": -1}.get(css[k], 0)
+            k += 1
+        body = css[j + 1:k - 1]
+        i = k
+        if sel.startswith("@media"):
+            if "prefers-color-scheme" in sel:
+                continue                                    # old theme tokens: replaced by the new design's
+            inner = scope_css(body, scope)
+            if inner.strip():
+                out.append(f"{sel} {{\n{inner}\n}}")
+            continue
+        if sel.startswith("@"):
+            out.append(f"{sel} {{{body}}}")
+            continue
+        parts = []
+        for s in sel.split(","):
+            s = s.strip()
+            if not s or s.startswith(":root") or s in ("*", "html", "body") or s.startswith("body"):
+                continue
+            s = re.sub(r"^main\b", "", s).strip()
+            parts.append(f"{scope} {s}".strip() if s else scope)
+        if parts:
+            out.append(f"{', '.join(parts)} {{{body}}}")
+    return "\n".join(out)
+
+
+def port(file, prefix, drop_links=()):
+    src = (DOCS / file).read_text()
+    css = between(src, "<style>", "</style>")
+    html = between(src, "<main>", "</main>")
+    after_main = src[src.index("</main>") + 7: src.index('<script src="ui.js">')]
+    js = between(src, '<script src="ui.js"></script>\n<script>', "</script>")
+    for pat in drop_links:
+        html = re.sub(pat, "", html)
+    html = html + after_main
+    ids = set(re.findall(r'id="([A-Za-z0-9_-]+)"', html)) | set(re.findall(r'id="([A-Za-z0-9_-]+)"', js))
+    html = re.sub(r'id="([A-Za-z0-9_-]+)"', lambda m: f'id="{prefix}-{m.group(1)}"', html)
+    html = re.sub(r'aria-labelledby="([A-Za-z0-9_-]+)"', lambda m: f'aria-labelledby="{prefix}-{m.group(1)}"', html)
+    # JS: the page's own $ helper, getElementById, #id selectors and id attributes inside its templates
+    js = js.replace('const $ = id => document.getElementById(id);', f'const $ = id => document.getElementById("{prefix}-" + id);')
+    js = re.sub(r'document\.getElementById\("([A-Za-z0-9_-]+)"\)', lambda m: f'document.getElementById("{prefix}-{m.group(1)}")', js)
+    js = re.sub(r'(querySelector(?:All)?\(")#([A-Za-z0-9_-]+)', lambda m: f'{m.group(1)}#{prefix}-{m.group(2)}', js)
+    js = re.sub(r'id="([A-Za-z0-9_-]+)"', lambda m: f'id="{prefix}-{m.group(1)}"' if m.group(1) in ids else m.group(0), js)
+    js = re.sub(r'e\.target\.id === "([A-Za-z0-9_-]+)"', lambda m: f'e.target.id === "{prefix}-{m.group(1)}"', js)
+    # data files live one folder up
+    js = re.sub(r'fetch\("((?:status|no_trade|live_trades|research|portfolio|cci_2y)\.json)', r'fetch("../\1', js)
+    js = js.replace('href="small.html"', 'href="#small"').replace('href="./"', 'href="#daybook"')
+    return scope_css(css, f"#view-{prefix}"), html, f"(() => {{\n{js}\n}})();"
+
+
+db_css, db_html, db_js = port("index.html", "db", drop_links=[
+    r'\s*<a class="btn" href="(research|portfolio|small|config)\.html">[^<]*</a>',
+    r'\s*<a class="btn" href="https://prezpunisher\.github\.io/trade-advisor/"[^>]*>[^<]*</a>'])
+sm_css, sm_html, sm_js = port("small.html", "sm", drop_links=[
+    r'\s*<a class="btn" href="(config|index)\.html">[^<]*</a>',
+    r'\s*<div class="actions" style="margin:0">\s*</div>'])
+
+shell = (HERE / "shell.html").read_text()
+out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)
+            .replace("<!--__VIEW_DB__-->", db_html)
+            .replace("<!--__VIEW_SM__-->", sm_html)
+            .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js)
+            .replace("/*__OVERVIEW_JS__*/", (HERE / "overview.js").read_text()))
+(DOCS / "v2").mkdir(exist_ok=True)
+(DOCS / "v2" / "index.html").write_text(out)
+print("wrote", DOCS / "v2" / "index.html", len(out), "bytes")

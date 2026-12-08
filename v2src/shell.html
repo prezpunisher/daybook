@@ -121,6 +121,21 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .cal td.r { background: var(--neg-bg); border-color: color-mix(in srgb, var(--neg) 35%, transparent); }
 .cal td .d { color: var(--fg-3); font-size: 11px; } .cal td b { display: block; font: 600 14px var(--display); margin-top: 4px; } .cal td small { color: var(--fg-3); font-size: 11px; }
 .cal td.wk { background: var(--panel-2); }
+.cal td.has { cursor: pointer; } .cal td.has:hover { outline: 1px solid var(--line-2); } .cal td.sel { outline: 2px solid var(--accent); }
+.kind { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 2px 9px; border-radius: 999px; margin-right: 4px; vertical-align: 1px; }
+.kind.real { background: var(--pos-bg); color: var(--pos); } .kind.paper { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.kind.test { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.yrs { display: flex; gap: 6px; margin-bottom: 8px; } .yrs button { border: 1px solid var(--line-2); background: var(--panel); border-radius: 8px; padding: 3px 10px; cursor: pointer; font-size: 12.5px; }
+.yrs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mons2 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
+.mons2 button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 5px 2px; cursor: pointer; font-size: 10.5px; line-height: 1.3; text-align: center; min-width: 0; }
+.mons2 button b { display: block; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mons2 button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } .mons2 button:disabled { opacity: .35; cursor: default; }
+.dlist2 { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; display: grid; gap: 8px; }
+.dlist2 .tr { display: flex; justify-content: space-between; gap: 10px; } .dlist2 .tr small { display: block; color: var(--fg-3); font-size: 11.5px; }
+.moved { border: 1px dashed var(--line-2); border-radius: 14px; padding: 14px 16px; color: var(--fg-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 10px 0 24px; }
+.moved a { text-decoration: none; border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 12px; color: var(--accent); font-weight: 600; font-size: 13px; }
+@media (max-width: 700px) { .mons2 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .calnav { display: flex; gap: 8px; align-items: center; }
 .calnav button { border: 1px solid var(--line-2); background: var(--panel); border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
 .hbar { display: grid; gap: 8px; }
@@ -174,15 +189,11 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 
     <section class="view" id="view-overview">
       <div class="ov-top">
-        <div><h1>Performance</h1><p id="ovSub">Realized results for the selected data and range.</p></div>
+        <div><h1>Performance</h1><p><span class="kind" id="ovKind"></span> <span id="ovSub"></span></p></div>
         <div class="ctl">
-          <select class="sel" id="ovSrc" aria-label="Data">
-            <option value="real">Real bot trades</option>
-            <option value="adv">Trade Advisor tracking</option>
-            <option value="paper">Small account paper (live rules)</option>
-            <option value="test">Small account 2-year test (live rules)</option>
-            <option value="picks">Daybook watchlist picks</option>
-          </select>
+          <div class="seg src" id="ovSrc" role="tablist" aria-label="Which results">
+            <button data-v="real" class="on">Real</button><button data-v="paper">Paper</button><button data-v="test">Backtest</button><button data-v="adv">Advisor</button><button data-v="picks">Watchlist</button>
+          </div>
           <select class="sel" id="ovPlan" aria-label="Plan"></select>
           <div class="seg" id="ovRange"><button data-v="7">7D</button><button data-v="30">1M</button><button data-v="91">3M</button><button data-v="ytd">YTD</button><button data-v="365">1Y</button><button data-v="all" class="on">ALL</button></div>
         </div>
@@ -213,7 +224,10 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
         <section class="card2">
           <div class="hd"><div><h2>Trading calendar</h2><p id="ovCalSub"></p></div>
             <div class="calnav"><button id="ovCalPrev" aria-label="Previous month">‹</button><b id="ovCalTitle"></b><button id="ovCalNext" aria-label="Next month">›</button></div></div>
+          <div class="yrs" id="ovYears"></div>
+          <div class="mons2" id="ovMons"></div>
           <div class="tbl"><table class="cal" id="ovCal"></table></div>
+          <div class="dlist2" id="ovDay"><span class="muted">Click a shaded day to see its trades.</span></div>
         </section>
       </div>
       <div class="grid even">
@@ -252,7 +266,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   const map = { overview: "overview", daybook: "db", small: "sm", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
   const names = { overview: "Overview", db: "Daybook", sm: "Small account", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
   const show = () => {
-    const v = map[(location.hash || "#overview").slice(1)] || "overview";
+    const v = map[(location.hash || "#overview").slice(1).split("/")[0]] || "overview";
     document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "view-" + v);
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
     document.getElementById("barTitle").textContent = names[v];

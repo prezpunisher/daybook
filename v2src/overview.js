@@ -13,18 +13,18 @@ const planName = p => PLAN[p] || "#" + p;
 
 // Every source becomes rows of { date, plan, ticker, dir, entry, exit, pnl, why }.
 const SOURCES = {
-  real: { label: "Real bot trades", note: "Real fills in the Robinhood bot account, after the stop or the close.", dp: 2,
+  real: { label: "Real bot trades", kind: ["real", "Real money"], note: "Fills in the Robinhood bot account. Nothing else is mixed in.", dp: 2,
     load: () => fetch("../live_trades.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => (d.trades || [])
       .filter(t => t.pnl !== "").map(t => ({ date: t.sell_date || t.date, plan: t.plan, ticker: t.ticker, dir: t.type === "CALL" ? "CALLS" : "PUTS",
-        entry: +t.buy_price, exit: +t.sell_price, pnl: +t.pnl, why: t.exit, sub: `${t.strike} ${t.type.toLowerCase()}` }))) },
-  adv: { label: "Trade Advisor tracking", note: "Every plan the Trade Advisor tracks on real option prices, $1,000 a trade (stocks you won't trade left out).",
+        entry: +t.buy_price, exit: +t.sell_price, pnl: +t.pnl, why: t.exit, sub: `${t.strike} ${t.type.toLowerCase()}`, detail: `${t.strike} ${t.type.toLowerCase()} exp ${t.expiry} · bought $${t.buy_price} at ${t.buy_time} · sold $${t.sell_price} at ${t.sell_time}` }))) },
+  adv: { label: "Trade Advisor tracking", kind: ["paper", "Paper"], note: "Every plan the Trade Advisor tracks on real option prices, $1,000 a trade (stocks you won't trade left out).",
     load: () => fetch(ADV + "tracking.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(t => { const skip = new Set(t.no_trade || []); return t.rows.filter(r => "ret" in r && !skip.has(r.ticker))
-      .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why })); }) },
-  paper: { label: "Small account paper", note: "The live rules on real prices since Nov 23: what the bot would have done with the money.",
+      .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why, ret: r.ret, detail: `${r.symbol || ""} · bought $${r.entry.toFixed(2)} at ${r.entry_time} · sold $${r.exit.toFixed(2)} at ${r.exit_time}` })); }) },
+  paper: { label: "Small account paper", kind: ["paper", "Paper"], note: "The bot's live rules on real option prices, booked each day since Nov 23: what it would have done with the money.",
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
-  test: { label: "Small account 2-year test", note: "The live rules on two years of real option prices.",
+  test: { label: "Small account 2-year test", kind: ["test", "Backtest"], note: "The live rules replayed on two years of past option prices (backtest #10). Hypothetical: no money and no live booking.",
     load: () => cheap().then(d => (d.test.rows || []).map(rowOf)) },
-  picks: { label: "Daybook watchlist picks", note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
+  picks: { label: "Daybook watchlist picks", kind: ["paper", "Scored"], note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
     load: () => Promise.all([fetch("../status.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch("../no_trade.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { tickers: [] }).catch(() => ({ tickers: [] }))]).then(([s, nt]) => {
       const skip = new Set(nt.tickers || []), seen = new Set(), out = [];
@@ -39,7 +39,7 @@ const SOURCES = {
 };
 let cheapP = null;
 const cheap = () => cheapP = cheapP || fetch(ADV + "cheap.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-const rowOf = r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.pnl, why: r.why, bot: !!r.bot });
+const rowOf = r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.pnl, why: r.why, bot: !!r.bot, ret: r.ret, detail: `${r.symbol || ""} · bought $${(+r.entry).toFixed(2)} at ${r.entry_time} · sold $${(+r.exit).toFixed(2)} at ${r.exit_time}` });
 const cache = {};
 
 // ---- the metrics (also used by the migration test)
@@ -64,7 +64,7 @@ function metrics(rows) {
 window.V2Metrics = metrics; window.V2Sources = SOURCES;
 
 // ---- state
-let src = "real", plan = "auto", range = "all", calMonth = null;
+let src = "real", plan = "auto", range = "all", calMonth = null, calSel = null;
 const rangeRows = rows => {
   if (range === "all" || !rows.length) return rows;
   const last = rows.reduce((a, r) => r.date > a ? r.date : a, "");
@@ -77,6 +77,8 @@ const rangeRows = rows => {
 async function render() {
   const S = SOURCES[src];
   $("ovSub").textContent = S.note;
+  $("ovKind").className = "kind " + S.kind[0]; $("ovKind").textContent = S.kind[1];
+  $("ovSrc").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === src));
   let all;
   try { all = cache[src] = cache[src] || await S.load(); }
   catch (e) { $("ovKpis").innerHTML = `<div class="kpi"><div class="lab">Couldn't load</div><div class="v">—</div><div class="foot">${esc(S.label)}: ${esc(e.message)}</div></div>`; return; }
@@ -87,7 +89,7 @@ async function render() {
   if (plan !== "all" && plan !== "bot" && !plans.includes(plan)) plan = "all";
   const rows = rangeRows(all.filter(r => plan === "all" || (plan === "bot" ? r.bot : r.plan === plan)));
   const m = metrics(rows), dp = S.dp || 0;
-  kpis(m, dp); perf(m, dp); byGroup(rows, dp); drawdown(m, dp); calendar(m, dp); daily(m, dp); trades(rows, dp);
+  kpis(m, dp); perf(m, dp); byGroup(rows, dp); drawdown(m, dp); calendar(m, dp, rows); daily(m, dp); trades(rows, dp);
 }
 
 function kpis(m, dp) {
@@ -178,14 +180,20 @@ function drawdown(m, dp) {
     <div><small>Worst day</small><b class="neg num">${m.worst && m.worst.pnl < 0 ? money(m.worst.pnl, dp) : "—"}</b><span>${m.worst && m.worst.pnl < 0 ? day(m.worst.date) : ""}</span></div>`;
 }
 
-function calendar(m, dp) {
+function calendar(m, dp, rows) {
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const byD = new Map(m.days.map(d => [d.date, d]));
   const months = [...new Set(m.days.map(d => d.date.slice(0, 7)))].sort();
   if (!calMonth || !months.includes(calMonth)) calMonth = months.at(-1) || new Date().toISOString().slice(0, 7);
   const [y, mo] = calMonth.split("-").map(Number), first = new Date(y, mo - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const mTot = k => m.days.filter(d => d.date.startsWith(k)).reduce((a, d) => a + d.pnl, 0);
+  const years = [...new Set(months.map(k => k.slice(0, 4)))];
+  $("ovYears").innerHTML = years.length > 1 ? years.map(v => `<button data-y="${v}" class="${+v === y ? "on" : ""}">${v}</button>`).join("") : "";
+  $("ovMons").innerHTML = months.length > 1 ? MON.map((n, i) => { const k = `${y}-${String(i + 1).padStart(2, "0")}`, has = months.includes(k), t = has ? mTot(k) : 0;
+    return `<button data-m="${k}" class="${k === calMonth ? "on" : ""}" ${has ? "" : "disabled"}>${n}<b class="num ${has ? tone(t) : "muted"}">${has ? signed(t, 0) : "—"}</b></button>`; }).join("") : "";
   $("ovCalTitle").textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const inMonth = m.days.filter(d => d.date.startsWith(calMonth)), tot = inMonth.reduce((a, d) => a + d.pnl, 0);
-  $("ovCalSub").innerHTML = `<span class="${tone(tot)}">${signed(tot, dp)}</span> · ${inMonth.length} trading day${inMonth.length === 1 ? "" : "s"} this month`;
+  const inMonth = m.days.filter(d => d.date.startsWith(calMonth)), tot = inMonth.reduce((a, d) => a + d.pnl, 0), nT = inMonth.reduce((a, d) => a + d.n, 0);
+  $("ovCalSub").innerHTML = `<span class="${tone(tot)}">${signed(tot, dp)}</span> · ${nT} trade${nT === 1 ? "" : "s"} · ${inMonth.filter(d => d.pnl > 0).length} of ${inMonth.length} days up`;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   let html = `<thead><tr>${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<th>${d}</th>`).join("")}<th>Week</th></tr></thead><tbody>`;
   const cur = new Date(start);
@@ -194,17 +202,26 @@ function calendar(m, dp) {
     let wp = 0, wn = 0; html += "<tr>";
     for (let i = 0; i < 7; i++) {
       const k = iso(cur), x = byD.get(k), out = cur.getMonth() !== mo - 1;
-      if (x && !out) { wp += x.pnl; wn++; }
-      html += `<td class="${out ? "out" : ""} ${x && !out ? (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") : ""}"><span class="d">${cur.getDate()}</span>${x && !out ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl, dp)}</b><small>${x.n} trade${x.n === 1 ? "" : "s"}</small>` : ""}</td>`;
+      if (x && !out) { wp += x.pnl; wn += x.n; }
+      html += `<td class="${out ? "out" : ""} ${x && !out ? "has " + (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") + (k === calSel ? " sel" : "") : ""}" ${x && !out ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${x && !out ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl, dp)}</b><small>${x.n} trade${x.n === 1 ? "" : "s"}</small>` : ""}</td>`;
       cur.setDate(cur.getDate() + 1);
     }
-    html += `<td class="wk ${wn ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${wn ? `<b class="num ${tone(wp)}">${signed(wp, dp)}</b><small>${wn} day${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;
+    html += `<td class="wk ${wn ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${wn ? `<b class="num ${tone(wp)}">${signed(wp, dp)}</b><small>${wn} trade${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;
   }
   $("ovCal").innerHTML = html + "</tbody>";
+  const dayRows = calSel ? rows.filter(r => r.date === calSel) : [];
+  $("ovDay").innerHTML = dayRows.length ? `<div class="tr"><b>${esc(day(calSel))}</b><b class="num ${tone(dayRows.reduce((a, r) => a + r.pnl, 0))}">${signed(dayRows.reduce((a, r) => a + r.pnl, 0), dp)}</b></div>` +
+    dayRows.map(r => `<div class="tr"><div><b>${r.bot && plan !== "bot" ? "★ " : ""}${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(planName(r.plan))}</span><small>${esc(r.detail || "")}${r.why ? " · " + esc(r.why) : ""}</small></div><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%</small>` : ""}</span></div>`).join("")
+    : `<span class="muted">Click a shaded day to see its trades.</span>`;
+  const go = k => { calMonth = k; calendar(m, dp, rows); };
   const i = months.indexOf(calMonth);
   $("ovCalPrev").disabled = i <= 0; $("ovCalNext").disabled = i < 0 || i >= months.length - 1;
-  $("ovCalPrev").onclick = () => { if (i > 0) { calMonth = months[i - 1]; calendar(m, dp); } };
-  $("ovCalNext").onclick = () => { if (i < months.length - 1) { calMonth = months[i + 1]; calendar(m, dp); } };
+  $("ovCalPrev").onclick = () => { if (i > 0) go(months[i - 1]); };
+  $("ovCalNext").onclick = () => { if (i < months.length - 1) go(months[i + 1]); };
+  $("ovYears").onclick = e => { const b = e.target.closest("button"); if (!b) return; const ms = months.filter(k => k.startsWith(b.dataset.y)); go(ms.includes(b.dataset.y + calMonth.slice(4)) ? b.dataset.y + calMonth.slice(4) : ms.at(-1)); };
+  $("ovMons").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) go(b.dataset.m); };
+  $("ovCal").onclick = e => { const c = e.target.closest("td[data-d]"); if (c) { calSel = c.dataset.d; calendar(m, dp, rows); } };
+  $("ovCal").onkeydown = e => { const c = e.target.closest("td[data-d]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); calSel = c.dataset.d; calendar(m, dp, rows); } };
 }
 
 function daily(m, dp) {
@@ -236,10 +253,14 @@ function trades(rows, dp) {
     <td class="r"><span class="chip ${r.pnl >= 0 ? "g" : "r"} num">${signed(r.pnl, dp)}</span></td></tr>`).join("")}</tbody></table>` : `<div class="empty">No trades in this range.</div>`;
 }
 
-$("ovSrc").onchange = e => { src = e.target.value; plan = "auto"; calMonth = null; render(); };
-$("ovPlan").onchange = e => { plan = e.target.value; calMonth = null; render(); };
+const pick = v => { if (!SOURCES[v] || v === src) return; src = v; plan = "auto"; calMonth = null; calSel = null; render(); };
+$("ovSrc").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { history.replaceState(null, "", "#overview/" + b.dataset.v); pick(b.dataset.v); } });
+const fromHash = () => { const [t, v] = (location.hash || "").slice(1).split("/"); if (t === "overview" && v) pick(v); };
+window.addEventListener("hashchange", fromHash);
+$("ovPlan").onchange = e => { plan = e.target.value; calMonth = null; calSel = null; render(); };
 $("ovRange").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; range = b.dataset.v; calMonth = null;
   $("ovRange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); });
 window.addEventListener("v2-theme", () => render());
+{ const [t, v] = (location.hash || "").slice(1).split("/"); if (t === "overview" && SOURCES[v]) src = v; }
 render();
 })();

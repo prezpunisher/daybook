@@ -51,14 +51,17 @@ def scope_css(css, scope):
     return "\n".join(out)
 
 
-def port(file, prefix, drop_links=()):
+def port(file, prefix, drop_links=(), subs=()):
     src = (DOCS / file).read_text()
     css = between(src, "<style>", "</style>")
     html = between(src, "<main>", "</main>")
     after_main = src[src.index("</main>") + 7: src.index('<script src="ui.js">')]
     js = between(src, '<script src="ui.js"></script>\n<script>', "</script>")
     for pat in drop_links:
-        html = re.sub(pat, "", html)
+        html = re.sub(pat, "", html, flags=re.S)
+    for pat, rep in subs:
+        assert re.search(pat, html, flags=re.S), pat
+        html = re.sub(pat, lambda m: rep, html, count=1, flags=re.S)
     html = html + after_main
     ids = set(re.findall(r'id="([A-Za-z0-9_-]+)"', html)) | set(re.findall(r'id="([A-Za-z0-9_-]+)"', js))
     html = re.sub(r'id="([A-Za-z0-9_-]+)"', lambda m: f'id="{prefix}-{m.group(1)}"', html)
@@ -78,9 +81,20 @@ def port(file, prefix, drop_links=()):
 db_css, db_html, db_js = port("index.html", "db", drop_links=[
     r'\s*<a class="btn" href="(research|portfolio|small|config)\.html">[^<]*</a>',
     r'\s*<a class="btn" href="https://prezpunisher\.github\.io/trade-advisor/"[^>]*>[^<]*</a>'])
+# The calendar lives on the Overview only (one calendar, each kind of result kept separate); this tab links to it.
+MOVED = """<h2>Calendar</h2>
+  <div class="moved"><span>The calendar is on the Overview now, with paper tracking and the 2-year backtest kept apart.</span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><a href="#overview/paper">Paper tracking calendar →</a><a href="#overview/test">2-year backtest calendar →</a><a href="#overview/real">Real trades calendar →</a></span></div>
+
+  <h2 id="hRows">"""
 sm_css, sm_html, sm_js = port("small.html", "sm", drop_links=[
+
     r'\s*<a class="btn" href="(config|index)\.html">[^<]*</a>',
-    r'\s*<div class="actions" style="margin:0">\s*</div>'])
+    r'\s*<div class="actions" style="margin:0">\s*</div>'],
+    subs=[(r'<h2>Calendar <span class="meta">.*?<h2 id="hRows">', MOVED)])
+
+sm_js = sm_js.replace('calendar([...(t.rows || []).map(r => ({ ...r, src: "test" })), ...(live.rows || []).map(r => ({ ...r, src: "tracking" }))]);', "/* calendar: on the Overview */")
+assert "/* calendar: on the Overview */" in sm_js
 
 shell = (HERE / "shell.html").read_text()
 out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)

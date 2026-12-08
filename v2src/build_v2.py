@@ -81,25 +81,44 @@ def port(file, prefix, drop_links=(), subs=()):
 db_css, db_html, db_js = port("index.html", "db", drop_links=[
     r'\s*<a class="btn" href="(research|portfolio|small|config)\.html">[^<]*</a>',
     r'\s*<a class="btn" href="https://prezpunisher\.github\.io/trade-advisor/"[^>]*>[^<]*</a>'])
-# The calendar lives on the Overview only (one calendar, each kind of result kept separate); this tab links to it.
-MOVED = """<h2>Calendar</h2>
-  <div class="moved"><span>The calendar is on the Overview now, with paper tracking and the 2-year backtest kept apart.</span>
-  <span style="display:flex;gap:8px;flex-wrap:wrap"><a href="#overview/paper">Paper tracking calendar →</a><a href="#overview/test">2-year backtest calendar →</a><a href="#overview/real">Real trades calendar →</a></span></div>
-
-  <h2 id="hRows">"""
+# Small account = only what the bot really did: the live rules, its real trades and their calendar.
+# Paper tracking and the 2-year test move, unchanged, to the "Paper & backtest" tab (same script, same numbers).
 sm_css, sm_html, sm_js = port("small.html", "sm", drop_links=[
+    r'\s*<a class="btn" href="(config|index)\.html">[^<]*</a>'],
+    subs=[(r'<h2>Calendar <span class="meta">.*?</section>\s*',
+           '<h2>Calendar <span class="meta">real trades only · click a day for its trades</span></h2>\n  <section class="card2" id="smCalHost"></section>\n\n  '),
+          (r'<p class="sub">1 contract each.*?</p>',
+           '<p class="sub">Only trades the bot actually placed in the Robinhood account. Paper tracking and the 2-year backtest are on <a href="#paper">Paper &amp; backtest</a>.</p>'),
+          (r'<ol class="rules">.*?</ol>', '<ol class="rules" id="smRules"><li class="muted">Loading the live rules…</li></ol>'),
+          (r'with the plan behind each · paper results are above', 'with the plan behind each')])
+sm_js = sm_js.replace('calendar([...(t.rows || []).map(r => ({ ...r, src: "test" })), ...(live.rows || []).map(r => ({ ...r, src: "tracking" }))]);',
+                      "/* the old calendar mixed paper and backtest; the tab now has a real-trades calendar */")
+assert "/* the old calendar mixed" in sm_js
+sm_css = sm_css.replace("#view-sm", ":is(#view-sm, #view-pb)")
+# cut the paper sections out of the Small account tab
+a = sm_html.index('<h2 id="sm-hLive">'); b = sm_html.index('<h2 id="sm-hReal">')
+tracking, sm_html = sm_html[a:b], sm_html[:a] + sm_html[b:]
+a = sm_html.index('<h2 id="sm-hRows">'); b = sm_html.index('<div id="sm-chartModal"')
+paper_rest, sm_html = sm_html[a:b], sm_html[:a] + sm_html[b:]
+pb_html = ('<header><div><h1>Paper &amp; backtest</h1><p class="sub">Not real money. The bot\'s live rules on real option prices: paper tracking booked each day '
+           'since Nov 23, and the same rules replayed over two years (backtest #10). What the bot really traded is on <a href="#small">Small account</a>.</p></div></header>\n  '
+           + tracking + paper_rest)
 
-    r'\s*<a class="btn" href="(config|index)\.html">[^<]*</a>',
-    r'\s*<div class="actions" style="margin:0">\s*</div>'],
-    subs=[(r'<h2>Calendar <span class="meta">.*?<h2 id="hRows">', MOVED)])
-
-sm_js = sm_js.replace('calendar([...(t.rows || []).map(r => ({ ...r, src: "test" })), ...(live.rows || []).map(r => ({ ...r, src: "tracking" }))]);', "/* calendar: on the Overview */")
-assert "/* calendar: on the Overview */" in sm_js
+# Daybook: Past days gets its own calendar (clicking a day picks it, same as the day buttons)
+db_html = db_html.replace('<div id="db-days"></div>', '<section class="card2" id="db-daysCal"></section>\n  <div id="db-days"></div>', 1)
+HOOK = 'UI.wire($("days"), "days");'
+assert db_js.count(HOOK) == 1
+db_js = db_js.replace(HOOK, HOOK + """
+  V2Calendar($("daysCal"), { title: "Calendar", selected: pickedDay, onDay: d => { pickedDay = d; render(lastStatus); },
+    days: infos.map(i => ({ date: i.d, pnl: i.s ? i.pnl : null, n: i.s ? i.kept.length : (i.w ? (i.w.picks || []).length : 0),
+      note: i.s ? `${i.won}/${i.kept.length} won` : "not scored yet" })) });""")
 
 shell = (HERE / "shell.html").read_text()
 out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)
             .replace("<!--__VIEW_DB__-->", db_html)
             .replace("<!--__VIEW_SM__-->", sm_html)
+            .replace("<!--__VIEW_PB__-->", pb_html)
+            .replace("/*__CALENDAR_JS__*/", (HERE / "calendar.js").read_text())
             .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js)
             .replace("/*__OVERVIEW_JS__*/", (HERE / "overview.js").read_text()))
 (DOCS / "v2").mkdir(exist_ok=True)

@@ -64,7 +64,7 @@ function metrics(rows) {
 window.V2Metrics = metrics; window.V2Sources = SOURCES;
 
 // ---- state
-let src = "real", plan = "auto", range = "all", calMonth = null, calSel = null;
+let src = "real", plan = "auto", range = "all";
 const rangeRows = rows => {
   if (range === "all" || !rows.length) return rows;
   const last = rows.reduce((a, r) => r.date > a ? r.date : a, "");
@@ -181,47 +181,13 @@ function drawdown(m, dp) {
 }
 
 function calendar(m, dp, rows) {
-  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const byD = new Map(m.days.map(d => [d.date, d]));
-  const months = [...new Set(m.days.map(d => d.date.slice(0, 7)))].sort();
-  if (!calMonth || !months.includes(calMonth)) calMonth = months.at(-1) || new Date().toISOString().slice(0, 7);
-  const [y, mo] = calMonth.split("-").map(Number), first = new Date(y, mo - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
-  const mTot = k => m.days.filter(d => d.date.startsWith(k)).reduce((a, d) => a + d.pnl, 0);
-  const years = [...new Set(months.map(k => k.slice(0, 4)))];
-  $("ovYears").innerHTML = years.length > 1 ? years.map(v => `<button data-y="${v}" class="${+v === y ? "on" : ""}">${v}</button>`).join("") : "";
-  $("ovMons").innerHTML = months.length > 1 ? MON.map((n, i) => { const k = `${y}-${String(i + 1).padStart(2, "0")}`, has = months.includes(k), t = has ? mTot(k) : 0;
-    return `<button data-m="${k}" class="${k === calMonth ? "on" : ""}" ${has ? "" : "disabled"}>${n}<b class="num ${has ? tone(t) : "muted"}">${has ? signed(t, 0) : "—"}</b></button>`; }).join("") : "";
-  $("ovCalTitle").textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const inMonth = m.days.filter(d => d.date.startsWith(calMonth)), tot = inMonth.reduce((a, d) => a + d.pnl, 0), nT = inMonth.reduce((a, d) => a + d.n, 0);
-  $("ovCalSub").innerHTML = `<span class="${tone(tot)}">${signed(tot, dp)}</span> · ${nT} trade${nT === 1 ? "" : "s"} · ${inMonth.filter(d => d.pnl > 0).length} of ${inMonth.length} days up`;
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  let html = `<thead><tr>${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<th>${d}</th>`).join("")}<th>Week</th></tr></thead><tbody>`;
-  const cur = new Date(start);
-  for (let w = 0; w < 6; w++) {
-    if (w > 0 && cur.getMonth() !== mo - 1 && cur > first) break;
-    let wp = 0, wn = 0; html += "<tr>";
-    for (let i = 0; i < 7; i++) {
-      const k = iso(cur), x = byD.get(k), out = cur.getMonth() !== mo - 1;
-      if (x && !out) { wp += x.pnl; wn += x.n; }
-      html += `<td class="${out ? "out" : ""} ${x && !out ? "has " + (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") + (k === calSel ? " sel" : "") : ""}" ${x && !out ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${x && !out ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl, dp)}</b><small>${x.n} trade${x.n === 1 ? "" : "s"}</small>` : ""}</td>`;
-      cur.setDate(cur.getDate() + 1);
-    }
-    html += `<td class="wk ${wn ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${wn ? `<b class="num ${tone(wp)}">${signed(wp, dp)}</b><small>${wn} trade${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;
-  }
-  $("ovCal").innerHTML = html + "</tbody>";
-  const dayRows = calSel ? rows.filter(r => r.date === calSel) : [];
-  $("ovDay").innerHTML = dayRows.length ? `<div class="tr"><b>${esc(day(calSel))}</b><b class="num ${tone(dayRows.reduce((a, r) => a + r.pnl, 0))}">${signed(dayRows.reduce((a, r) => a + r.pnl, 0), dp)}</b></div>` +
-    dayRows.map(r => `<div class="tr"><div><b>${r.bot && plan !== "bot" ? "★ " : ""}${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(planName(r.plan))}</span><small>${esc(r.detail || "")}${r.why ? " · " + esc(r.why) : ""}</small></div><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%</small>` : ""}</span></div>`).join("")
-    : `<span class="muted">Click a shaded day to see its trades.</span>`;
-  const go = k => { calMonth = k; calendar(m, dp, rows); };
-  const i = months.indexOf(calMonth);
-  $("ovCalPrev").disabled = i <= 0; $("ovCalNext").disabled = i < 0 || i >= months.length - 1;
-  $("ovCalPrev").onclick = () => { if (i > 0) go(months[i - 1]); };
-  $("ovCalNext").onclick = () => { if (i < months.length - 1) go(months[i + 1]); };
-  $("ovYears").onclick = e => { const b = e.target.closest("button"); if (!b) return; const ms = months.filter(k => k.startsWith(b.dataset.y)); go(ms.includes(b.dataset.y + calMonth.slice(4)) ? b.dataset.y + calMonth.slice(4) : ms.at(-1)); };
-  $("ovMons").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) go(b.dataset.m); };
-  $("ovCal").onclick = e => { const c = e.target.closest("td[data-d]"); if (c) { calSel = c.dataset.d; calendar(m, dp, rows); } };
-  $("ovCal").onkeydown = e => { const c = e.target.closest("td[data-d]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); calSel = c.dataset.d; calendar(m, dp, rows); } };
+  V2Calendar($("ovCalHost"), { title: "Trading calendar", dp, days: m.days.map(d => ({ date: d.date, pnl: d.pnl, n: d.n })),
+    dayHtml: k => dayList(rows.filter(r => r.date === k), k, dp) });
+}
+function dayList(rs, k, dp) {
+  if (!rs.length) return "";
+  const t = rs.reduce((a, r) => a + r.pnl, 0);
+  return `<div class="tr"><b>${esc(day(k))}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` + rs.map(r => `<div class="tr"><div><b>${r.bot && plan !== "bot" ? "★ " : ""}${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(planName(r.plan))}</span><small>${esc(r.detail || "")}${r.why ? " · " + esc(r.why) : ""}</small></div><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%</small>` : ""}</span></div>`).join("");
 }
 
 function daily(m, dp) {
@@ -253,14 +219,25 @@ function trades(rows, dp) {
     <td class="r"><span class="chip ${r.pnl >= 0 ? "g" : "r"} num">${signed(r.pnl, dp)}</span></td></tr>`).join("")}</tbody></table>` : `<div class="empty">No trades in this range.</div>`;
 }
 
-const pick = v => { if (!SOURCES[v] || v === src) return; src = v; plan = "auto"; calMonth = null; calSel = null; render(); };
+const pick = v => { if (!SOURCES[v] || v === src) return; src = v; plan = "auto"; $("ovCalHost")._cal = {}; render(); };
 $("ovSrc").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { history.replaceState(null, "", "#overview/" + b.dataset.v); pick(b.dataset.v); } });
 const fromHash = () => { const [t, v] = (location.hash || "").slice(1).split("/"); if (t === "overview" && v) pick(v); };
 window.addEventListener("hashchange", fromHash);
-$("ovPlan").onchange = e => { plan = e.target.value; calMonth = null; calSel = null; render(); };
-$("ovRange").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; range = b.dataset.v; calMonth = null;
+$("ovPlan").onchange = e => { plan = e.target.value; $("ovCalHost")._cal = {}; render(); };
+$("ovRange").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; range = b.dataset.v; $("ovCalHost")._cal = {};
   $("ovRange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); });
 window.addEventListener("v2-theme", () => render());
+
+// ---- Small account tab: the bot's real trades only, and the live rules
+SOURCES.real.load().then(rows => {
+  const byD = new Map(); rows.forEach(r => { const x = byD.get(r.date) || { date: r.date, pnl: 0, n: 0 }; x.pnl += r.pnl; x.n++; byD.set(r.date, x); });
+  V2Calendar($("sm-smCalHost"), { dp: 2, days: [...byD.values()], hint: "Click a shaded day to see the bot's trades that day.",
+    dayHtml: k => dayList(rows.filter(r => r.date === k), k, 2) });
+}).catch(e => { $("sm-smCalHost").innerHTML = `<div class="empty">Couldn't load the real trades: ${esc(e.message)}</div>`; });
+cheap().then(d => {
+  $("sm-smRules").innerHTML = (d.plans || []).map(p => `<li><b>${esc(planName(p.id))}</b> · ${esc(p.name)} → hold to 2:50 pm${p.exit && p.exit.stop ? `, stop −${Math.round(p.exit.stop * 100)}%` : ""}.</li>`).join("") +
+    `<li>Stocks on your no-trade list are never taken.</li><li>Signals at 8:45 am. The bot takes up to ${esc(d.bot_per_day)} a day, one per stock, using the contract nearest the stock price that costs $${(+d.max_price).toFixed(2)} or less ($${(d.max_price * 100).toLocaleString()} a contract), while the day's total stays within $${(+d.bot_budget).toLocaleString()}.</li>`;
+}).catch(() => {});
 { const [t, v] = (location.hash || "").slice(1).split("/"); if (t === "overview" && SOURCES[v]) src = v; }
 render();
 })();

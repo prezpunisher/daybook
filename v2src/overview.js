@@ -22,8 +22,8 @@ const SOURCES = {
       .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why, ret: r.ret, t: r.entry_time, hi: r.high, lo: r.low, detail: `${r.symbol || ""} · bought $${r.entry.toFixed(2)} at ${r.entry_time} · sold $${r.exit.toFixed(2)} at ${r.exit_time}` })); }) },
   paper: { label: "Small account paper", kind: ["paper", "Paper"], note: "The bot's #2v and #5 signals booked on real option prices since Nov 23 under today's rules (v5): what it would have done with the money.",
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
-  test: { label: "Small account 2-year test", kind: ["test", "Backtest"], note: "The live rules replayed on two years of past option prices (backtest #10). Hypothetical: no money and no live booking.",
-    load: () => cheap().then(d => (d.test.rows || []).map(rowOf)) },
+  test: { label: "Backtest #10", kind: ["test", "Backtest"], note: "The live rules replayed on past option prices (backtest #10): the 2-year test, then the same backtest carried on each day since Nov 14. Hypothetical.",
+    load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].map(rowOf)) },
   picks: { label: "Daybook watchlist picks", kind: ["paper", "Scored"], note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
     load: () => Promise.all([fetch("../status.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch("../no_trade.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { tickers: [] }).catch(() => ({ tickers: [] }))]).then(([s, nt]) => {

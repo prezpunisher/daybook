@@ -2203,8 +2203,8 @@ const SOURCES = {
       .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why, ret: r.ret, t: r.entry_time, hi: r.high, lo: r.low, detail: `${r.symbol || ""} · bought $${r.entry.toFixed(2)} at ${r.entry_time} · sold $${r.exit.toFixed(2)} at ${r.exit_time}` })); }) },
   paper: { label: "Small account paper", kind: ["paper", "Paper"], note: "The bot's #2v and #5 signals booked on real option prices since Nov 23 under today's rules (v5): what it would have done with the money.",
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
-  test: { label: "Small account 2-year test", kind: ["test", "Backtest"], note: "The live rules replayed on two years of past option prices (backtest #10). Hypothetical: no money and no live booking.",
-    load: () => cheap().then(d => (d.test.rows || []).map(rowOf)) },
+  test: { label: "Backtest #10", kind: ["test", "Backtest"], note: "The live rules replayed on past option prices (backtest #10): the 2-year test, then the same backtest carried on each day since Nov 14. Hypothetical.",
+    load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].map(rowOf)) },
   picks: { label: "Daybook watchlist picks", kind: ["paper", "Scored"], note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
     load: () => Promise.all([fetch("../status.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch("../no_trade.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { tickers: [] }).catch(() => ({ tickers: [] }))]).then(([s, nt]) => {
@@ -2485,9 +2485,9 @@ const TRACKERS = [
       paper: "The 8:45 signal job's #2v and #5 signals booked on real option prices under today's rules (v5), up to 5 a day. What the bot would have done with the money.",
       live: "What the bot really bought in Robinhood. Each trade is tagged with the rules it ran under (v1/v3: $0.25 contracts; v5: up to $10).",
       compare: "The same signals side by side. Each day shows backtest / paper / live; click it to see each trade in all three and why they differ." })[L] },
-  { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules over 2 years", kind: "test",
-    about: () => "The bot's live rules replayed on two years of past option prices (Feb 2025 – Nov 13, 2026): #2v and #5, up to 5 a day, up to $10 a contract, −30% stop, out by 2:50 pm. Hypothetical.",
-    load: () => cheap().then(d => (d.test.rows || []).filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
+  { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules, Feb 2025 → today", kind: "test",
+    about: () => "The bot's live rules replayed on past option prices: #2v and #5, up to 5 a day, $1,000 a trade in whole contracts (each up to $10), −30% stop, out by 2:50 pm. The 2-year test runs Feb 2025 – Nov 13, 2026; from Nov 14 the same backtest carries on each day after the close. Hypothetical.",
+    load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
   { id: "watch", group: "Daybook", name: "Daybook watchlist picks", kind: "paper",
     about: () => "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
     load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];
@@ -2666,7 +2666,7 @@ async function init() {
       status: ["2v", "5"].includes(p.id) ? "Bot trades it" : KEEP.includes(p.id) ? "Candidate" : "Retired from the menus",
       m: measure(rs.map(r => r.ret), rs.map(r => r.date)) }; }).filter(x => x.m);
   const ref = [];
-  const bt = (c.test.rows || []).filter(r => r.bot); if (bt.length) ref.push({ id: "bt10", name: "The bot · backtest #10 (2 years)", group: "Reference", about: "#2v + #5, up to 5 a day, ≤$10 · Feb 2025 – Nov 13, 2026", status: "Backtest", m: measure(bt.map(r => r.ret), bt.map(r => r.date)) });
+  const bt = [...(c.test.rows || []), ...((c.forward || {}).rows || [])].filter(r => r.bot); if (bt.length) ref.push({ id: "bt10", name: "The bot · backtest #10 (Feb 2025 → today)", group: "Reference", about: "#2v + #5, up to 5 a day, $1,000 a trade · the 2-year test, carried on daily since Nov 14", status: "Backtest", m: measure(bt.map(r => r.ret), bt.map(r => r.date)) });
   if (l) for (const [L, lab] of [["backtest", "backtest run forward"], ["paper", "paper (rules v5)"], ["live", "live (real)"]]) {
     const xs = l.signals.filter(s => s[L] && (L === "live" || s[L].bot) && s[L].ret != null);
     if (xs.length) ref.push({ id: "bot-" + L, name: `The bot · ${lab}`, group: "Reference", about: `Since ${l.from}, the same days for all three`, status: L === "live" ? "Real money" : L === "paper" ? "Paper" : "Backtest", m: measure(xs.map(s => s[L].ret), xs.map(s => s.date)) });

@@ -35,9 +35,9 @@ const TRACKERS = [
       paper: "The 8:45 signal job's #2v and #5 signals booked on real option prices under today's rules (v5), up to 5 a day. What the bot would have done with the money.",
       live: "What the bot really bought in Robinhood. Each trade is tagged with the rules it ran under (v1/v3: $0.25 contracts; v5: up to $10).",
       compare: "The same signals side by side. Each day shows backtest / paper / live; click it to see each trade in all three and why they differ." })[L] },
-  { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules over 2 years", kind: "test",
-    about: () => "The bot's live rules replayed on two years of past option prices (Feb 2025 – Nov 13, 2026): #2v and #5, up to 5 a day, up to $10 a contract, −30% stop, out by 2:50 pm. Hypothetical.",
-    load: () => cheap().then(d => (d.test.rows || []).filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
+  { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules, Feb 2025 → today", kind: "test",
+    about: () => "The bot's live rules replayed on past option prices: #2v and #5, up to 5 a day, $1,000 a trade in whole contracts (each up to $10), −30% stop, out by 2:50 pm. The 2-year test runs Feb 2025 – Nov 13, 2026; from Nov 14 the same backtest carries on each day after the close. Hypothetical.",
+    load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
   { id: "watch", group: "Daybook", name: "Daybook watchlist picks", kind: "paper",
     about: () => "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
     load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];

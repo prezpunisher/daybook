@@ -44,7 +44,7 @@ async function init() {
       status: ["2v", "5"].includes(p.id) ? "Bot trades it" : KEEP.includes(p.id) ? "Candidate" : "Retired from the menus",
       m: measure(rs.map(r => r.ret), rs.map(r => r.date)) }; }).filter(x => x.m);
   const ref = [];
-  const bt = (c.test.rows || []).filter(r => r.bot); if (bt.length) ref.push({ id: "bt10", name: "The bot · backtest #10 (2 years)", group: "Reference", about: "#2v + #5, up to 5 a day, ≤$10 · Feb 2025 – Nov 13, 2026", status: "Backtest", m: measure(bt.map(r => r.ret), bt.map(r => r.date)) });
+  const bt = [...(c.test.rows || []), ...((c.forward || {}).rows || [])].filter(r => r.bot); if (bt.length) ref.push({ id: "bt10", name: "The bot · backtest #10 (Feb 2025 → today)", group: "Reference", about: "#2v + #5, up to 5 a day, $1,000 a trade · the 2-year test, carried on daily since Nov 14", status: "Backtest", m: measure(bt.map(r => r.ret), bt.map(r => r.date)) });
   if (l) for (const [L, lab] of [["backtest", "backtest run forward"], ["paper", "paper (rules v5)"], ["live", "live (real)"]]) {
     const xs = l.signals.filter(s => s[L] && (L === "live" || s[L].bot) && s[L].ret != null);
     if (xs.length) ref.push({ id: "bot-" + L, name: `The bot · ${lab}`, group: "Reference", about: `Since ${l.from}, the same days for all three`, status: L === "live" ? "Real money" : L === "paper" ? "Paper" : "Backtest", m: measure(xs.map(s => s[L].ret), xs.map(s => s.date)) });

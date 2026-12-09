@@ -21,7 +21,7 @@ const PN = { "2v": "#2v", "5": "#5", A3: "All 3", L: "L" };
 const pn = p => PN[p] || "#" + p;
 const LAYER = { backtest: { label: "Backtest", kind: "test", c: "var(--warn)" }, paper: { label: "Paper", kind: "paper", c: "var(--accent)" }, live: { label: "Live", kind: "real", c: "var(--pos)" } };
 const exitText = e => [e.target ? `take +${Math.round(e.target * 100)}%` : null, e.stop ? `stop −${Math.round(e.stop * 100)}%` : "no stop", e.cut ? `out by ${e.cut.replace(/^14:/, "2:")} pm` : null].filter(Boolean).join(", ");
-const cheapRow = (r, stop) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan: r.plan, entry: r.entry, entryTime: r.entry_time, exit: r.exit, exitTime: r.exit_time, why: r.why, pnl: r.pnl, symbol: r.symbol, stop, ret: r.ret });
+const cheapRow = (r, stop) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan: r.plan, entry: r.entry, entryTime: r.entry_time, exit: r.exit, exitTime: r.exit_time, why: r.why, pnl: r.pnl, symbol: r.symbol, stop, ret: r.ret, qty: r.qty });
 const advRow = (r, plan) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan: r.plan, entry: r.entry, entryTime: r.entry_time, exit: r.exit, exitTime: r.exit_time, why: r.why, pnl: r.ret * 1000, ret: r.ret, symbol: r.symbol,
   stop: plan && plan.exit ? plan.exit.stop : null, target: plan && plan.exit ? plan.exit.target : null });
 const fromLedger = (s, L) => { const x = s[L]; return { date: s.date, ticker: s.ticker, dir: s.dir, plan: s.plan, entry: x.entry, entryTime: x.entry_time, exit: x.exit, exitTime: x.exit_time,
@@ -109,7 +109,7 @@ function dayList(k, dp) {
   const t = rs.reduce((a, r) => a + r.pnl, 0);
   return `<div class="tr"><b>${new Date(k + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` +
     rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}
-      <small>${esc(r.label || r.symbol || "")}${r.qty > 1 ? ` · ${r.qty} contracts` : ""} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
+      <small>${esc(r.label || r.symbol || "")}${r.qty ? ` · ${r.qty} contract${r.qty === 1 ? "" : "s"}` : ""} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
       <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${pct(r.ret)}</small>` : ""}</span>
       ${r.symbol && r.entry != null ? `<button class="chartbtn" data-i="${rows.indexOf(r)}" title="See the option's price through that day" aria-label="Option price chart">📈</button>` : ""}</span></div>`).join("");
 }
@@ -156,13 +156,13 @@ $("tkCal").addEventListener("click", e => {
     const extra = Object.keys(LAYER).filter(o => o !== L && s[o] && s[o].symbol === x.symbol).map(o => ({ label: LAYER[o].label, c: LAYER[o].c, entry: s[o].entry, entryTime: s[o].entry_time, exit: s[o].exit, exitTime: s[o].exit_time }));
     return V2ShowChart({ title: `${s.ticker} ${s.dir === "CALLS" ? "call" : "put"} · ${s.date} · ${LAYER[L].label}${extra.length ? " (with " + extra.map(e => e.label.toLowerCase()).join(" and ") + ", same contract)" : ""}`,
       date: s.date, symbol: x.symbol, entry: x.entry, exit: x.exit, entryTime: x.entry_time, exitTime: x.exit_time, sellDate: x.sell_date, stop: 0.30, mark: LAYER[L], extra,
-      facts: `<span>${esc(x.symbol)}</span><span>${LAYER[L].label} bought <b>${esc(x.entry_time)} · $${x.entry.toFixed(2)}</b></span><span>Out <b>${esc(x.exit_time)} · $${x.exit.toFixed(2)}</b> (${esc(x.why)})</span><span class="${tone(x.pnl)}"><b>${signed(x.pnl, L === "live" ? 2 : 0)}</b></span>` +
+      facts: `<span>${esc(x.symbol)}</span><span><b>${x.qty} contract${x.qty === 1 ? "" : "s"}</b></span><span>${LAYER[L].label} bought <b>${esc(x.entry_time)} · $${x.entry.toFixed(2)}</b></span><span>Out <b>${esc(x.exit_time)} · $${x.exit.toFixed(2)}</b> (${esc(x.why)})</span><span class="${tone(x.pnl)}"><b>${signed(x.pnl, L === "live" ? 2 : 0)}</b></span>` +
         Object.keys(LAYER).filter(o => o !== L && s[o] && s[o].symbol !== x.symbol).map(o => `<span class="muted">${LAYER[o].label} used ${esc(s[o].symbol)} instead</span>`).join("") });
   }
   const r = rows[+b.dataset.i], dp = current.layered && layer === "live" ? 2 : 0;
   V2ShowChart({ title: `${r.ticker} ${r.dir === "CALLS" ? "call" : "put"} · ${r.date} · ${current.layered ? "the bot (" + LAYER[layer].label.toLowerCase() + ")" : current.name}`, date: r.date, symbol: r.symbol, entry: r.entry, exit: r.exit,
     entryTime: r.entryTime, exitTime: r.exitTime, sellDate: r.sellDate, stop: r.stop, target: r.target,
-    facts: `<span>${esc(r.symbol)}</span><span>Bought <b>${esc(r.entryTime || "—")} · $${r.entry.toFixed(2)}</b></span>${r.exit != null ? `<span>Out <b>${esc(r.exitTime || "—")} · $${r.exit.toFixed(2)}</b>${r.why ? ` (${esc(r.why)})` : ""}</span>` : ""}<span class="${tone(r.pnl)}"><b>${signed(r.pnl, dp)}</b></span>` });
+    facts: `<span>${esc(r.symbol)}</span>${r.qty ? `<span><b>${r.qty} contract${r.qty === 1 ? "" : "s"}</b>${r.qty > 1 ? ` · $${Math.round(r.qty * r.entry * 100).toLocaleString()}` : ""}</span>` : ""}<span>Bought <b>${esc(r.entryTime || "—")} · $${r.entry.toFixed(2)}</b></span>${r.exit != null ? `<span>Out <b>${esc(r.exitTime || "—")} · $${r.exit.toFixed(2)}</b>${r.why ? ` (${esc(r.why)})` : ""}</span>` : ""}<span class="${tone(r.pnl)}"><b>${signed(r.pnl, dp)}</b></span>` });
 }, true);
 
 init();

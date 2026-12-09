@@ -89,6 +89,7 @@ th { color: var(--text-muted); font-weight: 500; font-size: 12px; }
     <h3>Account limits</h3>
     <div class="grid2" style="margin-top:10px">
       <label class="f">Max price per contract ($)<input type="number" step="0.01" min="0.05" id="maxPrice"></label>
+      <label class="f">Per trade ($) · whole contracts<input type="number" step="50" min="10" id="perTrade"></label>
       <label class="f">Trades per day<input type="number" step="1" min="1" id="perDay"></label>
       <label class="f">Daily budget ($)<input type="number" step="5" min="10" id="budget"></label>
     </div>
@@ -155,7 +156,11 @@ async function get(path) {
 }
 
 function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {} }
-function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { return null; } }
+function loadDraft() {        // a draft saved before "per trade" existed gets today's amount (and loses the old 1-contract rule)
+  let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) {}
+  if (d && d.account && d.account.trade_dollars == null) { d.account.trade_dollars = 1000; delete d.account.contracts; }
+  return d;
+}
 
 function strip(c) {
   const out = clone(c);
@@ -168,7 +173,7 @@ function liveTiles(cheap) {
   const bot = cheap && cheap.test.summary.find(s => s.id === "bot");
   $("liveMeta").textContent = `version ${LIVE.version} · updated ${LIVE.updated}` + (LIVE.from_backtest ? ` · from backtest #${LIVE.from_backtest}` : "");
   $("liveTiles").innerHTML = [
-    ["Max per contract", "$" + a.max_price.toFixed(2)], ["Trades per day", a.trades_per_day], ["Daily budget", "$" + a.daily_budget],
+    ["Max per contract", "$" + a.max_price.toFixed(2)], ["Per trade", "$" + (a.trade_dollars || 0).toLocaleString()], ["Trades per day", a.trades_per_day], ["Daily budget", "$" + a.daily_budget],
     ["Plans on", on.join(", ")], ["Test total", bot ? money(bot.total) : "—", bot && cls(bot.total)],
     ["Test worst drop", bot ? "−$" + Math.round(bot.max_drawdown) : "—", "bad"]]
     .map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v ${c || ""}">${esc(v)}</div></div>`).join("");
@@ -208,6 +213,7 @@ function planCard(p, i) {
 function liveProblems(c) {
   const L = OPT.live_limits, e = [];
   if (c.account.max_price > L.max_price) e.push(`max price above $${L.max_price.toFixed(2)}`);
+  if (c.account.trade_dollars > L.trade_dollars) e.push(`more than $${L.trade_dollars.toLocaleString()} a trade`);
   if (c.account.trades_per_day > L.trades_per_day) e.push(`more than ${L.trades_per_day} trades a day`);
   if (c.account.daily_budget > L.daily_budget) e.push(`budget above $${L.daily_budget}`);
   c.plans.forEach(p => {
@@ -223,6 +229,7 @@ function liveProblems(c) {
 function errors(c) {
   const e = [];
   if (!(c.account.max_price >= 0.05)) e.push("Max price must be at least $0.05.");
+  if (!(c.account.trade_dollars >= 10)) e.push("Per trade must be at least $10.");
   if (!(c.account.trades_per_day >= 1)) e.push("Trades per day must be at least 1.");
   if (!(c.account.daily_budget >= 10)) e.push("Daily budget must be at least $10.");
   if (!c.plans.some(p => p.on !== false)) e.push("Turn at least one plan on.");
@@ -235,6 +242,7 @@ function diffs(c) {
   const out = [], L = LIVE;
   const a = c.account, la = L.account;
   if (a.max_price !== la.max_price) out.push(`max price $${la.max_price} → $${a.max_price}`);
+  if (a.trade_dollars !== la.trade_dollars) out.push(`per trade $${la.trade_dollars} → $${a.trade_dollars}`);
   if (a.trades_per_day !== la.trades_per_day) out.push(`trades per day ${la.trades_per_day} → ${a.trades_per_day}`);
   if (a.daily_budget !== la.daily_budget) out.push(`budget $${la.daily_budget} → $${a.daily_budget}`);
   if (c.order.join() !== L.order.join()) out.push(`order ${L.order.join(" → ")} becomes ${c.order.join(" → ")}`);
@@ -252,9 +260,9 @@ function diffs(c) {
 
 function render() {          // rebuilds the whole draft form
   draft.order = draft.plans.map(p => p.id);
-  $("maxPrice").value = draft.account.max_price; $("perDay").value = draft.account.trades_per_day; $("budget").value = draft.account.daily_budget;
+  $("maxPrice").value = draft.account.max_price; $("perTrade").value = draft.account.trade_dollars; $("perDay").value = draft.account.trades_per_day; $("budget").value = draft.account.daily_budget;
   const L = OPT.live_limits;
-  $("limitNote").innerHTML = `The bot's hard limits: <b>$${L.max_price.toFixed(2)}</b> per contract, <b>${L.trades_per_day}</b> trades a day, <b>$${L.daily_budget}</b> a day. You can backtest beyond them; going live beyond them needs a change to the bot's guard first.`;
+  $("limitNote").innerHTML = `The bot's hard limits: <b>$${L.max_price.toFixed(2)}</b> per contract, <b>$${L.trade_dollars.toLocaleString()}</b> a trade (as many whole contracts as fit), <b>${L.trades_per_day}</b> trades a day, <b>$${L.daily_budget}</b> a day. You can backtest beyond them; going live beyond them needs a change to the bot's guard first.`;
   $("plans").innerHTML = draft.plans.map(planCard).join("");
   if (document.activeElement !== $("tickers")) $("tickers").value = draft.tickers.join(" ");
   refresh();
@@ -262,8 +270,8 @@ function render() {          // rebuilds the whole draft form
 
 function refresh() {         // updates the summary, checks and the Run backtest link without touching the form
   draft.order = draft.plans.map(p => p.id);
-  ["maxPrice", "perDay", "budget"].forEach((id, k) => {
-    const key = ["max_price", "trades_per_day", "daily_budget"][k];
+  ["maxPrice", "perTrade", "perDay", "budget"].forEach((id, k) => {
+    const key = ["max_price", "trade_dollars", "trades_per_day", "daily_budget"][k];
     $(id).classList.toggle("changed", draft.account[key] !== LIVE.account[key]);
   });
   const d = diffs(draft), e = errors(draft), lp = liveProblems(draft);
@@ -299,6 +307,7 @@ function backtests(idx) {
 function apply(t) {           // copies one field into the draft
   const i = t.dataset.i;
   if (t.id === "maxPrice") draft.account.max_price = +t.value;
+  else if (t.id === "perTrade") draft.account.trade_dollars = Math.round(+t.value);
   else if (t.id === "perDay") draft.account.trades_per_day = Math.round(+t.value);
   else if (t.id === "budget") draft.account.daily_budget = +t.value;
   else if (t.id === "tickers") draft.tickers = [...new Set(t.value.toUpperCase().split(/[\s,]+/).filter(Boolean))];

@@ -3,6 +3,8 @@
 //   days:    [{ date: "YYYY-MM-DD", pnl: number|null, n: number, note?: string }]  (pnl null = no result yet)
 //   onDay:   optional callback(date) when a day is clicked
 //   dayHtml: optional (date) => html listing that day's trades, shown under the grid
+//   monthHtml: optional (YYYY-MM) => html for the month line (Compare: three separate totals, never added together)
+//   cellHtml: optional (day) => html for a day cell, in place of its total (the Compare view's three numbers)
 // Month and selected day are kept on the host element, so re-rendering with new data keeps your place.
 window.V2Calendar = function (host, o) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,13 +33,13 @@ window.V2Calendar = function (host, o) {
         const k = iso(cur), x = byD.get(k), out = cur.getMonth() !== mo - 1, has = x && !out;
         if (has) { wn += x.n; if (scored(x)) { wp += x.pnl; ws++; } }
         const cls = has ? "has " + (scored(x) ? (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") : "") + (k === st.sel ? " sel" : "") : "";
-        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (scored(x) ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>` : ""}</td>`;
+        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (o.cellHtml ? o.cellHtml(x) : (scored(x) ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>`) : ""}</td>`;
         cur.setDate(cur.getDate() + 1);
       }
       grid += `<td class="wk ${ws ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${ws ? `<b class="num ${tone(wp)}">${signed(wp)}</b><small>${wn} trade${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;
     }
     const i = months.indexOf(st.month);
-    host.innerHTML = `<div class="hd"><div>${o.title ? `<h2>${o.title}</h2>` : ""}<p>${sc.length ? `<span class="${tone(tot)}">${signed(tot)}</span> · ` : ""}${nT} trade${nT === 1 ? "" : "s"} · ${sc.filter(d => d.pnl > 0).length} of ${sc.length} days up</p></div>
+    host.innerHTML = `<div class="hd"><div>${o.title ? `<h2>${o.title}</h2>` : ""}<p>${o.monthHtml ? o.monthHtml(st.month) : `${sc.length ? `<span class="${tone(tot)}">${signed(tot)}</span> · ` : ""}${nT} trade${nT === 1 ? "" : "s"} · ${sc.filter(d => d.pnl > 0).length} of ${sc.length} days up`}</p></div>
       <div class="calnav"><button data-nav="-1" aria-label="Previous month" ${i <= 0 ? "disabled" : ""}>‹</button><b>${first.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b><button data-nav="1" aria-label="Next month" ${i < 0 || i >= months.length - 1 ? "disabled" : ""}>›</button></div></div>
       ${years.length > 1 ? `<div class="yrs">${years.map(v => `<button data-y="${v}" class="${+v === y ? "on" : ""}">${v}</button>`).join("")}</div>` : ""}
       ${months.length > 1 ? `<div class="mons2">${MON.map((n, j) => { const k = `${y}-${String(j + 1).padStart(2, "0")}`, has = months.includes(k), t = mTot(k);

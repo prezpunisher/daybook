@@ -113,6 +113,13 @@ STOP = 'if (x.stop != null) lines.push({ v: x.entry * (1 - x.stop), c: "var(--ne
 assert STOP in sm_js
 sm_js = sm_js.replace(STOP, STOP + '\n  if (x.target != null) lines.push({ v: x.entry * (1 + x.target), c: "var(--pos)", l: "Target" });')
 sm_js = sm_js.replace("async function showChart(x) {", "window.V2ShowChart = x => showChart(x);\nasync function showChart(x) {", 1)
+# the Compare view marks every version (backtest, paper, live) that bought the same contract
+DOTS = '${dot(toMin(x.entryTime), x.entry, "var(--text-primary)")}'
+assert DOTS in sm_js
+sm_js = sm_js.replace(DOTS, '${dot(toMin(x.entryTime), x.entry, x.mark ? x.mark.c : "var(--text-primary)")}${(x.extra || []).map(e => dot(toMin(e.entryTime), e.entry, e.c) + dot(toMin(e.exitTime), e.exit, e.c)).join("")}')
+LEG = '`<span>● bought · ● sold${sameDay ? "" : " (sold on a later day, not on this chart)"}</span>'
+assert LEG in sm_js
+sm_js = sm_js.replace(LEG, '(x.mark ? [{ label: x.mark.label, c: x.mark.c }, ...(x.extra || [])].map(e => `<span style="color:${e.c}">● ${e.label}</span>`).join("") : "") + ' + LEG)
 pb_html = ('<header><div><h1>Paper &amp; backtest</h1><p class="sub">Not real money. The bot\'s live rules on real option prices: paper tracking booked each day '
            'since Nov 23, and the same rules replayed over two years (backtest #10). What the bot really traded is on <a href="#small">Small account</a>.</p></div></header>\n  '
            + tracking + paper_rest)
@@ -133,6 +140,7 @@ out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)
             .replace("<!--__VIEW_PB__-->", pb_html)
             .replace("<!--__MODAL__-->", modal)
             .replace("/*__TRACKERS_JS__*/", (HERE / "trackers.js").read_text())
+            .replace("/*__LEADERBOARD_JS__*/", (HERE / "leaderboard.js").read_text())
             .replace("/*__CALENDAR_JS__*/", (HERE / "calendar.js").read_text())
             .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js)
             .replace("/*__OVERVIEW_JS__*/", (HERE / "overview.js").read_text()))

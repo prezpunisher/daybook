@@ -16,11 +16,11 @@ const SOURCES = {
   real: { label: "Real bot trades", kind: ["real", "Real money"], note: "Fills in the Robinhood bot account. Nothing else is mixed in.", dp: 2,
     load: () => fetch("../live_trades.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => (d.trades || [])
       .filter(t => t.pnl !== "").map(t => ({ date: t.sell_date || t.date, plan: t.plan, ticker: t.ticker, dir: t.type === "CALL" ? "CALLS" : "PUTS",
-        entry: +t.buy_price, exit: +t.sell_price, pnl: +t.pnl, why: t.exit, sub: `${t.strike} ${t.type.toLowerCase()}`, detail: `${t.strike} ${t.type.toLowerCase()} exp ${t.expiry} · bought $${t.buy_price} at ${t.buy_time} · sold $${t.sell_price} at ${t.sell_time}` }))) },
+        entry: +t.buy_price, exit: +t.sell_price, pnl: +t.pnl, why: t.exit, t: t.buy_time, sub: `${t.strike} ${t.type.toLowerCase()}`, detail: `${t.strike} ${t.type.toLowerCase()} exp ${t.expiry} · bought $${t.buy_price} at ${t.buy_time} · sold $${t.sell_price} at ${t.sell_time}` }))) },
   adv: { label: "Trade Advisor tracking", kind: ["paper", "Paper"], note: "Every plan the Trade Advisor tracks on real option prices, $1,000 a trade (stocks you won't trade left out).",
     load: () => fetch(ADV + "tracking.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(t => { const skip = new Set(t.no_trade || []); return t.rows.filter(r => "ret" in r && !skip.has(r.ticker))
-      .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why, ret: r.ret, detail: `${r.symbol || ""} · bought $${r.entry.toFixed(2)} at ${r.entry_time} · sold $${r.exit.toFixed(2)} at ${r.exit_time}` })); }) },
-  paper: { label: "Small account paper", kind: ["paper", "Paper"], note: "The bot's live rules on real option prices, booked each day since Nov 23: what it would have done with the money.",
+      .map(r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.ret * 1000, why: r.why, ret: r.ret, t: r.entry_time, hi: r.high, lo: r.low, detail: `${r.symbol || ""} · bought $${r.entry.toFixed(2)} at ${r.entry_time} · sold $${r.exit.toFixed(2)} at ${r.exit_time}` })); }) },
+  paper: { label: "Small account paper", kind: ["paper", "Paper"], note: "The bot's #2v and #5 signals booked on real option prices since Nov 23 under today's rules (v5): what it would have done with the money.",
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
   test: { label: "Small account 2-year test", kind: ["test", "Backtest"], note: "The live rules replayed on two years of past option prices (backtest #10). Hypothetical: no money and no live booking.",
     load: () => cheap().then(d => (d.test.rows || []).map(rowOf)) },
@@ -32,14 +32,14 @@ const SOURCES = {
         if (!((run.kind === "review" || run.kind === "reminder") && run.scorecard && run.scorecard.length)) continue;
         const d = run.time.slice(0, 10); if (seen.has(d)) continue; seen.add(d);
         run.scorecard.filter(x => !skip.has(x.ticker)).forEach(x => out.push({ date: d, plan: "picks", ticker: x.ticker, dir: x.direction,
-          entry: x.entry, exit: x.entry != null && x.result != null ? x.entry * (1 + x.result) : null, pnl: x.pnl || 0, why: x.label }));
+          entry: x.entry, exit: x.entry != null && x.result != null ? x.entry * (1 + x.result) : null, pnl: x.pnl || 0, why: x.label, ret: x.result, t: x.entry_time, mfe: x.best }));
       }
       return out;
     }) },
 };
 let cheapP = null;
 const cheap = () => cheapP = cheapP || fetch(ADV + "cheap.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-const rowOf = r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.pnl, why: r.why, bot: !!r.bot, ret: r.ret, detail: `${r.symbol || ""} · bought $${(+r.entry).toFixed(2)} at ${r.entry_time} · sold $${(+r.exit).toFixed(2)} at ${r.exit_time}` });
+const rowOf = r => ({ date: r.date, plan: r.plan, ticker: r.ticker, dir: r.dir, entry: r.entry, exit: r.exit, pnl: r.pnl, why: r.why, bot: !!r.bot, ret: r.ret, t: r.entry_time, hi: r.high, lo: r.low, detail: `${r.symbol || ""} · bought $${(+r.entry).toFixed(2)} at ${r.entry_time} · sold $${(+r.exit).toFixed(2)} at ${r.exit_time}` });
 const cache = {};
 
 // ---- the metrics (also used by the migration test)
@@ -89,7 +89,7 @@ async function render() {
   if (plan !== "all" && plan !== "bot" && !plans.includes(plan)) plan = "all";
   const rows = rangeRows(all.filter(r => plan === "all" || (plan === "bot" ? r.bot : r.plan === plan)));
   const m = metrics(rows), dp = S.dp || 0;
-  kpis(m, dp); perf(m, dp); byGroup(rows, dp); drawdown(m, dp); calendar(m, dp, rows); daily(m, dp); trades(rows, dp);
+  kpis(m, dp); perf(m, dp); byGroup(rows, dp); drawdown(m, dp); calendar(m, dp, rows); daily(m, dp); trades(rows, dp); insights(rows, dp);
 }
 
 function kpis(m, dp) {
@@ -165,6 +165,29 @@ function groupBy(rows, key) {
   const g = new Map(); rows.forEach(r => { const k = key(r), x = g.get(k) || { name: k, pnl: 0, n: 0, w: 0 }; x.pnl += r.pnl; x.n++; x.w += r.pnl > 0; g.set(k, x); });
   return [...g.values()].map(x => ({ ...x, win: x.w / x.n }));
 }
+// ---- when it enters, calls vs puts, and how much of the best move each trade kept (from the minute high/low during the trade)
+const SLOTS = [["8:30–8:45", 510, 525], ["8:45–9:00", 525, 540], ["9–10 am", 540, 600], ["10–12", 600, 720], ["12–2 pm", 720, 840], ["2–3 pm", 840, 900]];
+const minOf = s => { if (!s) return null; let [h, m] = String(s).split(":").map(Number); if (h < 7) h += 12; return h * 60 + m; };
+function insights(rows, dp) {
+  const slot = r => { const m = minOf(r.t); const x = m == null ? null : SLOTS.find(([, a, b]) => m >= a && m < b); return x ? x[0] : "time unknown"; };
+  const g = groupBy(rows, slot), order = [...SLOTS.map(s => s[0]), "time unknown"];
+  hbars($("ovSlots"), g.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)).map(x => ({ ...x, title: `${x.name}: ${x.n} trades, ${signed(x.pnl / x.n, 2)} a trade` })), dp);
+  hbars($("ovSide2"), groupBy(rows, r => r.dir === "CALLS" ? "Calls" : "Puts").sort((a, b) => a.name.localeCompare(b.name)), dp);
+  const ex = rows.map(r => { const mfe = r.mfe != null ? r.mfe : r.hi && r.entry ? r.hi / r.entry - 1 : null, mae = r.lo && r.entry ? r.lo / r.entry - 1 : null;
+    return { mfe, mae, ret: r.ret != null ? r.ret : r.exit != null && r.entry ? r.exit / r.entry - 1 : null }; }).filter(x => x.mfe != null && x.ret != null);
+  if (!ex.length) { $("ovExit").innerHTML = `<div class="empty">This data doesn't record the best and worst price during each trade.</div>`; return; }
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length, P = v => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 1000) / 10) + "%";
+  const ups = ex.filter(x => x.mfe > 0), kept = ups.length ? avg(ups.map(x => Math.max(-1, Math.min(1, x.ret / x.mfe)))) : 0;
+  const gave = ex.filter(x => x.mfe >= 0.3 && x.ret <= 0).length, maes = ex.filter(x => x.mae != null).map(x => x.mae);
+  const winners = ex.filter(x => x.ret > 0).map(x => x.mfe - x.ret);
+  $("ovExit").innerHTML = `<div><small>Best price during the trade</small><b class="pos num">${P(avg(ex.map(x => x.mfe)))}</b><span>average, from the buy</span></div>
+    <div><small>Worst price during the trade</small><b class="neg num">${maes.length ? P(avg(maes)) : "—"}</b><span>average, from the buy</span></div>
+    <div><small>Kept of the best move</small><b class="num">${Math.round(kept * 100)}%</b><span>of the best move, still there at the exit (below 0 = closed under the buy)</span></div>
+    <div><small>Up 30%+ but closed flat or red</small><b class="${gave ? "neg" : "muted"} num">${gave} of ${ex.length}</b><span>winners given back</span></div>
+    <div><small>Left on winners</small><b class="num">${winners.length ? P(avg(winners)) : "—"}</b><span>best price minus the exit</span></div>
+    <div><small>Trades measured</small><b class="num">${ex.length}</b><span>with minute highs and lows</span></div>`;
+}
+
 function byGroup(rows, dp) {
   hbars($("ovPlans"), groupBy(rows, r => planName(r.plan)).sort((a, b) => b.pnl - a.pnl), dp);
   const t = groupBy(rows, r => r.ticker).sort((a, b) => b.pnl - a.pnl);

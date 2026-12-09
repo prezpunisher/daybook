@@ -47,7 +47,7 @@ def scope_css(css, scope, prefix=None):
             s = re.sub(r"^main\b", "", s).strip()
             if prefix:
                 s = re.sub(r"#([A-Za-z][\w-]*)", lambda m: f"#{prefix}-{m.group(1)}", s)
-                if s.startswith(f"#{prefix}-chartModal"):          # the popup lives outside the tab, unscoped
+                if re.match(rf"#{prefix}-(chartModal|modal|tip)\b", s):  # popups live outside the tab, unscoped
                     parts.append(s); continue
             parts.append(f"{scope} {s}".strip() if s else scope)
         if parts:
@@ -56,7 +56,7 @@ def scope_css(css, scope, prefix=None):
 
 
 def port(file, prefix, drop_links=(), subs=()):
-    src = (DOCS / file).read_text()
+    src = (file if isinstance(file, pathlib.Path) else DOCS / file).read_text()
     css = between(src, "<style>", "</style>")
     html = between(src, "<main>", "</main>")
     after_main = src[src.index("</main>") + 7: src.index('<script src="ui.js">')]
@@ -133,16 +133,32 @@ db_js = db_js.replace(HOOK, HOOK + """
     days: infos.map(i => ({ date: i.d, pnl: i.s ? i.pnl : null, n: i.s ? i.kept.length : (i.w ? (i.w.picks || []).length : 0),
       note: i.s ? `${i.won}/${i.kept.length} won` : "not scored yet" })) });""")
 
+# ---- stage 2: the Trade Advisor (from its own repo; its data files load from its site) and Automated Config
+ADVROOT = "https://prezpunisher.github.io/trade-advisor/"
+ta_css, ta_html, ta_js = port(DOCS.parent.parent / "trade-advisor" / "docs" / "index.html", "ta", drop_links=[
+    r'\s*<a href="https://prezpunisher\.github\.io/daybook/"[^>]*>[^<]*</a>'])
+QS = 'const $ = s => document.querySelector(s);'
+assert QS in ta_js
+ta_js = ta_js.replace(QS, 'const $ = s => document.querySelector(s.replace(/#([A-Za-z][\\w-]*)/g, "#ta-$1"));\nconst ADVROOT = "' + ADVROOT + '";')
+ta_js = re.sub(r'fetch\((?=["`](?!https?:))', 'fetch(ADVROOT + ', ta_js)
+ta_js = ta_js.replace("fetch(file,", "fetch(ADVROOT + file,")
+assert not re.search(r'fetch\(["`](?!https?:)', ta_js)
+a = ta_html.index('<div id="ta-modal"'); ta_pop, ta_html = ta_html[a:], ta_html[:a]
+ta_css += "\n/* retired from the app: the 2-a-day small account and Better plans (their data stays) */\n#view-ta #ta-smallCard, #view-ta #ta-plansCard { display: none !important; }"
+cf_css, cf_html, cf_js = port("config.html", "cf", drop_links=[r'\s*<div class="actions" style="margin:0"><a class="btn" href="small\.html">.*?</div>'])
+
 shell = (HERE / "shell.html").read_text()
-out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css)
+out = (shell.replace("/*__PORTED_CSS__*/", db_css + "\n" + sm_css + "\n" + ta_css + "\n" + cf_css)
             .replace("<!--__VIEW_DB__-->", db_html)
             .replace("<!--__VIEW_SM__-->", sm_html)
             .replace("<!--__VIEW_PB__-->", pb_html)
-            .replace("<!--__MODAL__-->", modal)
+            .replace("<!--__VIEW_TA__-->", ta_html)
+            .replace("<!--__VIEW_CF__-->", cf_html)
+            .replace("<!--__MODAL__-->", modal + "\n" + ta_pop)
             .replace("/*__TRACKERS_JS__*/", (HERE / "trackers.js").read_text())
             .replace("/*__LEADERBOARD_JS__*/", (HERE / "leaderboard.js").read_text())
             .replace("/*__CALENDAR_JS__*/", (HERE / "calendar.js").read_text())
-            .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js)
+            .replace("/*__PORTED_JS__*/", db_js + "\n\n" + sm_js + "\n\n" + ta_js + "\n\n" + cf_js)
             .replace("/*__OVERVIEW_JS__*/", (HERE / "overview.js").read_text()))
 (DOCS / "v2").mkdir(exist_ok=True)
 (DOCS / "v2" / "index.html").write_text(out)

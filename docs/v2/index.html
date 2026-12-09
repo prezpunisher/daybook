@@ -26,7 +26,7 @@
   --shadow: 0 1px 2px rgba(15,25,40,.06), 0 12px 30px -20px rgba(15,25,40,.25); color-scheme: light;
 }
 /* the ported pages' own token names, mapped onto this design */
-#view-db, #view-sm, #view-pb { --surface-0: var(--bg); --surface-1: var(--panel); --border: var(--line); --text-primary: var(--fg);
+#view-db, #view-sm, #view-pb, #view-ta, #view-cf, #ta-modal, #ta-tip { --warn-bg: color-mix(in srgb, var(--warn) 16%, transparent); --surface-0: var(--bg); --surface-1: var(--panel); --border: var(--line); --text-primary: var(--fg);
   --text-secondary: var(--fg-2); --text-muted: var(--fg-3); --mid: var(--panel-2); }
 
 * { box-sizing: border-box; }
@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; }
 .brand b { display: block; font: 600 15px var(--display); }
 .brand small { color: var(--fg-3); font-size: 12px; }
 .rail nav { display: flex; flex-direction: column; gap: 3px; }
-.rail nav a { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border-radius: 12px; color: var(--fg-2); font-weight: 500; text-decoration: none; }
+.rail nav a { white-space: nowrap; display: flex; align-items: center; gap: 12px; padding: 10px 13px; border-radius: 12px; color: var(--fg-2); font-weight: 500; text-decoration: none; }
 .rail nav a svg { width: 18px; height: 18px; flex: none; }
 .rail nav a:hover { background: var(--panel-2); color: var(--fg); }
 .rail nav a.on { color: var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 32%, transparent)); }
@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; }
 .view { padding: 20px 22px 28px; }
 .view[hidden] { display: none !important; }
 /* ported pages: let them fill the column, keep their own inner layout */
-#view-db main, #view-sm main, #view-pb main { max-width: none; padding: 0; margin: 0; }
+#view-db main, #view-sm main, #view-pb main, #view-ta main, #view-cf main { max-width: none; padding: 0; margin: 0; }
 #view-db .card, #view-sm .card, #view-db .tile, #view-sm .tile { box-shadow: var(--shadow); }
 #view-db h1, #view-sm h1 { font-family: var(--display); }
 #view-db h2, #view-sm h2 { font-family: var(--display); }
@@ -379,7 +379,195 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 #sm-chartModal .hover { font-size: 13px; color: var(--text-secondary); min-height: 18px; margin-top: 6px; }
 :is(#view-sm, #view-pb) button.chartlink { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 :is(#view-sm, #view-pb) button.chartlink:hover { color: var(--text-primary); }
-.view#view-db, .view#view-sm, .view#view-pb { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 22px 28px !important; }
+#view-ta { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+#view-ta header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+#view-ta h1 { font-size: 26px; margin: 0; letter-spacing: -.02em; }
+#view-ta h2 { font-size: 17px; margin: 0; }
+#view-ta .sub { color: var(--text-muted); font-size: 13px; }
+#view-ta .links a { color: var(--text-secondary); text-decoration: none; font-size: 13px; border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; margin-left: 6px; background: var(--surface-1); white-space: nowrap; }
+#view-ta .links a:hover { color: var(--text-primary); }
+#view-ta .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+#view-ta .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+#view-ta .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 8px; }
+#view-ta .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#view-ta .chip { border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 16px; background: var(--mid); }
+#view-ta .chip.exit { background: var(--pos-bg); color: var(--pos); }
+#view-ta .chip.stop { background: var(--neg-bg); color: var(--neg); }
+#view-ta .rules { margin: 4px 0 14px; padding-left: 20px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+#view-ta .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+#view-ta .tile { background: var(--surface-0); border-radius: 10px; padding: 10px 12px; }
+#view-ta .tile b { display: block; font-size: 22px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+#view-ta .tile span { font-size: 12px; color: var(--text-muted); }
+#view-ta .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#view-ta .badge { font-size: 13px; border-radius: 999px; padding: 4px 10px; font-weight: 500; }
+#view-ta .b-pos { background: var(--pos-bg); color: var(--pos); }
+#view-ta .b-neg { background: var(--neg-bg); color: var(--neg); }
+#view-ta .b-warn { background: var(--warn-bg); color: var(--warn); }
+#view-ta .b-mute { background: var(--mid); color: var(--text-secondary); }
+#view-ta .pos { color: var(--pos); }
+#view-ta .neg { color: var(--neg); }
+#view-ta .muted { color: var(--text-muted); }
+#view-ta .seg { display: inline-flex; background: var(--mid); border-radius: 999px; padding: 3px; }
+#view-ta .seg button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 5px 12px;
+  border-radius: 999px; cursor: pointer; }
+#view-ta .seg button.on { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+#view-ta .ideas { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+#view-ta .idea { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; }
+#view-ta .idea .what { color: var(--text-secondary); }
+#view-ta .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#view-ta .heat { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+#view-ta .heat div { padding: 9px 4px; text-align: center; font-size: 13px; border-radius: 4px; position: relative; }
+#view-ta .heat .lab { color: var(--text-muted); font-size: 12px; background: none; }
+#view-ta .heat .cell { cursor: default; font-weight: 500; }
+#view-ta .heat .cur { outline: 2px dashed var(--text-secondary); outline-offset: -2px; }
+#view-ta .heat .best::after { content: "★"; position: absolute; top: 1px; right: 4px; font-size: 10px; }
+#view-ta .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+#view-ta .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+#view-ta .bars { display: grid; gap: 6px; }
+#view-ta .bar { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 66px; align-items: center; gap: 10px; font-size: 13px; }
+#view-ta .bar .name { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-ta .track { position: relative; height: 18px; }
+#view-ta .track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--border); }
+#view-ta .fill { position: absolute; top: 2px; height: 14px; border-radius: 4px; }
+#view-ta .bar .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+#view-ta .tks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#view-ta .tk { background: var(--surface-0); border-radius: 10px; padding: 10px 12px; border-left: 4px solid var(--mid); }
+#view-ta .tk.Trade { border-left-color: var(--pos); }
+#view-ta .tk.Skip { border-left-color: var(--neg); }
+#view-ta .tk.Watch { border-left-color: var(--warn); }
+#view-ta .tk .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+#view-ta .tk b { font-size: 17px; }
+#view-ta .tk .v { font-size: 12px; font-weight: 600; }
+#view-ta .tk .ln { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+#view-ta .tk .ln em { font-style: normal; color: var(--text-secondary); }
+#view-ta .empty { color: var(--text-muted); font-size: 14px; padding: 8px 0; }
+#view-ta footer { font-size: 12px; color: var(--text-muted); margin-top: 18px; line-height: 1.6; }
+#view-ta .views { margin-bottom: 14px; }
+#view-ta .views button { font-size: 14px; padding: 7px 16px; }
+#view-ta .plan .rank { float: right; font-size: 12px; color: var(--text-muted); }
+#view-ta .plan .how { font-size: 13px; color: var(--text-muted); margin: -8px 0 14px; }
+#view-ta .chip.setup { background: color-mix(in srgb, var(--accent) 16%, var(--surface-1)); color: var(--accent); }
+#view-ta .chip.cond { background: var(--mid); font-weight: 500; }
+#view-ta .chip.sep { background: none; padding: 7px 2px; color: var(--text-muted); font-weight: 400; }
+#view-ta .names { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 13px; }
+#view-ta .names .k { color: var(--text-muted); margin-right: 2px; }
+#view-ta .tag { border-radius: 6px; padding: 2px 7px; font-weight: 600; font-size: 12px; }
+#view-ta table.ask { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+#view-ta table.ask th { text-align: right; font-weight: 500; color: var(--text-muted); font-size: 12px; padding: 0 8px 8px; }
+#view-ta table.ask th:first-child, #view-ta table.ask td:first-child { text-align: left; padding-left: 0; }
+#view-ta table.ask td { text-align: right; padding: 9px 8px; border-top: 1px solid var(--border); }
+#view-ta table.ask tr.top td { font-weight: 600; }
+#view-ta table.ask td small { display: block; color: var(--text-muted); font-size: 11px; font-weight: 400; }
+#view-ta table.ask tr.now td:first-child::after { content: " · now"; color: var(--text-muted); font-weight: 400; }
+@media (max-width: 720px) {
+#view-ta table.ask .wide { display: none; }
+}
+#view-ta .trk { display: grid; grid-template-columns: 34px 1fr repeat(4, 92px); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; font-variant-numeric: tabular-nums; }
+#view-ta #ta-hist .trk { grid-template-columns: 34px 1fr repeat(5, 92px); }
+#view-ta .months { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#view-ta .mo { all: unset; cursor: pointer; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; text-align: center; min-width: 52px; font-variant-numeric: tabular-nums; }
+#view-ta .mo span { display: block; color: var(--text-muted); font-size: 11px; }
+#view-ta .mo.on { border-color: var(--accent); background: var(--surface-2, transparent); }
+#view-ta .mo:focus-visible { outline: 2px solid var(--accent); }
+#view-ta .trk:first-child { border-top: 0; padding-top: 0; }
+#view-ta .trk .num { font-weight: 700; color: var(--text-muted); }
+#view-ta .trk .rule { color: var(--text-secondary); font-size: 13px; }
+#view-ta .trk .st { text-align: right; }
+#view-ta .trk .st small { display: block; color: var(--text-muted); font-size: 11px; }
+#view-ta table.trades { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+#view-ta table.trades th { text-align: left; font-weight: 500; color: var(--text-muted); font-size: 12px; padding: 0 6px 6px; }
+#view-ta table.trades td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: top; }
+#view-ta table.trades td small { display: block; color: var(--text-muted); font-size: 11px; }
+#view-ta table.trades td.r { text-align: right; font-weight: 600; }
+#view-ta table.trades th.r { text-align: right; }
+@media (max-width: 720px) {
+#view-ta .trk { grid-template-columns: 26px 1fr 80px; }
+#view-ta #ta-trkSel { flex-wrap: wrap; }
+#view-ta .trk .hide { display: none; }
+#view-ta #ta-hist .trk { grid-template-columns: 26px 1fr 80px; }
+#view-ta #ta-histSel { flex-wrap: wrap; }
+#view-ta table.trades .wide { display: none; }
+}
+#view-ta .read { font-size: 14px; color: var(--text-secondary); padding: 12px 16px; }
+#view-ta .read b { color: var(--text-primary); }
+#view-ta p.how { margin: -6px 0 12px; }
+#view-ta .optlink { all: unset; cursor: pointer; display: block; }
+#view-ta .optlink b { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; }
+#view-ta .optlink:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+#ta-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 8; }
+#ta-modal[hidden] { display: none; }
+#ta-modal .box { background: var(--surface-1); border-radius: 14px; width: min(760px, 100%); max-height: 92vh; overflow: auto; padding: 18px; }
+#ta-modal .x { all: unset; cursor: pointer; float: right; font-size: 22px; line-height: 1; color: var(--text-muted); padding: 2px 6px; }
+#ta-modal .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 6px 0 12px; color: var(--text-secondary); }
+#ta-modal .facts b { color: var(--text-primary); }
+#ta-modal svg { width: 100%; height: auto; display: block; }
+#ta-modal svg text { font-size: 11px; fill: var(--text-muted); font-family: inherit; }
+#ta-modal a { color: var(--accent); font-size: 13px; }
+#ta-tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 12px;
+  padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .08s; z-index: 9; max-width: 240px; }
+@media (max-width: 720px) {
+#view-ta .tiles { grid-template-columns: repeat(2, 1fr); }
+#view-ta .grid2 { grid-template-columns: 1fr; }
+#view-ta .bar { grid-template-columns: 112px 1fr 58px; }
+#view-ta .heat div { padding: 8px 2px; font-size: 12px; }
+}
+#view-ta section.card[data-fold] > .head h2 { cursor: pointer; user-select: none; }
+#view-ta section.card[data-fold] > .head h2::before { content: "▾"; display: inline-block; width: 1em; color: var(--text-muted); transition: transform .15s; }
+#view-ta section.card[data-fold].shut > .head h2::before { transform: rotate(-90deg); }
+#view-ta section.card[data-fold].shut > :not(.head) { display: none !important; }
+#view-ta section.card[data-fold].shut > .head { margin-bottom: 0; }
+#view-ta #ta-plansCard section.card { box-shadow: none; border: 1px solid var(--border); margin: 10px 0 0; }
+#view-ta h3.sub2 { font-size: 14px; margin: 18px 0 6px; color: var(--text-secondary); font-weight: 600; }
+/* retired from the app: the 2-a-day small account and Better plans (their data stays) */
+#view-ta #ta-smallCard, #view-ta #ta-plansCard { display: none !important; }
+#view-cf { max-width: 960px; margin: 0 auto; padding: 28px 16px 64px; }
+#view-cf a { color: inherit; }
+#view-cf header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; justify-content: space-between; }
+#view-cf h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+#view-cf h2 { font-size: 17px; margin: 32px 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#view-cf h2 .meta { font-weight: 400; color: var(--text-muted); font-size: 13px; }
+#view-cf h3 { font-size: 15px; margin: 0; }
+#view-cf .sub { color: var(--text-secondary); margin: 6px 0 0; font-size: 14px; }
+#view-cf .btn { display: inline-block; padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none;
+  font: inherit; font-size: 14px; background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+#view-cf .btn.primary { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+#view-cf .btn:disabled { opacity: .45; cursor: not-allowed; }
+#view-cf .btn.small { padding: 3px 9px; font-size: 13px; }
+#view-cf .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+#view-cf .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+#view-cf .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+#view-cf .tile .k { color: var(--text-muted); font-size: 12px; }
+#view-cf .tile .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#view-cf .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+#view-cf label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+#view-cf input, #view-cf select, #view-cf textarea { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-0); color: var(--text-primary); width: 100%; }
+#view-cf textarea { min-height: 64px; resize: vertical; }
+#view-cf .plan { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--surface-1); }
+#view-cf .plan.off { opacity: .6; }
+#view-cf .plan-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+#view-cf .plan-top .left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#view-cf .pill { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; color: var(--text-secondary); }
+#view-cf .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; margin-top: 10px; }
+#view-cf .changed { outline: 2px solid var(--accent); outline-offset: 1px; }
+#view-cf .note { font-size: 13px; color: var(--text-secondary); }
+#view-cf .warn { color: var(--warn); }
+#view-cf .bad { color: var(--neg); }
+#view-cf .good { color: var(--pos); }
+#view-cf .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+#view-cf .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#view-cf table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+#view-cf th, #view-cf td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#view-cf th:first-child, #view-cf td:first-child { text-align: left; white-space: normal; }
+#view-cf th { color: var(--text-muted); font-weight: 500; font-size: 12px; }
+#view-cf .steps { margin: 0; padding-left: 20px; }
+#view-cf .steps li { margin: 4px 0; }
+#view-cf .empty { color: var(--text-muted); padding: 12px 0; }
+@media (max-width: 600px) {
+#view-cf .hide-sm { display: none; }
+}
+.view#view-db, .view#view-sm, .view#view-pb, .view#view-ta, .view#view-cf { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 22px 28px !important; }
 </style>
 </head>
 <body>
@@ -393,14 +581,14 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
       <a href="#daybook" data-v="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Daybook</a>
       <a href="#small" data-v="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 8h4v8H6M16 4v16M14 7h4v6h-4"/></svg>Small account</a>
       <a href="#paper" data-v="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Paper &amp; backtest</a>
-      <a href="#advisor" data-v="advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-4 3 2 4-6"/></svg>Trade Advisor<span class="soon">stage 2</span></a>
-      <a href="#config" data-v="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Automated Config<span class="soon">stage 2</span></a>
+      <a href="#advisor" data-v="ta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-4 3 2 4-6"/></svg>Trade Advisor</a>
+      <a href="#config" data-v="cf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Automated Config</a>
     </nav>
     <div class="theme"><span>Night mode</span><button class="switch" id="themeSwitch" role="switch" aria-checked="true" aria-label="Night mode"></button></div>
   </aside>
 
   <main class="main">
-    <div class="bar"><span id="barTitle">Overview</span><span class="note">New design · stage 1 preview · the current pages are unchanged</span></div>
+    <div class="bar"><span id="barTitle">Overview</span><span class="note">New design · preview · the current pages are unchanged</span></div>
 
     <section class="view" id="view-overview">
       <div class="ov-top">
@@ -562,16 +750,135 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   <p class="sub" id="sm-foot"></p>
 
 </section>
-    <section class="view" id="view-advisor" hidden><div class="placeholder"><h2>Trade Advisor moves here in stage 2</h2><p>Tracking on real prices, the small account, better plans, the 2-year test, exit questions and ways to get in.</p></div></section>
-    <section class="view" id="view-research" hidden><div class="placeholder"><h2>Research moves here in stage 2</h2><p>The watchlist 15m check, the shadow 15m strategy, its 2-year test and the backtest.</p></div></section>
-    <section class="view" id="view-portfolios" hidden><div class="placeholder"><h2>Portfolios move here in stage 2</h2><p>The four $1,000 accounts, equity, day by day, side by side, costs and the trade ledger.</p></div></section>
-    <section class="view" id="view-config" hidden><div class="placeholder"><h2>Automated Config moves here in stage 2</h2><p>Live rules, the draft editor, backtests and Make live.</p></div></section>
+    <section class="view" id="view-ta" hidden>
+  <header>
+    <div>
+      <h1>Trade Advisor</h1>
+      <div class="sub" id="ta-updated">Loading…</div>
+    </div>
+    <div class="links">
+      <a id="ta-refresh" href="#" target="_blank" rel="noopener" title="Opens a prefilled GitHub issue. Submit it to rerun now.">↻ Refresh</a>
+    </div>
+  </header>
+
+  <div id="ta-v-better">
+    <section class="card read"><b>How to read this:</b> every trade is <b>$1,000</b>. <b>+17%</b> means one trade made $170 on average.
+      <b>Winners</b> = share of trades that made money. <b>Weeks up</b> = weeks where that week's trades added up to a gain. Hover anything for details.</section>
+    <section class="card" id="ta-trackCard" data-fold="track" data-open="1" hidden>
+      <div class="head"><h2>Tracking on real prices</h2><span class="sub" id="ta-trackSince"></span></div>
+      <div id="ta-trackRows"></div>
+      <h3 class="sub2">The plans: definitions and totals since tracking started</h3>
+      <div id="ta-track"></div>
+    </section>
+    <section class="card" id="ta-smallCard" data-fold="small" data-open="1" hidden>
+      <div class="head"><h2>Small account: 2 trades a day</h2><span class="sub">$2,000 at most · real option prices</span></div>
+      <ol class="rules">
+        <li><b>8:45 am · one gap and go.</b> Plan #2v's trade if there is one (with the daily trend, SPY moving with it, VIX 22 or under), otherwise the gap and go with the cheapest option.</li>
+        <li><b>After 9:30 · one more.</b> The first VWAP cross that goes with the daily trend, on a different stock.</li>
+        <li>$1,000 each · hold to 2:50 pm · sell if it drops 30%.</li>
+      </ol>
+      <div class="tiles" id="ta-smallTiles"></div>
+      <p class="how" id="ta-smallNote" style="margin:10px 0 0"></p>
+      <div id="ta-smallRows"></div>
+    </section>
+    <section class="card" id="ta-plansCard" data-fold="plans">
+      <div class="head"><h2>Better plans</h2><span class="sub">from the search · estimated prices</span></div>
+    <div class="seg" id="ta-spanSel" hidden></div>
+    <div id="ta-plans"></div>
+    </section>
+    <section class="card" id="ta-histCard" data-fold="hist" hidden>
+      <div class="head"><h2>2-year test on real prices</h2><span class="sub" id="ta-histSince"></span></div>
+      <p class="how">The same tracked plans replayed on every trading day since Feb 2025, using the options' real 1-minute prices (from Massive). <b>Months up</b> = months where that month's trades added up to a gain. <b>Strongest / Weakest</b> = stocks with 15+ trades in the selected plan, real prices. Click a month to see its trades, and any trade to see its chart.</p>
+      <div id="ta-hist"></div>
+      <div id="ta-histMonths"></div>
+      <div id="ta-histRows"></div>
+    </section>
+    <section class="card" data-fold="ask">
+      <div class="head"><h2>Your exit questions</h2><div class="seg" id="ta-askSel"></div></div>
+      <p class="how">Same trades, different exits. Read across: what one $1,000 trade made on average, how many won, the average and biggest win and loss.</p>
+      <div id="ta-asked"></div>
+    </section>
+    <section class="card" data-fold="ways">
+      <div class="head"><h2>Ways to get in</h2><div class="seg" id="ta-capSel"></div></div>
+      <p class="how">Winning less than half the time can still pay when the average win is bigger than the average loss. Use the stop switch to see each way in with a loss limit (a gap can still go a little past the stop).</p>
+      <div id="ta-setups"></div>
+    </section>
+    <footer id="ta-foot2"></footer>
+  </div>
+
+
+</section>
+    <section class="view" id="view-cf" hidden>
+  <header>
+    <div>
+      <h1>Automated Config</h1>
+      <p class="sub">The small Robinhood account's trading rules. Edit a draft, backtest it on 2 years of real option prices, then make it live.</p>
+    </div>
+  </header>
+
+  <h2 id="cf-hLiveNow">Live now <span class="meta" id="cf-liveMeta"></span></h2>
+  <div class="tiles" id="cf-liveTiles"></div>
+
+  <h2>Draft <span class="meta" id="cf-draftMeta"></span></h2>
+  <section class="card">
+    <h3>Account limits</h3>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f">Max price per contract ($)<input type="number" step="0.01" min="0.05" id="cf-maxPrice"></label>
+      <label class="f">Trades per day<input type="number" step="1" min="1" id="cf-perDay"></label>
+      <label class="f">Daily budget ($)<input type="number" step="5" min="10" id="cf-budget"></label>
+    </div>
+    <p class="note" id="cf-limitNote"></p>
+  </section>
+
+  <h2>Plans <span class="meta">checked in this order every morning at 8:45</span></h2>
+  <div id="cf-plans"></div>
+  <div class="actions"><button class="btn" id="cf-addPlan">+ Add a gap-and-go plan</button></div>
+
+  <h2>Stocks for gap-and-go plans</h2>
+  <section class="card">
+    <textarea id="cf-tickers" aria-label="Stock symbols, separated by spaces or commas"></textarea>
+    <p class="note">Stocks on Daybook's no-trade list are always skipped. New stocks can be backtested; going live with them needs their price history cached first (ask Claude).</p>
+  </section>
+
+  <h2>Run it</h2>
+  <section class="card">
+    <label class="f">Name this backtest<input id="cf-btName" maxlength="60" placeholder="e.g. tighter stop at 25%"></label>
+    <p class="note" id="cf-diff" style="margin-top:10px"></p>
+    <p class="note bad" id="cf-errors"></p>
+    <div class="actions">
+      <a class="btn primary" id="cf-runBt" target="_blank" rel="noopener">Run backtest</a>
+      <button class="btn" id="cf-reset">Reset to live</button>
+    </div>
+    <p class="note" style="margin-top:10px">Run backtest opens a pre-filled GitHub issue in trade-advisor; submit it while signed in. A GitHub job replays the draft and posts the results below and on the issue (10 to 40 minutes). Nothing changes for the bot until you press <b>Make live</b> on a finished backtest.</p>
+  </section>
+
+  <h2 id="cf-hBts">Backtests <span class="meta">newest first · 1 contract per trade, real 1-minute prices from Massive</span></h2>
+  <div class="scroll"><table id="cf-bts"></table></div>
+
+  <h2>How it works</h2>
+  <section class="card">
+    <ol class="steps">
+      <li><b>strategy.json</b> in trade-advisor holds the live rules. The bot reads it every morning; the Small account page tests it.</li>
+      <li><b>Run backtest</b> sends your draft to a GitHub job, which checks it and replays it on 2 years of real option prices.</li>
+      <li><b>Make live</b> copies a finished backtest's rules into strategy.json. Only drafts within the bot's hard limits can go live.</li>
+      <li>The bot's guard (in the private rh-bot repo) enforces its own ceilings, so nothing on this page can make it trade bigger than those.</li>
+      <li>Every change is a GitHub issue and a commit, so there's a full history of who changed what and when.</li>
+    </ol>
+  </section>
+
+</section>
   </main>
 </div>
 <div id="sm-chartModal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sm-cmTitle">
   <button class="x" aria-label="Close">×</button><h3 id="sm-cmTitle"></h3><div class="facts" id="sm-cmFacts"></div>
   <div id="sm-cmChart"></div><div class="lg" id="sm-cmLegend"></div><div class="hover" id="sm-cmHover"></div>
 </div></div>
+
+<div id="ta-modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ta-mTitle">
+  <button class="x" aria-label="Close">×</button><h2 id="ta-mTitle"></h2><div class="facts" id="ta-mFacts"></div>
+  <div id="ta-mChart"></div><div class="legend" id="ta-mLegend"></div><div style="margin-top:10px" id="ta-mLink"></div>
+</div></div>
+<div id="ta-tip"></div>
 
 
 <script src="../ui.js"></script>
@@ -586,8 +893,8 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 })();
 // ---- tabs: one page, the hash picks the view
 (() => {
-  const map = { overview: "overview", calendar: "cal", leaderboard: "lb", daybook: "db", small: "sm", paper: "pb", advisor: "advisor", research: "research", portfolios: "portfolios", config: "config" };
-  const names = { overview: "Overview", cal: "Calendar", lb: "Leaderboard", db: "Daybook", sm: "Small account", pb: "Paper & backtest", advisor: "Trade Advisor", research: "Research", portfolios: "Portfolios", config: "Automated Config" };
+  const map = { overview: "overview", calendar: "cal", leaderboard: "lb", daybook: "db", small: "sm", paper: "pb", advisor: "ta", research: "research", portfolios: "portfolios", config: "cf" };
+  const names = { overview: "Overview", cal: "Calendar", lb: "Leaderboard", db: "Daybook", sm: "Small account", pb: "Paper & backtest", ta: "Trade Advisor", research: "Research", portfolios: "Portfolios", cf: "Automated Config" };
   const show = () => {
     const v = map[(location.hash || "#overview").slice(1).split("/")[0]] || "overview";
     document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "view-" + v);
@@ -1207,6 +1514,657 @@ document.addEventListener("click", e => {
   }
 });
 
+
+})();
+
+(() => {
+
+const $ = s => document.querySelector(s.replace(/#([A-Za-z][\w-]*)/g, "#ta-$1"));
+const ADVROOT = "https://prezpunisher.github.io/trade-advisor/";
+const money = v => v == null ? "—" : (v >= 0 ? "+$" : "−$") + Math.abs(Math.round(v)).toLocaleString();
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const tgt = t => t == null ? "Hold to 2:50 pm" : "Sell +" + Math.round(t * 100) + "%";
+const ampm = s => { const h = +String(s).split(":")[0]; return s + (h >= 12 || h < 7 ? " pm" : " am"); };
+const per = v => v == null ? "—" : (v >= 0 ? "+" : "−") + (Math.abs(v) / 10).toFixed(1).replace(/\.0$/, "") + "%";
+const why = w => String(w).replace(/(\d{1,2}:\d\d)$/, m => ampm(m));
+const stp = s => s == null ? "No stop" : "Stop −" + Math.round(s * 100) + "%";
+const day = s => { const d = new Date(s + "T12:00:00");     // the year shows when it isn't this year
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
+const span = a => a ? `${day(a[0])} – ${day(a[1])}` : "—";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.innerHTML = t.dataset.tip;
+  const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.style.opacity = 1;
+});
+
+function seg(el, options, value, onPick) {
+  el.innerHTML = options.map(([k, l]) => `<button data-k="${k}" class="${k === value ? "on" : ""}">${l}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    onPick(b.dataset.k);
+  };
+}
+
+function hero(d) {
+  const h = d.hero, el = $("#hero");
+  const cur = d.real.search.current;
+  if (!h) {
+    el.innerHTML = `<div class="kicker">Best plan found</div>
+      <h2>Nothing has held up on new days yet</h2>
+      <div class="badges"><span class="badge b-mute">Checks again after every close</span></div>`;
+    return;
+  }
+  const chips = h.filters.map(f => `<span class="chip">${esc(f.label)}</span>`).join("") +
+    `<span class="chip exit">${tgt(h.target)}</span><span class="chip stop">${stp(h.stop)}</span>`;
+  const c = h.check, src = h.source === "real" ? "real prices" : "estimated prices";
+  const curChk = h.source === "real" && cur ? cur.check : (d.est.search.current || {}).check;
+  const o = h.other, oName = h.source === "real" ? "60-day estimate" : "Real picks";
+  const oBadge = !o || o.n < 10 ? `<span class="badge b-mute">${oName}: not enough data</span>`
+    : o.avg > 0 ? `<span class="badge b-pos" data-tip="${o.n} trades · ${pct(o.win)} win · ${money(o.avg)} a trade">✓ ${oName} agrees</span>`
+    : `<span class="badge b-warn" data-tip="${o.n} trades · ${pct(o.win)} win · ${money(o.avg)} a trade">⚠ ${oName} disagrees (${money(o.avg)}/trade)</span>`;
+  const others = [...d.real.search.plans.map(p => ({ ...p, source: "real" })), ...d.est.search.plans.map(p => ({ ...p, source: "est" }))]
+    .filter(p => !(p.source === h.source && JSON.stringify(p.filters) === JSON.stringify(h.filters) && p.target === h.target && p.stop === h.stop))
+    .slice(0, 4);
+  el.innerHTML = `<div class="kicker">Best plan found</div>
+    <div class="chips">${chips}</div>
+    <div class="tiles">
+      <div class="tile"><b class="${tone(c.avg)}">${money(c.avg)}</b><span>a trade, new days</span></div>
+      <div class="tile"><b>${pct(c.win)}</b><span>winners</span></div>
+      <div class="tile"><b>${c.n}</b><span>trades checked</span></div>
+      <div class="tile"><b class="${tone(curChk && curChk.avg)}">${money(curChk && curChk.avg)}</b><span>Daybook now (+3 / −20)</span></div>
+    </div>
+    <div class="badges">
+      <span class="badge b-pos" data-tip="Picked on ${span(h.source === "real" ? d.real.search.tuned_days : d.est.search.tuned_days)}, then checked on ${span(h.source === "real" ? d.real.search.check_days : d.est.search.check_days)}">✓ Held up on new days · ${src}</span>
+      ${oBadge}
+      ${d.hero_per_week ? `<span class="badge b-mute">~${d.hero_per_week} trades a week</span>` : ""}
+    </div>
+    ${others.length ? `<div class="ideas"><div class="kicker">Other ideas</div>${others.map(p => `
+      <div class="idea"><span class="what">${p.filters.map(f => esc(f.label)).join(" + ") || "Every signal"} · ${tgt(p.target)} · ${stp(p.stop)}</span>
+      <span class="${p.proven ? "pos" : "neg"}" data-tip="New days: ${p.check.n} trades · ${pct(p.check.win)} win · ${p.source === "real" ? "real" : "estimated"} prices">${p.proven ? "✓" : "✗"} ${money(p.check.avg)}</span></div>`).join("")}</div>` : ""}`;
+}
+
+function heat(el, cols, rows, cell, d) {
+  const cells = [];
+  rows.forEach(s => cols.forEach(t => cells.push(cell(t, s))));
+  const max = Math.max(1, ...cells.filter(Boolean).map(c => Math.abs(c.avg || 0)));
+  const best = cells.filter(c => c && c.n).reduce((a, c) => !a || c.avg > a.avg ? c : a, null);
+  let html = `<div class="heat" style="grid-template-columns:72px repeat(${cols.length},1fr)"><div class="lab"></div>` +
+    cols.map(t => `<div class="lab">${t == null ? "Hold" : "+" + Math.round(t * 100) + "%"}</div>`).join("");
+  rows.forEach(s => {
+    html += `<div class="lab" style="text-align:right">${s == null ? "No stop" : "−" + Math.round(s * 100) + "%"}</div>`;
+    cols.forEach(t => {
+      const c = cell(t, s);
+      if (!c || !c.n) { html += `<div class="cell muted">—</div>`; return; }
+      const a = Math.min(Math.abs(c.avg) / max, 1) * .85 + .08;
+      const bg = `color-mix(in srgb, var(${c.avg >= 0 ? "--pos" : "--neg"}) ${Math.round(a * 100)}%, var(--surface-1))`;
+      const ink = a > .5 ? "#fff" : "var(--text-primary)";
+      const isCur = t === d.current.target && s === d.current.stop;
+      html += `<div class="cell${isCur ? " cur" : ""}${c === best ? " best" : ""}" style="background:${bg};color:${ink}"
+        data-tip="${tgt(t)} · ${stp(s)}<br>${money(c.avg)} a trade · ${pct(c.win)} win · ${c.n} trades">${money(c.avg)}</div>`;
+    });
+  });
+  el.innerHTML = html + `</div><div class="legend"><span><i style="outline:2px dashed var(--text-secondary);outline-offset:-2px"></i>Daybook now</span>
+    <span>★ Best</span><span>$ = average result of a $1,000 trade</span></div>`;
+}
+
+function exits(d, which) {
+  const el = $("#exits");
+  if (which === "real") {
+    const find = (t, s) => d.real.grid.find(c => c.target === t && c.stop === s);
+    heat(el, [0.03, 0.05, 0.10], [0.20, 0.15], find, d);
+  } else {
+    const g = d.est.grid, find = (t, s) => g.cells.find(c => c.target === t && c.stop === s);
+    heat(el, g.targets, g.stops, find, d);
+  }
+}
+
+function pats(d, which) {
+  const rows = which === "real" ? d.real.patterns : d.est.patterns, el = $("#pats");
+  if (!rows.length) { el.innerHTML = `<div class="empty">Not enough trades yet.</div>`; return; }
+  const max = Math.max(...rows.map(r => Math.abs(r.avg)), 1);
+  el.innerHTML = `<div class="bars">${rows.map(r => {
+    const w = Math.abs(r.avg) / max * 50;
+    const pos = r.avg >= 0;
+    return `<div class="bar" data-tip="${esc(r.group)}: ${esc(r.label)}<br>${r.n} trades · ${pct(r.win)} win · ${money(r.total)} total">
+      <span class="name">${esc(r.label)}</span>
+      <span class="track"><span class="fill" style="background:var(${pos ? "--pos" : "--neg"});${pos ? "left:50%" : "right:50%"};width:${w}%"></span></span>
+      <span class="val ${tone(r.avg)}">${money(r.avg)}</span></div>`;
+  }).join("")}</div>
+  <div class="legend"><span>Average per trade at ${tgt(d.exit.target).toLowerCase()} · ${stp(d.exit.stop).toLowerCase()}</span></div>`;
+}
+
+let tkG = store.get("adv.tkG") || "mine", tkV = store.get("adv.tkV") || "all";
+function tickers(d) {
+  const list = d.tickers.filter(c => c.group === tkG && (tkV === "all" || c.verdict === tkV));
+  const line = (name, s) => s && s.n ? `<div class="ln"><em>${name}</em> ${pct(s.win)} · <span class="${tone(s.avg)}">${money(s.avg)}</span> · ${s.n}</div>`
+    : `<div class="ln"><em>${name}</em> —</div>`;
+  const vc = { Trade: "pos", Watch: "", Skip: "neg" };
+  $("#tks").innerHTML = list.length ? `<div class="tks">${list.map(c => `
+    <div class="tk ${c.verdict}" data-tip="win rate · average a trade · trades">
+      <div class="top"><b>${esc(c.ticker)}</b><span class="v ${vc[c.verdict]}" style="${c.verdict === "Watch" ? "color:var(--warn)" : ""}">${c.verdict}</span></div>
+      ${line("Real", c.real)}${line("Est.", c.est)}</div>`).join("")}</div>` : `<div class="empty">None right now.</div>`;
+}
+
+const HOW = {
+  "Gap and go": "Opens 0.4%+ up or down, and the first 15 minutes keep going that way. Buy at 8:45.",
+  "Gap fade": "Opens 0.4%+ up or down, and the first 15 minutes turn back. Buy the turn at 8:45.",
+  "15m EMA+MACD+CCI": "Daybook's 15-minute signal: EMA50 side, MACD cross and CCI all agree.",
+  "Opening range breakout": "Breaks above the 8:30–8:45 high (calls) or below its low (puts) before 11:00.",
+  "VWAP cross": "Crosses above VWAP (calls) or below it (puts).",
+  "5m EMA 9/21 cross": "5-minute EMA 9 crosses EMA 21.",
+  "RSI bounce": "5-minute RSI comes back up through 30 (calls) or down through 70 (puts).",
+  "First-hour trend": "At 9:30 it's above VWAP, the open and the 8:45 high (calls), or below all three (puts).",
+  "Any setup": "Any of the 8 ways in."
+};
+const clock = c => ampm((+c.slice(0, 2) > 12 ? +c.slice(0, 2) - 12 : +c.slice(0, 2)) + ":" + c.slice(3));
+const outBy = c => "Out by " + clock(c);
+const exitChips = e => (e.target2 != null || "target2" in e
+    ? `<span class="chip exit">Sell half +${Math.round(e.target * 100)}%, rest ${e.target2 == null ? "at 2:50" : "+" + Math.round(e.target2 * 100) + "%"}</span>`
+    : `<span class="chip exit">${e.target == null ? "Hold to " + clock(e.cut) : `Sell at +${Math.round(e.target * 100)}% or at ${clock(e.cut)}, whichever comes first`}</span>`) +
+  `<span class="chip stop">${stp(e.stop)}</span>` +
+  (e.lock ? `<span class="chip cond">After +${Math.round(e.lock[0] * 100)}%, stop moves to ${e.lock[1] ? "+" + Math.round(e.lock[1] * 100) + "%" : "even"}</span>` : "") +
+  ("target2" in e && e.cut !== "14:50" ? `<span class="chip cond">${outBy(e.cut)}</span>` : "");
+const exitText = e => [("target2" in e ? `half +${Math.round(e.target * 100)}% / rest ${e.target2 == null ? "2:50 pm" : "+" + Math.round(e.target2 * 100) + "%"}`
+    : e.target == null ? "Hold to " + clock(e.cut) : `Sell +${Math.round(e.target * 100)}% or at ${clock(e.cut)}`), stp(e.stop),
+  e.lock ? `lock +${Math.round(e.lock[0] * 100)}%` : "", "target2" in e && e.cut !== "14:50" ? outBy(e.cut) : ""].filter(Boolean).join(" · ");
+
+function plans(x) {
+  const P = x.search.plans.slice(0, 3);
+  if (!P.length) { $("#plans").innerHTML = `<section class="card"><h2>No plan held up on new days yet</h2></section>`; return; }
+  $("#plans").innerHTML = P.map((p, i) => {
+    const a = p.all, c = p.check;
+    const names = (k, list, cls) => list.length ? `<span class="k">${k}</span>` + list.map(s =>
+      `<span class="tag ${cls}" data-tip="${s.n} trades · ${pct(s.win)} winners · ${per(s.avg)} (${money(s.avg)}) per $1,000 trade">${esc(s.ticker)}</span>`).join("") : "";
+    return `<section class="card plan">
+      <span class="rank">#${i + 1}</span><div class="kicker">${i ? "Also worth watching" : "Best plan found"}</div>
+      <div class="chips"><span class="chip setup">${esc(p.setup)}</span>${p.filters.map(f => `<span class="chip cond">${esc(f.label)}</span>`).join("")}
+        <span class="chip sep">→</span>${exitChips(p.exit)}</div>
+      <div class="how">${esc(HOW[p.setup] || "")}</div>
+      <div class="tiles">
+        <div class="tile" data-tip="Average result of one $1,000 trade, over ${a.n} trades"><b class="${tone(a.avg)}">${per(a.avg)}</b><span>${money(a.avg)} per $1,000 trade</span></div>
+        <div class="tile" data-tip="Avg win ${money(a.avg_win)} (${a.wins} trades) · avg loss ${money(a.avg_loss)} (${a.losses} trades)<br>Biggest win ${money(a.max_win)} · biggest loss ${money(a.max_loss)}"><b>${pct(a.win)}</b><span>${a.wins} of ${a.n} trades won</span></div>
+        <div class="tile" data-tip="Weeks it traded in, out of ${x.search.weeks || "all"} weeks studied"><b>${a.weeks_up} of ${a.weeks}</b><span>weeks up${x.search.weeks ? " · traded in " + a.weeks + " of " + x.search.weeks : ""}</span></div>
+        <div class="tile" data-tip="Picked on ${span(x.search.tuned_days)}, checked on ${span(x.search.check_days)}"><b class="${tone(c.avg)}">${per(c.avg)}</b><span>✓ on new days · ${c.n} trades</span></div>
+      </div>
+      <div class="names"><span class="k">Avg win</span><b class="pos">${money(a.avg_win)}</b> <span class="muted">(${a.wins} trades)</span>
+        <span class="k" style="margin-left:10px">Avg loss</span><b class="neg">${money(a.avg_loss)}</b> <span class="muted">(${a.losses})</span>
+        <span class="k" style="margin-left:10px">Biggest win</span><b class="pos" data-tip="${a.max_win_trade ? esc(a.max_win_trade.ticker + " " + a.max_win_trade.dir.toLowerCase() + " · " + day(a.max_win_trade.date)) : ""}">${money(a.max_win)}${a.max_win_trade ? " " + esc(a.max_win_trade.ticker) + " " + day(a.max_win_trade.date) : ""}</b>
+        <span class="k" style="margin-left:10px">Biggest loss</span><b class="neg">${money(a.max_loss)}${a.max_loss_trade ? " " + esc(a.max_loss_trade.ticker) + " " + day(a.max_loss_trade.date) : ""}</b>
+        ${a.best_day ? `<span class="k" style="margin-left:10px" data-tip="Its best day made ${money(a.best_day_total)} in all. This is the average trade with that day left out.">Without its best day (${day(a.best_day)})</span><b class="${tone(a.avg_without_best_day)}">${per(a.avg_without_best_day)}</b>` : ""}</div>
+    </section>`;
+  }).join("");
+}
+
+const who = t => t ? `<br><b style="color:var(--text-secondary)">${esc(t.ticker)} ${t.dir.toLowerCase()}</b> · ${day(t.date)}, ${ampm(clock(t.time))}` : "";
+function table(rows, first, name) {
+  const best = Math.max(...rows.map(r => r.avg));
+  const cnt = (v, n) => `${money(v)}<small>${per(v)} · ${n} trades</small>`;
+  return `<table class="ask"><tr><th>${first}</th><th>Per $1,000 trade</th><th>Winners</th><th class="wide">Avg win</th><th class="wide">Avg loss</th><th class="wide">Biggest win</th><th>Biggest loss</th></tr>` +
+    rows.map(r => `<tr class="${r.avg === best ? "top" : ""} ${r.now ? "now" : ""}">
+      <td>${name(r)}</td><td class="${tone(r.avg)}">${per(r.avg)}<small>${money(r.avg)} · ${r.n.toLocaleString()} trades</small></td>
+      <td>${pct(r.win)}<small>${(r.wins ?? Math.round(r.win * r.n)).toLocaleString()} of ${r.n.toLocaleString()}</small></td>
+      <td class="wide pos">${cnt(r.avg_win, (r.wins ?? "").toLocaleString())}</td><td class="wide neg">${cnt(r.avg_loss, (r.losses ?? "").toLocaleString())}</td>
+      <td class="wide pos">${money(r.max_win)}<small>${per(r.max_win)}${who(r.max_win_trade)}</small></td>
+      <td class="neg">${money(r.max_loss)}<small>${per(r.max_loss)}${who(r.max_loss_trade)}</small></td></tr>`).join("") + `</table>`;
+}
+
+function asked(x, which) {
+  const rows = x.asked[which].map(r => ({ ...r, now: r.label.includes("Daybook now") }));
+  $("#asked").innerHTML = table(rows, "Exit", r => esc(r.label.replace(" (Daybook now)", ""))) +
+    `<div class="legend"><span>${which === "Every setup" ? "All 8 ways in" : "Daybook's 15m signal"} · ${rows[0].n.toLocaleString()} trades · ${span(x.days)}</span></div>`;
+}
+
+let cap = store.get("adv.cap") || "any";
+function setups(x) {
+  const rows = x.setups.map(r => { const c = (r.caps || {})[cap] || r.best; return { ...c, setup: r.setup, exit: c.exit || r.best_exit }; })
+    .sort((a, b) => b.avg - a.avg);
+  $("#setups").innerHTML = table(rows, "Way in", r => `<span data-tip="${esc(HOW[r.setup] || "")}"><b>${esc(r.setup)}</b></span><small class="muted" style="display:block;font-size:11px">${exitText(r.exit)}</small>`) +
+    `<div class="legend"><span>Each way in with the exit that worked best for it (shown under its name)</span></div>`;
+}
+
+function contract(sym) {
+  const m = (sym || "").match(/^([A-Z.]+)(\d{2})(\d{2})(\d{2})([CP])(\d{8})$/);
+  return m ? `${m[1]} $${+m[6] / 1000}${m[5]} · exp ${+m[3]}/${+m[4]}` : "—";
+}
+const rule = p => [p.setup, ...Object.values(p.filters).filter(v => !Array.isArray(v)), ...(p.note ? [p.note] : [])].join(" + ") + " → " + exitText(p.exit);
+let trkPlan = store.get("adv.trk") || "4";
+function tracking(t) {
+  $("#trackCard").hidden = false;
+  $("#trackSince").textContent = "per $1,000 · since " + day(t.rows.length ? t.rows[0].date : t.started) + (t.no_trade && t.no_trade.length ? " · without " + t.no_trade.join(", ") : "");
+  $("#track").innerHTML = t.plans.map(p => {
+    const s = t.summary[p.id];
+    return `<div class="trk"><span class="num">#${p.id}</span><span class="rule">${esc(rule(p))}</span>
+      <span class="st"><b class="${tone(s.avg)}">${s.n ? per(s.avg) : "—"}</b><small>real · ${s.n ? money(s.avg) : ""} per $1,000</small></span>
+      <span class="st hide"><b>${s.n ? pct(s.win) : "—"}</b><small>${s.n} trades</small></span>
+      <span class="st hide" data-tip="${s.best ? `Best: ${esc(s.best.ticker)} ${s.best.dir.toLowerCase()} ${day(s.best.date)} ${money(s.best.per)}<br>Worst: ${esc(s.worst.ticker)} ${s.worst.dir.toLowerCase()} ${day(s.worst.date)} ${money(s.worst.per)}` : ""}"><b class="${s.worst ? tone(s.worst.per) : ""}">${s.worst ? money(s.worst.per) : "—"}</b><small>${s.worst ? esc(s.worst.ticker) + " " + day(s.worst.date) : "worst trade"}</small></span>
+      <span class="st hide"><b class="muted">${per(s.est_avg)}</b><small>estimate said</small></span></div>`;
+  }).join("");
+  const ids = t.plans.map(p => p.id);
+  if (!ids.includes(trkPlan)) trkPlan = ids[0];
+  const out = new Set(t.no_trade || []);
+  const rows = t.rows.filter(r => "ret" in r && r.plan === trkPlan && !out.has(r.ticker)).slice().reverse();
+  const trkRow = r => `<tr><td>${day(r.date)}</td><td>#${r.plan}</td>
+      <td><button class="optlink" data-i="${t.rows.indexOf(r)}" title="See the option's real prices that day"><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "call" : "put"}</b> 📈<small>${contract(r.symbol)} · gap ${r.gap > 0 ? "+" : ""}${r.gap}%</small></button></td>
+      <td class="wide">${ampm(r.entry_time)} · $${r.entry.toFixed(2)}<small>${r.qty} contract${r.qty > 1 ? "s" : ""} = $${r.cost.toLocaleString()}</small></td>
+      <td class="wide">${ampm(r.exit_time)} · $${r.exit.toFixed(2)}<small>${esc(why(r.why))}</small></td>
+      <td class="r ${tone(r.ret)}">${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%<small>${money(Math.round(r.ret * 1000))}</small></td></tr>`;
+  $("#trackRows").innerHTML = `<div class="seg" id="ta-trkSel" style="margin-top:14px"></div>` + UI.grouped("trk-" + trkPlan, rows, {
+    date: r => r.date,
+    summary: rs => UI.pnlSummary(rs, r => r.ret * 1000) + " total, at $1,000 a trade",
+    render: rs => `<table class="trades"><tr><th>Day</th><th>Plan</th><th>Option</th><th class="wide">Bought</th><th class="wide">Sold</th><th class="r">Per $1,000</th></tr>` + rs.map(trkRow).join("") + `</table>`,
+    empty: "No trades yet." });
+  UI.wire($("#trackRows"), "trk-" + trkPlan);
+  seg($("#trkSel"), ids.map(i => [i, "#" + i]), trkPlan, k => { trkPlan = k; store.set("adv.trk", k); tracking(t); });
+}
+const barCache = {};
+async function showTrade(t, r, dir = "bars") {
+  const plan = t.plans.find(p => p.id === r.plan), ex = plan.exit;
+  $("#mTitle").textContent = `${r.ticker} ${r.dir === "CALLS" ? "call" : "put"} · ${day(r.date)}`;
+  $("#mFacts").innerHTML = `<span>${contract(r.symbol)}</span><span>${r.plan === "small" ? "Small account · " + esc(r.picked) : "Plan #" + r.plan}</span>
+    <span>Bought <b>${ampm(r.entry_time)} · $${r.entry.toFixed(2)}</b></span><span>Sold <b>${ampm(r.exit_time)} · $${r.exit.toFixed(2)}</b> (${esc(why(r.why))})</span>
+    <span class="${tone(r.ret)}"><b class="${tone(r.ret)}">${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}% · ${money(Math.round(r.ret * 1000))} per $1,000</b></span>`;
+  $("#mLink").innerHTML = dir === "hbars" ? `<span class="muted" style="font-size:12px">Real 1-minute prices from Massive, saved when the test ran.</span>` : `<a href="https://finance.yahoo.com/quote/${encodeURIComponent(r.symbol)}" target="_blank" rel="noopener">Open on Yahoo Finance ↗</a> <span class="muted" style="font-size:12px">(works until Yahoo drops the contract, about a week after it expires)</span>`;
+  $("#mChart").innerHTML = `<div class="empty">Loading prices…</div>`; $("#mLegend").innerHTML = "";
+  $("#modal").hidden = false; $("#modal .x").focus();
+  const ck = dir + r.date;
+  try { barCache[ck] = barCache[ck] || await fetch(ADVROOT + `${dir}/${r.date}.json`, { cache: "no-store" }).then(x => x.json()); }
+  catch (e) { barCache[ck] = {}; }
+  const b = barCache[ck][r.symbol];
+  if (!b) { $("#mChart").innerHTML = `<div class="empty">Price chart not saved for this trade.</div>`; return; }
+  const min = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const hm = s => { const v = min(s), h = Math.floor(v / 60); return `${h > 12 ? h - 12 : h}:${String(v % 60).padStart(2, "0")}`; };
+  const W = 720, H = 300, L = 46, R = 12, T = 12, B = 26;
+  const x0 = 8 * 60 + 30, x1 = 15 * 60;
+  const lines = [{ v: r.entry, c: "var(--text-muted)", l: "Bought" }];
+  if (ex.target != null) lines.push({ v: r.entry * (1 + ex.target), c: "var(--pos)", l: "Target" });
+  if (ex.stop != null) lines.push({ v: r.entry * (1 - ex.stop), c: "var(--neg)", l: "Stop" });
+  const lo = Math.min(...b.l, ...lines.map(l => l.v)) * .97, hi = Math.max(...b.h, ...lines.map(l => l.v)) * 1.03;
+  const X = m => L + (m - x0) / (x1 - x0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const pts = b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.c[i]).toFixed(1)}`).join(" ");
+  const band = b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.h[i]).toFixed(1)}`).join(" ") + " " +
+    b.t.map((s, i) => `${X(min(s)).toFixed(1)},${Y(b.l[i]).toFixed(1)}`).reverse().join(" ");
+  const ticks = [];
+  for (let i = 0; i <= 4; i++) ticks.push(lo + (hi - lo) * i / 4);
+  const at = s => { const k = b.t.findIndex(t => hm(t) === s); return k < 0 ? null : k; };
+  const ie = at(r.entry_time), ix = at(r.exit_time);
+  const dot = (k, v, c) => k == null ? "" : `<circle cx="${X(min(b.t[k]))}" cy="${Y(v)}" r="5" fill="${c}" stroke="var(--surface-1)" stroke-width="2"/>`;
+  $("#mChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Option price through the day">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--border)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">$${v.toFixed(2)}</text>`).join("")}
+    ${["08:30", "10:00", "11:30", "13:00", "14:50"].map(s => `<text x="${X(min(s))}" y="${H - 6}" text-anchor="middle">${ampm(hm(s))}</text>`).join("")}
+    ${lines.map(l => `<line x1="${L}" x2="${W - R}" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-dasharray="4 4" stroke-width="1.5"/>`).join("")}
+    <polygon points="${band}" fill="var(--accent)" opacity=".12"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    ${dot(ie, r.entry, "var(--text-primary)")}${dot(ix, r.exit, r.ret >= 0 ? "var(--pos)" : "var(--neg)")}
+    <line id="ta-mx" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" opacity="0"/>
+    <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="ta-mhit"/></svg>`;
+  $("#mLegend").innerHTML = lines.map(l => `<span><i style="background:${l.c}"></i>${l.l} $${l.v.toFixed(2)}</span>`).join("") +
+    `<span>● bought · ● sold</span><span>Line = last price each minute, band = minute high–low</span>`;
+  const svg = $("#mChart svg"), hit = $("#mhit"), mx = $("#mx");
+  hit.addEventListener("mousemove", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    const m = x0 + (q.x - L) / (W - L - R) * (x1 - x0);
+    let k = 0; b.t.forEach((s, i) => { if (Math.abs(min(s) - m) < Math.abs(min(b.t[k]) - m)) k = i; });
+    mx.setAttribute("x1", X(min(b.t[k]))); mx.setAttribute("x2", X(min(b.t[k]))); mx.setAttribute("opacity", ".6");
+    const chg = b.c[k] / r.entry - 1;
+    hit.dataset.tip = `${ampm(hm(b.t[k]))} · $${b.c[k].toFixed(2)} (${chg >= 0 ? "+" : ""}${Math.round(chg * 100)}%)<br>high $${b.h[k].toFixed(2)} · low $${b.l[k].toFixed(2)} · ${b.v[k]} traded`;
+  });
+  hit.addEventListener("mouseleave", () => mx.setAttribute("opacity", "0"));
+}
+function closeModal() { $("#modal").hidden = true; tip.style.opacity = 0; }
+$("#modal").addEventListener("click", e => { if (e.target.id === "ta-modal" || e.target.closest(".x")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+fetch(ADVROOT + "tracking.json", { cache: "no-store" }).then(r => r.json()).then(t => {
+  tracking(t);
+  $("#trackRows").addEventListener("click", e => { const btn = e.target.closest(".optlink"); if (btn) showTrade(t, t.rows[+btn.dataset.i]); });
+}).catch(() => {});
+
+let histPlan = store.get("adv.hist") || "4", histMonth = null;
+const stockTags = (k, list, cls) => list.length ? `<span class="k">${k}</span>` + list.map(s =>
+  `<span class="tag ${cls}" data-tip="${s.n} trades · ${pct(s.win)} won · ${money(s.avg)} per $1,000 trade, real prices">${esc(s.ticker)} ${per(s.avg)}</span>`).join("") : "";
+function history(h) {
+  $("#histCard").hidden = false;
+  $("#histSince").textContent = `per $1,000 · ${h.no_trade && h.no_trade.length ? "without " + h.no_trade.join(", ") + " · " : ""}${h.covered ? day(h.covered[0]) + " – " + day(h.covered[1]) : "starting"} · ${h.days_done} of ${h.days_total} days done`;
+  $("#hist").innerHTML = h.plans.map(p => `<div class="trk"><span class="num">#${p.id}</span><span class="rule">${esc(rule(p))}</span>
+      <span class="st"><b class="${tone(p.avg)}">${p.n ? per(p.avg) : "—"}</b><small>real · ${p.n ? money(p.avg) : ""} per $1,000</small></span>
+      <span class="st hide" data-tip="${p.n ? `Average win ${money(p.avg_win)} · average loss ${money(p.avg_loss)}` : ""}"><b>${p.n ? pct(p.win) : "—"}</b><small>${p.n ? p.wins + " of " + p.n + " won" : "no trades"}</small></span>
+      <span class="st hide" data-tip="${p.best ? `Best: ${esc(p.best.ticker)} ${p.best.dir.toLowerCase()} ${day(p.best.date)} ${money(p.best.per)}<br>Worst: ${esc(p.worst.ticker)} ${p.worst.dir.toLowerCase()} ${day(p.worst.date)} ${money(p.worst.per)}` : ""}"><b class="${p.worst ? tone(p.worst.per) : ""}">${p.worst ? money(p.worst.per) : "—"}</b><small>${p.worst ? "worst · " + esc(p.worst.ticker) + " " + day(p.worst.date) : "worst trade"}</small></span>
+      <span class="st hide"><b>${p.months.length ? p.months_up + " of " + p.months.length : "—"}</b><small>months up</small></span>
+      <span class="st hide"><b class="muted">${per(p.est_avg)}</b><small>estimate said</small></span></div>`).join("");
+  const ids = h.plans.map(p => p.id);
+  if (!ids.includes(histPlan)) histPlan = ids[0];
+  const plan = h.plans.find(p => p.id === histPlan);
+  if (histMonth && !plan.months.some(m => m.m === histMonth)) histMonth = null;
+  const mname = m => new Date(m + "-15").toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+  $("#histMonths").innerHTML = `<div class="seg" id="ta-histSel" style="margin-top:14px"></div>
+    <div class="names" style="margin-top:12px">${stockTags("Strongest", plan.by_stock.filter(s => s.avg > 0).slice(0, 6), "b-pos")}<span style="width:10px"></span>${stockTags("Weakest", plan.by_stock.filter(s => s.avg < 0).slice(-6).reverse(), "b-neg")}</div>
+    <div class="months">${plan.months.slice().reverse().map(m => `<button class="mo${m.m === histMonth ? " on" : ""}" data-m="${m.m}" data-tip="${m.n} trades · ${pct(m.win)} won · ${money(m.total)} in all"><span>${mname(m.m)}</span><b class="${tone(m.avg)}">${per(m.avg)}</b></button>`).join("")}</div>`;
+  const rows = h.rows.filter(r => "ret" in r && r.plan === histPlan && (!histMonth || r.date.startsWith(histMonth))).slice(0, histMonth ? 200 : 25);
+  $("#histRows").innerHTML = `<p class="how" style="margin:12px 0 0">${histMonth ? `All #${histPlan} trades in ${mname(histMonth)}` : `Latest #${histPlan} trades. Click a month above for all of its trades.`}</p>` + (rows.length ? `<table class="trades"><tr><th>Day</th><th>Option</th><th class="wide">Bought</th><th class="wide">Sold</th><th class="r">Per $1,000</th></tr>` +
+    rows.map(r => `<tr><td>${day(r.date)}<small>${new Date(r.date + "T12:00").getFullYear()}</small></td>
+      <td><button class="optlink" data-i="${h.rows.indexOf(r)}" title="See the option's real prices that day"><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "call" : "put"}</b> 📈<small>${contract(r.symbol)} · gap ${r.gap > 0 ? "+" : ""}${r.gap}%</small></button></td>
+      <td class="wide">${ampm(r.entry_time)} · $${r.entry.toFixed(2)}<small>${r.qty} contract${r.qty > 1 ? "s" : ""} = $${r.cost.toLocaleString()}</small></td>
+      <td class="wide">${ampm(r.exit_time)} · $${r.exit.toFixed(2)}<small>${esc(why(r.why))}</small></td>
+      <td class="r ${tone(r.ret)}">${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%<small>${money(Math.round(r.ret * 1000))}</small></td></tr>`).join("") + `</table>` : `<div class="empty">No trades yet.</div>`);
+  seg($("#histSel"), ids.map(i => [i, "#" + i]), histPlan, k => { histPlan = k; store.set("adv.hist", k); history(h); });
+}
+fetch(ADVROOT + "history.json", { cache: "no-store" }).then(r => r.json()).then(h => {
+  history(h);
+  $("#histMonths").addEventListener("click", e => { const b = e.target.closest(".mo"); if (b) { histMonth = histMonth === b.dataset.m ? null : b.dataset.m; history(h); } });
+  $("#histRows").addEventListener("click", e => { const btn = e.target.closest(".optlink"); if (btn) showTrade(h, h.rows[+btn.dataset.i], "hbars"); });
+}).catch(() => {});
+
+function small(l, t) {
+  const s = l.small, a = s.all;
+  $("#smallCard").hidden = false;
+  $("#smallTiles").innerHTML = `
+    <div class="tile" data-tip="Average result of one $1,000 trade over ${a.n} trades, Feb 2025 – Nov 2026"><b class="${tone(a.avg)}">${per(a.avg)}</b><span>${money(a.avg)} per $1,000 trade</span></div>
+    <div class="tile" data-tip="Average win ${money(a.avg_win)} · average loss ${money(a.avg_loss)}"><b>${pct(a.win)}</b><span>${a.wins} of ${a.n} trades won</span></div>
+    <div class="tile" data-tip="Months where that month's trades added up to a gain"><b>${s.months_up} of ${s.months.length}</b><span>months up</span></div>
+    <div class="tile" data-tip="Best day ${money(s.best_day)} · average day ${money(s.per_day)}"><b class="neg">${money(s.worst_day)}</b><span>worst day (both trades)</span></div>`;
+  const live = t && t.small && t.small.n ? `<b>Since tracking started:</b> ${t.small.n} trades, ${per(t.small.avg)} a trade, ${pct(t.small.win)} won. ` : "";
+  $("#smallNote").innerHTML = `${live}<b>2 years:</b> 8:45 trade ${per(s.morning.avg)} · later trade ${per(s.later.avg)} · 2025 ${per(s.by_year["2025"])} · 2026 ${per(s.by_year["2026"])} · without its best day ${per(a.avg_without_best_day)}.${s.no_trade && s.no_trade.length ? " Without " + s.no_trade.map(esc).join(", ") + "." : ""} No trading costs: cheap options cost the most to trade, so expect a little less.`;
+  const recent = t && t.small && t.small.picks.length ? t.small.picks.map(p => ({ ...p, src: "bars" })) : [];
+  const rows = recent.concat(s.trades.map(p => ({ ...p, src: "hbars" }))).sort((a, b) => b.date.localeCompare(a.date));
+  window._small = rows;
+  const smRow = r => `<tr><td>${day(r.date)}</td><td>${r.slot === "8:45" ? "8:45" : "Later"}<small>${esc(r.picked)}</small></td>
+      <td><button class="optlink" data-i="${rows.indexOf(r)}" title="See the option's real prices that day"><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "call" : "put"}</b> 📈<small>${contract(r.symbol)}</small></button></td>
+      <td class="wide">${ampm(r.entry_time)} · $${r.entry.toFixed(2)}</td>
+      <td class="wide">${ampm(r.exit_time)} · $${r.exit.toFixed(2)}<small>${esc(why(r.why))}</small></td>
+      <td class="r ${tone(r.ret)}">${r.ret >= 0 ? "+" : ""}${Math.round(r.ret * 100)}%<small>${money(Math.round(r.ret * 1000))}</small></td></tr>`;
+  $("#smallRows").innerHTML = UI.grouped("small", rows, {
+    date: r => r.date,
+    summary: rs => UI.pnlSummary(rs, r => r.ret * 1000) + " total, at $1,000 a trade",
+    render: rs => `<table class="trades"><tr><th>Day</th><th>When</th><th>Option</th><th class="wide">Bought</th><th class="wide">Sold</th><th class="r">Per $1,000</th></tr>` + rs.map(smRow).join("") + `</table>`,
+    empty: "No trades yet." });
+  UI.wire($("#smallRows"), "small");
+}
+const SMALL_PLAN = { plans: [{ id: "small", exit: { target: null, stop: 0.30, cut: "14:50", lock: null } }] };
+Promise.all([fetch(ADVROOT + "later.json", { cache: "no-store" }).then(r => r.json()), fetch(ADVROOT + "tracking.json", { cache: "no-store" }).then(r => r.json()).catch(() => null)])
+  .then(([l, t]) => {
+    if (!l.small) return;
+    small(l, t);
+    $("#smallRows").addEventListener("click", e => { const b = e.target.closest(".optlink"); if (!b) return; const r = window._small[+b.dataset.i]; showTrade(SMALL_PLAN, { ...r, plan: "small" }, r.src); });
+  }).catch(() => {});
+
+
+const explored = {};
+let span2 = store.get("adv.span") || "60d";
+function loadExplore(k) {
+  const file = k === "2y" ? "explore_2y.json" : "explore.json";
+  return (explored[k] = explored[k] || fetch(ADVROOT + file, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }));
+}
+loadExplore("2y").then(() => {
+  $("#spanSel").hidden = false;
+  seg($("#spanSel"), [["60d", "Last 60 days"], ["2y", "2 years"]], span2, k => { span2 = k; store.set("adv.span", k); showExplore(k); });
+}).catch(() => { span2 = "60d"; });
+function showExplore(k) {
+loadExplore(k).then(x => {
+  plans(x);
+  let w = store.get("adv.ask") || "Daybook's 15m signal";
+  seg($("#askSel"), [["Daybook's 15m signal", "Daybook's signal"], ["Every setup", "All setups"]], w, k => { store.set("adv.ask", k); asked(x, k); });
+  asked(x, w); setups(x);
+  seg($("#capSel"), [["any", "Any stop"], ["50", "Stop −50%"], ["30", "−30%"], ["20", "−20%"]], cap, k => { cap = k; store.set("adv.cap", k); setups(x); });
+  $("#foot2").innerHTML = `${x.trades.toLocaleString()} trades on ${x.stocks.length} stocks Daybook has shown you, ${span(x.days)}.
+    ${x.search.tried.toLocaleString()} plans made money on ${span(x.search.tuned_days)}; only those that also made money on ${span(x.search.check_days)} are shown.
+    ${x.source === "2y" ? "Stock candles from Massive. " : ""}Option prices are estimated from stock moves, no trading costs. $1,000 a trade.
+    ${x.no_trade.length ? "Left out: " + x.no_trade.map(esc).join(", ") + "." : ""} Suggestions only.`;
+}).catch(() => { $("#plans").innerHTML = `<section class="card"><div class="empty">Better plans will show after the next run.</div></section>`; });
+}
+loadExplore("2y").then(() => showExplore(span2), () => showExplore("60d"));
+
+fetch(ADVROOT + "advisor.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  const up = new Date(d.updated);
+  $("#updated").textContent = "Updated " + up.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT · suggestions only";
+  const q = new URLSearchParams({ title: "Refresh advisor", body: "Submit to rerun the Advisor now. Results show up in about 10 minutes." });
+  $("#refresh").href = "https://github.com/prezpunisher/trade-advisor/issues/new?" + q;
+}).catch(() => { $("#updated").textContent = "Couldn't load the latest results."; });
+
+// fold any card with data-fold by clicking its title; open/closed is remembered in this browser
+document.querySelectorAll("section.card[data-fold]").forEach(c => {
+  const k = "adv.fold." + c.dataset.fold, saved = store.get(k);
+  const open = saved == null ? c.dataset.open === "1" : saved === "open";
+  c.classList.toggle("shut", !open);
+  c.querySelector(".head h2").addEventListener("click", () => { c.classList.toggle("shut"); store.set(k, c.classList.contains("shut") ? "shut" : "open"); });
+});
+
+})();
+
+(() => {
+
+const RAW = "https://raw.githubusercontent.com/prezpunisher/trade-advisor/main/";
+const ISSUES = "https://github.com/prezpunisher/trade-advisor/issues/new";
+const $ = id => document.getElementById("cf-" + id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => v == null ? "—" : (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0);
+const cls = v => v == null ? "" : v > 0 ? "good" : v < 0 ? "bad" : "";
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const clone = o => JSON.parse(JSON.stringify(o));
+const DRAFT_KEY = "automated-config-draft";
+let LIVE, OPT, draft;
+
+const VIX_CHOICES = [
+  ["", "Any"], ["VIX under 16|VIX 16–22", "22 or under"], ["VIX under 16", "Under 16"], ["VIX 16–22", "16 to 22"],
+  ["VIX 16–22|VIX over 22", "16 or over"], ["VIX over 22", "Over 22"]];
+
+async function get(path) {
+  const r = await fetch(RAW + path + "?t=" + Date.now());
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {} }
+function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { return null; } }
+
+function strip(c) {
+  const out = clone(c);
+  ["version", "status", "updated", "from_backtest", "note"].forEach(k => delete out[k]);
+  return out;
+}
+
+function liveTiles(cheap) {
+  const a = LIVE.account, on = LIVE.plans.filter(p => p.on !== false).map(p => p.id);
+  const bot = cheap && cheap.test.summary.find(s => s.id === "bot");
+  $("liveMeta").textContent = `version ${LIVE.version} · updated ${LIVE.updated}` + (LIVE.from_backtest ? ` · from backtest #${LIVE.from_backtest}` : "");
+  $("liveTiles").innerHTML = [
+    ["Max per contract", "$" + a.max_price.toFixed(2)], ["Trades per day", a.trades_per_day], ["Daily budget", "$" + a.daily_budget],
+    ["Plans on", on.join(", ")], ["Test total", bot ? money(bot.total) : "—", bot && cls(bot.total)],
+    ["Test worst drop", bot ? "−$" + Math.round(bot.max_drawdown) : "—", "bad"]]
+    .map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v ${c || ""}">${esc(v)}</div></div>`).join("");
+}
+
+function planCard(p, i) {
+  const live = LIVE.plans.find(q => q.id === p.id);
+  const gap = p.setup === "Gap and go";
+  const ch = (a, b) => JSON.stringify(a ?? null) !== JSON.stringify(b ?? null) ? "changed" : "";
+  const filters = gap ? Object.entries(OPT.filters).map(([g, labels]) => {
+    const cur = p.filters[g];
+    const curKey = Array.isArray(cur) ? cur.join("|") : (cur || "");
+    const choices = g === "VIX" ? VIX_CHOICES : [["", "Any"], ...labels.map(l => [l, l])];
+    const lv = live && live.filters[g]; const liveKey = Array.isArray(lv) ? lv.join("|") : (lv || "");
+    return `<label class="f">${esc(g)}<select data-i="${i}" data-filter="${esc(g)}" class="${live && curKey !== liveKey ? "changed" : ""}">
+      ${choices.map(([v, t]) => `<option value="${esc(v)}" ${v === curKey ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  }).join("") : `<p class="note" style="grid-column:1/-1">Daybook's morning watchlist pick, taken when the 15m EMA50, MACD and CCI all agree with it. No extra filters.</p>`;
+  const ex = p.exit, lx = live ? live.exit : {};
+  return `<div class="plan ${p.on === false ? "off" : ""}">
+    <div class="plan-top"><div class="left">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-i="${i}" data-k="on" ${p.on !== false ? "checked" : ""} style="width:auto"> <b>#${esc(p.id)}</b></label>
+      <span class="pill">${esc(p.setup)}</span>${live ? "" : `<span class="pill warn">new</span>`}</div>
+      <div class="left">
+        <button class="btn small" data-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+        <button class="btn small" data-move="${i}" data-dir="1" ${i === draft.plans.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+        ${p.id !== "A3" ? `<button class="btn small" data-remove="${i}">Remove</button>` : ""}
+      </div></div>
+    <label class="f" style="margin-top:8px">Name<input data-i="${i}" data-k="name" value="${esc(p.name)}" maxlength="70"></label>
+    <div class="grid2" style="margin-top:8px">
+      <label class="f">Stop loss (%)<input type="number" step="1" min="5" max="90" data-i="${i}" data-x="stop" value="${ex.stop == null ? "" : Math.round(ex.stop * 100)}" class="${ch(ex.stop, lx.stop)}"></label>
+      <label class="f">Profit target (%), blank = none<input type="number" step="1" min="2" data-i="${i}" data-x="target" value="${ex.target == null ? "" : Math.round(ex.target * 100)}" class="${ch(ex.target, lx.target)}"></label>
+      <label class="f">Sell by (CT)<input type="time" min="08:45" max="14:59" data-i="${i}" data-x="cut" value="${esc(ex.cut)}" class="${ch(ex.cut, lx.cut)}"></label>
+    </div>
+    <div class="filters">${filters}</div></div>`;
+}
+
+function liveProblems(c) {
+  const L = OPT.live_limits, e = [];
+  if (c.account.max_price > L.max_price) e.push(`max price above $${L.max_price.toFixed(2)}`);
+  if (c.account.trades_per_day > L.trades_per_day) e.push(`more than ${L.trades_per_day} trades a day`);
+  if (c.account.daily_budget > L.daily_budget) e.push(`budget above $${L.daily_budget}`);
+  c.plans.forEach(p => {
+    if (p.exit.target != null) e.push(`#${p.id} has a profit target (Robinhood can't hold a target and a stop together)`);
+    if (p.exit.cut !== L.cut) e.push(`#${p.id} sells at ${p.exit.cut}, not ${L.cut}`);
+    if (p.exit.stop == null) e.push(`#${p.id} has no stop`);
+  });
+  const known = new Set(LIVE.tickers), extra = c.tickers.filter(t => !known.has(t));
+  if (extra.length) e.push(`new stocks ${extra.join(", ")} need their history cached first`);
+  return e;
+}
+
+function errors(c) {
+  const e = [];
+  if (!(c.account.max_price >= 0.05)) e.push("Max price must be at least $0.05.");
+  if (!(c.account.trades_per_day >= 1)) e.push("Trades per day must be at least 1.");
+  if (!(c.account.daily_budget >= 10)) e.push("Daily budget must be at least $10.");
+  if (!c.plans.some(p => p.on !== false)) e.push("Turn at least one plan on.");
+  c.plans.forEach(p => { if (p.exit.stop != null && (p.exit.stop < 0.05 || p.exit.stop > 0.9)) e.push(`#${p.id}: stop must be 5% to 90%.`); });
+  if (!c.tickers.length) e.push("List at least one stock.");
+  return e;
+}
+
+function diffs(c) {
+  const out = [], L = LIVE;
+  const a = c.account, la = L.account;
+  if (a.max_price !== la.max_price) out.push(`max price $${la.max_price} → $${a.max_price}`);
+  if (a.trades_per_day !== la.trades_per_day) out.push(`trades per day ${la.trades_per_day} → ${a.trades_per_day}`);
+  if (a.daily_budget !== la.daily_budget) out.push(`budget $${la.daily_budget} → $${a.daily_budget}`);
+  if (c.order.join() !== L.order.join()) out.push(`order ${L.order.join(" → ")} becomes ${c.order.join(" → ")}`);
+  c.plans.forEach(p => {
+    const q = L.plans.find(x => x.id === p.id);
+    if (!q) return out.push(`new plan #${p.id}`);
+    if ((p.on !== false) !== (q.on !== false)) out.push(`#${p.id} ${p.on !== false ? "on" : "off"}`);
+    if (JSON.stringify(p.exit) !== JSON.stringify(q.exit)) out.push(`#${p.id} exit changed`);
+    if (JSON.stringify(p.filters) !== JSON.stringify(q.filters)) out.push(`#${p.id} filters changed`);
+  });
+  L.plans.forEach(q => { if (!c.plans.find(p => p.id === q.id)) out.push(`#${q.id} removed`); });
+  if (c.tickers.join() !== L.tickers.join()) out.push("stock list changed");
+  return out;
+}
+
+function render() {          // rebuilds the whole draft form
+  draft.order = draft.plans.map(p => p.id);
+  $("maxPrice").value = draft.account.max_price; $("perDay").value = draft.account.trades_per_day; $("budget").value = draft.account.daily_budget;
+  const L = OPT.live_limits;
+  $("limitNote").innerHTML = `The bot's hard limits: <b>$${L.max_price.toFixed(2)}</b> per contract, <b>${L.trades_per_day}</b> trades a day, <b>$${L.daily_budget}</b> a day. You can backtest beyond them; going live beyond them needs a change to the bot's guard first.`;
+  $("plans").innerHTML = draft.plans.map(planCard).join("");
+  if (document.activeElement !== $("tickers")) $("tickers").value = draft.tickers.join(" ");
+  refresh();
+}
+
+function refresh() {         // updates the summary, checks and the Run backtest link without touching the form
+  draft.order = draft.plans.map(p => p.id);
+  ["maxPrice", "perDay", "budget"].forEach((id, k) => {
+    const key = ["max_price", "trades_per_day", "daily_budget"][k];
+    $(id).classList.toggle("changed", draft.account[key] !== LIVE.account[key]);
+  });
+  const d = diffs(draft), e = errors(draft), lp = liveProblems(draft);
+  $("draftMeta").textContent = d.length ? `${d.length} change${d.length > 1 ? "s" : ""} from live · saved in this browser` : "same as live";
+  $("diff").innerHTML = (d.length ? "<b>Changes:</b> " + esc(d.join(" · ")) : "No changes yet: this draft matches the live rules.")
+    + (lp.length ? `<br><span class="warn">Can be backtested, but can't go live as is: ${esc(lp.join("; "))}.</span>` : "");
+  $("errors").textContent = e.join(" ");
+  const name = $("btName").value.trim() || (d.length ? d.slice(0, 3).join(", ") : "same as live");
+  const body = `Draft from the Automated Config page. Submit this issue to run the backtest; a GitHub job replies here with the results.\n\n${d.length ? "Changes from live: " + d.join("; ") + "\n\n" : ""}\`\`\`json\n${JSON.stringify(strip(draft))}\n\`\`\``;
+  const url = `${ISSUES}?title=${encodeURIComponent("Backtest config: " + name)}&body=${encodeURIComponent(body)}`;
+  const btn = $("runBt"), tooLong = url.length > 7800;
+  if (tooLong) $("errors").textContent += " The draft is too long to send in one issue; remove some stocks.";
+  if (e.length || tooLong) { btn.removeAttribute("href"); btn.setAttribute("aria-disabled", "true"); btn.style.opacity = .45; }
+  else { btn.href = url; btn.removeAttribute("aria-disabled"); btn.style.opacity = 1; }
+  saveDraft();
+}
+
+function backtests(idx) {
+  const runs = idx.runs || [];
+  if (!runs.length) { $("bts").innerHTML = `<tbody><tr><td class="empty">No backtests yet. Edit the draft and press Run backtest.</td></tr></tbody>`; return; }
+  $("bts").innerHTML = `<thead><tr><th>Backtest</th><th>Trades</th><th class="hide-sm">Won</th><th>Total</th><th class="hide-sm">Worst drop</th><th></th></tr></thead><tbody>` +
+    runs.map(r => {
+      const b = r.bot || {}, isLive = LIVE.from_backtest === r.id;
+      const make = `${ISSUES}?title=${encodeURIComponent("Make live: backtest #" + r.id)}&body=${encodeURIComponent("Make backtest #" + r.id + " (" + r.name + ") the live strategy. Submit to confirm; a GitHub job replies here.")}`;
+      return `<tr><td><b>#${r.id}</b> ${esc(r.name)}<br><span class="note">${esc((r.created || "").replace("T", " "))}</span></td>
+        <td>${b.n ?? "—"}</td><td class="hide-sm">${pct(b.win)}</td><td class="${cls(b.total)}">${money(b.total)}</td>
+        <td class="hide-sm bad">${b.max_drawdown != null ? "−$" + Math.round(b.max_drawdown) : "—"}</td>
+        <td><button class="btn small" data-load="${r.id}">Load</button>
+        ${isLive ? `<span class="pill good">live</span>` : r.can_go_live ? `<a class="btn small primary" href="${esc(make)}" target="_blank" rel="noopener">Make live</a>` : `<span class="pill" title="Outside the bot's limits">test only</span>`}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+function apply(t) {           // copies one field into the draft
+  const i = t.dataset.i;
+  if (t.id === "maxPrice") draft.account.max_price = +t.value;
+  else if (t.id === "perDay") draft.account.trades_per_day = Math.round(+t.value);
+  else if (t.id === "budget") draft.account.daily_budget = +t.value;
+  else if (t.id === "tickers") draft.tickers = [...new Set(t.value.toUpperCase().split(/[\s,]+/).filter(Boolean))];
+  else if (i != null) {
+    const p = draft.plans[+i];
+    if (t.dataset.k === "on") p.on = t.checked;
+    else if (t.dataset.k === "name") p.name = t.value;
+    else if (t.dataset.x === "stop") p.exit.stop = t.value === "" ? null : +t.value / 100;
+    else if (t.dataset.x === "target") p.exit.target = t.value === "" ? null : +t.value / 100;
+    else if (t.dataset.x === "cut") p.exit.cut = t.value;
+    else if (t.dataset.filter) {
+      const g = t.dataset.filter;
+      if (!t.value) delete p.filters[g]; else p.filters[g] = t.value.includes("|") ? t.value.split("|") : t.value;
+    }
+  }
+}
+// typing updates the draft and the summary; leaving a field (or any dropdown/checkbox) redraws the form
+document.addEventListener("input", ev => { apply(ev.target); if (ev.target.tagName === "SELECT" || ev.target.type === "checkbox") render(); else refresh(); });
+document.addEventListener("change", ev => { apply(ev.target); if (ev.target.id !== "btName") render(); });
+
+document.addEventListener("click", async ev => {
+  const t = ev.target;
+  if (t.dataset.move != null) {
+    const i = +t.dataset.move, j = i + +t.dataset.dir;
+    [draft.plans[i], draft.plans[j]] = [draft.plans[j], draft.plans[i]]; render();
+  } else if (t.dataset.remove != null) {
+    draft.plans.splice(+t.dataset.remove, 1); render();
+  } else if (t.id === "addPlan") {
+    let n = 1; while (draft.plans.some(p => p.id === "g" + n)) n++;
+    draft.plans.push({ id: "g" + n, on: true, name: "Gap and go · new plan", setup: "Gap and go", filters: {},
+      exit: { target: null, stop: 0.30, cut: "14:50", lock: null } }); render();
+  } else if (t.id === "reset") {
+    draft = clone(LIVE); $("btName").value = ""; render();
+  } else if (t.dataset.load != null) {
+    try { const r = await get(`docs/backtests/${t.dataset.load}.json`); draft = clone(r.config); $("btName").value = ""; render(); window.scrollTo({ top: $("draftMeta").offsetTop - 20, behavior: "smooth" }); }
+    catch (e) { alert("Couldn't load that backtest yet. Try again in a minute."); }
+  }
+});
+
+(async () => {
+  try {
+    [LIVE, OPT] = await Promise.all([get("strategy.json"), get("config_options.json")]);
+  } catch (e) {
+    $("liveTiles").innerHTML = `<p class="empty">Couldn't load the live rules. Try again in a minute.</p>`; return;
+  }
+  LIVE.plans.forEach(p => { p.filters = p.filters || {}; p.exit.lock = p.exit.lock ?? null; });
+  const saved = loadDraft();
+  draft = saved && saved.plans && saved.account ? saved : clone(LIVE);
+  draft.plans.forEach(p => { p.filters = p.filters || {}; p.exit.lock = p.exit.lock ?? null; });
+  let cheap = null;
+  try { cheap = await (await fetch("https://prezpunisher.github.io/trade-advisor/cheap.json?t=" + Date.now())).json(); } catch (e) {}
+  liveTiles(cheap);
+  render();
+  const loadBts = async () => { try { backtests(await get("docs/backtests/index.json")); } catch (e) { backtests({ runs: [] }); } };
+  await loadBts();
+  UI.tools($("hLiveNow"), { reload: () => location.reload(), note: `strategy version ${LIVE.version}, ${LIVE.updated}` });
+  UI.tools($("hBts"), { reload: loadBts, note: "a new run shows up here when its GitHub job finishes" });
+})();
 
 })();
 </script>

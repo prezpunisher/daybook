@@ -157,6 +157,11 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .lb td { vertical-align: top; } .lb tr.small td { opacity: .72; } .lb-sep { color: var(--fg-3); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding-top: 16px !important; }
 .sortbtn { all: unset; cursor: pointer; } .sortbtn.on { color: var(--fg); font-weight: 600; } .sortbtn:disabled { cursor: default; }
 .warnchip { border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
+.zx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; margin-top: 14px; } .zx p, .zlist p { color: var(--fg-2); margin: 4px 0 8px; }
+.zx table, .zlist table { width: 100%; border-collapse: collapse; font-size: 13px; } .zx td, .zx th { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; } .zx td:first-child, .zx th:first-child { text-align: left; }
+.zx th { color: var(--fg-3); font-weight: 500; font-size: 12px; } .zx td small { display: block; color: var(--fg-3); font-size: 11.5px; } .zx tr.sum td { font-weight: 600; border-bottom: 0; }
+.zlist { margin-top: 14px; } .zlist .seg { margin: 6px 0 10px; } .zlist .tk-trade small { display: block; color: var(--fg-3); font-size: 12px; } .zlist .zrow { display: flex; justify-content: space-between; gap: 12px; }
+.plan.zgood { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 45%, transparent); } .plan.zbad { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
 .tk-size { grid-column: 1 / -1; font-size: 12px; color: var(--fg-3); }
 .cmp-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cmp-col { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 10px 12px; background: var(--panel); display: grid; gap: 2px; }
@@ -256,7 +261,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
         <div><h1>Performance</h1><p><span class="kind" id="ovKind"></span> <span id="ovSub"></span></p></div>
         <div class="ctl">
           <div class="seg src" id="ovSrc" role="tablist" aria-label="Which results">
-            <button data-v="real" class="on">Real</button><button data-v="paper">Paper</button><button data-v="test">Backtest</button><button data-v="adv">Advisor</button><button data-v="picks">Watchlist</button>
+            <button data-v="real" class="on">Real</button><button data-v="paper">Paper</button><button data-v="test">Backtest</button><button data-v="z2">#2z</button><button data-v="adv">Advisor</button><button data-v="picks">Watchlist</button>
           </div>
           <select class="sel" id="ovPlan" aria-label="Plan"></select>
           <div class="seg" id="ovRange"><button data-v="7">7D</button><button data-v="30">1M</button><button data-v="91">3M</button><button data-v="ytd">YTD</button><button data-v="365">1Y</button><button data-v="all" class="on">ALL</button></div>
@@ -315,13 +320,15 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
       <div class="tk-top">
         <div><h1>Calendar</h1><p>Every trade idea you track, one at a time. Pick one, click a day for its trades, then 📈 for the option's price that day.</p></div>
         <div class="ctl"><label class="tk-pick"><span>Showing</span><select class="sel" id="tkPick" aria-label="Which tracker"></select></label>
-          <div class="seg" id="tkLayer" hidden><button data-v="backtest">Backtest</button><button data-v="paper">Paper</button><button data-v="live">Live</button><button data-v="compare">Compare</button></div></div>
+          <div class="seg" id="tkLayer" hidden><button data-v="backtest">Backtest</button><button data-v="paper">Paper</button><button data-v="live">Live</button><button data-v="compare">Compare</button></div>
+          <div class="seg" id="tkZ" hidden aria-label="Which #2z trades"><button data-v="kept">#2z trades</button><button data-v="dropped">Dropped trades</button><button data-v="both">#10 vs #2z</button></div></div>
       </div>
       <section class="card2 tk-about">
         <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
         <div class="tk-stats" id="tkStats"></div>
       </section>
       <section class="card2" id="tkCal" style="margin-top:14px"></section>
+      <div id="tkZx" hidden></div>
     </section>
     <section class="view" id="view-lb" hidden>
       <div class="tk-top"><div><h1>Leaderboard</h1><p>Every plan measured the same way: dollars per $1,000 traded, from each trade's return. Plans with fewer than 30 trades are shown but not ranked. Click a column to sort.</p></div></div>

@@ -24,6 +24,8 @@ const SOURCES = {
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
   test: { label: "Backtest #10", kind: ["test", "Backtest"], note: "The live rules replayed on past option prices (backtest #10): the 2-year test, then the same backtest carried on each day since Nov 14. Hypothetical.",
     load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].map(rowOf)) },
+  z2: { label: "#2z", kind: ["test", "Backtest"], note: "#2z: backtest #10's trades, minus the ones its two filters skip (news against the trade, or a very tight 8:30–8:45 range). Feb 2025 – Dec 7, 2026. Hypothetical. The skipped trades are on Calendar → #2z.",
+    load: () => fetch("2z.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("2z.json " + r.status); return r.json(); }).then(d => d.rows.filter(r => !r.drop.length).map(r => rowOf({ ...r, bot: true }))) },
   picks: { label: "Daybook watchlist picks", kind: ["paper", "Scored"], note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
     load: () => Promise.all([fetch("../status.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch("../no_trade.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { tickers: [] }).catch(() => ({ tickers: [] }))]).then(([s, nt]) => {

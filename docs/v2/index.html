@@ -157,6 +157,11 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .lb td { vertical-align: top; } .lb tr.small td { opacity: .72; } .lb-sep { color: var(--fg-3); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding-top: 16px !important; }
 .sortbtn { all: unset; cursor: pointer; } .sortbtn.on { color: var(--fg); font-weight: 600; } .sortbtn:disabled { cursor: default; }
 .warnchip { border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
+.zx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; margin-top: 14px; } .zx p, .zlist p { color: var(--fg-2); margin: 4px 0 8px; }
+.zx table, .zlist table { width: 100%; border-collapse: collapse; font-size: 13px; } .zx td, .zx th { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; } .zx td:first-child, .zx th:first-child { text-align: left; }
+.zx th { color: var(--fg-3); font-weight: 500; font-size: 12px; } .zx td small { display: block; color: var(--fg-3); font-size: 11.5px; } .zx tr.sum td { font-weight: 600; border-bottom: 0; }
+.zlist { margin-top: 14px; } .zlist .seg { margin: 6px 0 10px; } .zlist .tk-trade small { display: block; color: var(--fg-3); font-size: 12px; } .zlist .zrow { display: flex; justify-content: space-between; gap: 12px; }
+.plan.zgood { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 45%, transparent); } .plan.zbad { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
 .tk-size { grid-column: 1 / -1; font-size: 12px; color: var(--fg-3); }
 .cmp-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cmp-col { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 10px 12px; background: var(--panel); display: grid; gap: 2px; }
@@ -614,7 +619,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
         <div><h1>Performance</h1><p><span class="kind" id="ovKind"></span> <span id="ovSub"></span></p></div>
         <div class="ctl">
           <div class="seg src" id="ovSrc" role="tablist" aria-label="Which results">
-            <button data-v="real" class="on">Real</button><button data-v="paper">Paper</button><button data-v="test">Backtest</button><button data-v="adv">Advisor</button><button data-v="picks">Watchlist</button>
+            <button data-v="real" class="on">Real</button><button data-v="paper">Paper</button><button data-v="test">Backtest</button><button data-v="z2">#2z</button><button data-v="adv">Advisor</button><button data-v="picks">Watchlist</button>
           </div>
           <select class="sel" id="ovPlan" aria-label="Plan"></select>
           <div class="seg" id="ovRange"><button data-v="7">7D</button><button data-v="30">1M</button><button data-v="91">3M</button><button data-v="ytd">YTD</button><button data-v="365">1Y</button><button data-v="all" class="on">ALL</button></div>
@@ -673,13 +678,15 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
       <div class="tk-top">
         <div><h1>Calendar</h1><p>Every trade idea you track, one at a time. Pick one, click a day for its trades, then 📈 for the option's price that day.</p></div>
         <div class="ctl"><label class="tk-pick"><span>Showing</span><select class="sel" id="tkPick" aria-label="Which tracker"></select></label>
-          <div class="seg" id="tkLayer" hidden><button data-v="backtest">Backtest</button><button data-v="paper">Paper</button><button data-v="live">Live</button><button data-v="compare">Compare</button></div></div>
+          <div class="seg" id="tkLayer" hidden><button data-v="backtest">Backtest</button><button data-v="paper">Paper</button><button data-v="live">Live</button><button data-v="compare">Compare</button></div>
+          <div class="seg" id="tkZ" hidden aria-label="Which #2z trades"><button data-v="kept">#2z trades</button><button data-v="dropped">Dropped trades</button><button data-v="both">#10 vs #2z</button></div></div>
       </div>
       <section class="card2 tk-about">
         <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
         <div class="tk-stats" id="tkStats"></div>
       </section>
       <section class="card2" id="tkCal" style="margin-top:14px"></section>
+      <div id="tkZx" hidden></div>
     </section>
     <section class="view" id="view-lb" hidden>
       <div class="tk-top"><div><h1>Leaderboard</h1><p>Every plan measured the same way: dollars per $1,000 traded, from each trade's return. Plans with fewer than 30 trades are shown but not ranked. Click a column to sort.</p></div></div>
@@ -933,6 +940,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 //   dayHtml: optional (date) => html listing that day's trades, shown under the grid
 //   monthHtml: optional (YYYY-MM) => html for the month line (Compare: three separate totals, never added together)
 //   cellHtml: optional (day) => html for a day cell, in place of its total (the Compare view's three numbers)
+//   monthVal: optional (YYYY-MM) => number for the month buttons, in place of the days' total
 // Month and selected day are kept on the host element, so re-rendering with new data keeps your place.
 window.V2Calendar = function (host, o) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -945,7 +953,7 @@ window.V2Calendar = function (host, o) {
   const months = [...new Set(o.days.map(d => d.date.slice(0, 7)))].sort();
   if (!st.month || !months.includes(st.month)) st.month = (st.sel && months.includes(st.sel.slice(0, 7))) ? st.sel.slice(0, 7) : months.at(-1) || new Date().toISOString().slice(0, 7);
   const scored = d => d.pnl != null;
-  const mTot = k => o.days.filter(d => d.date.startsWith(k) && scored(d)).reduce((a, d) => a + d.pnl, 0);
+  const mTot = k => o.monthVal ? o.monthVal(k) : o.days.filter(d => d.date.startsWith(k) && scored(d)).reduce((a, d) => a + d.pnl, 0);
 
   const draw = () => {
     const [y, mo] = st.month.split("-").map(Number), first = new Date(y, mo - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
@@ -2223,6 +2231,8 @@ const SOURCES = {
     load: () => cheap().then(d => ((d.live || {}).rows || []).map(rowOf)) },
   test: { label: "Backtest #10", kind: ["test", "Backtest"], note: "The live rules replayed on past option prices (backtest #10): the 2-year test, then the same backtest carried on each day since Nov 14. Hypothetical.",
     load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].map(rowOf)) },
+  z2: { label: "#2z", kind: ["test", "Backtest"], note: "#2z: backtest #10's trades, minus the ones its two filters skip (news against the trade, or a very tight 8:30–8:45 range). Feb 2025 – Dec 7, 2026. Hypothetical. The skipped trades are on Calendar → #2z.",
+    load: () => fetch("2z.json?t=" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("2z.json " + r.status); return r.json(); }).then(d => d.rows.filter(r => !r.drop.length).map(r => rowOf({ ...r, bot: true }))) },
   picks: { label: "Daybook watchlist picks", kind: ["paper", "Scored"], note: "The morning watchlist, scored at 3:15 CT (stocks you won't trade left out).",
     load: () => Promise.all([fetch("../status.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()),
       fetch("../no_trade.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { tickers: [] }).catch(() => ({ tickers: [] }))]).then(([s, nt]) => {
@@ -2495,6 +2505,13 @@ const advRow = (r, plan) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan:
 const fromLedger = (s, L) => { const x = s[L]; return { date: s.date, ticker: s.ticker, dir: s.dir, plan: s.plan, entry: x.entry, entryTime: x.entry_time, exit: x.exit, exitTime: x.exit_time,
   sellDate: x.sell_date, why: x.why, pnl: x.pnl, ret: x.ret, symbol: x.symbol, qty: x.qty, stop: 0.30, label: x.label, v: x.v, sig: s }; };
 
+const zdata = () => once("2z", () => get("2z.json").then(d => d.rows));
+const zRow = r => ({ ...cheapRow(r, 0.30), drop: r.drop, or: r.or, news: r.news, sent: r.sent });
+const zWhy = r => [r.drop.includes("news") ? `news was ${r.sent > 0 ? "positive, trade was a put" : "negative, trade was a call"}` : null, r.drop.includes("range") ? `tight opening range (${r.or.toFixed(2)} ATR)` : null].filter(Boolean).join(" + ");
+let zview = "kept", zfilter = "all", zall = [];
+try { zview = localStorage.getItem("v2-z") || "kept"; } catch (e) {}
+if (!["kept", "dropped", "both"].includes(zview)) zview = "kept";
+
 const KEEP_ADV = ["2v", "5", "4", "2s"];         // the plans the bot trades, plus the two strongest candidates
 const TRACKERS = [
   { id: "bot", group: "The bot (#2v + #5)", name: "The bot: backtest · paper · live", layered: true,
@@ -2506,6 +2523,11 @@ const TRACKERS = [
   { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules, Feb 2025 → today", kind: "test",
     about: () => "The bot's live rules replayed on past option prices: #2v and #5, up to 5 a day, $1,000 a trade in whole contracts (each up to $10), −30% stop, out by 2:50 pm. The 2-year test runs Feb 2025 – Nov 13, 2026; from Nov 14 the same backtest carries on each day after the close. Hypothetical.",
     load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
+  { id: "2z", group: "The bot (#2v + #5)", name: "#2z: backtest #10 + two filters, Feb 2025 – Dec 2026", kind: "test", z: true,
+    about: () => ({ kept: "Backtest #10's trades, same prices and $1,000 sizing, minus the ones two filters skip: (1) news since the last close is against the trade, or (2) the 8:30–8:45 range is under 0.24 of the stock's usual daily range (ATR). Hypothetical; the bot does not use these filters.",
+      dropped: "The trades #2z skipped, with what each one would have made. Red days are good here: losses #2z avoided. Green days are profits it missed.",
+      both: "Each day's result with every trade (#10) and with the two filters (#2z). The month buttons show the difference: green means the filters helped." })[zview],
+    load: () => zdata().then(d => d.map(zRow).filter(r => zview === "both" || (zview === "kept") === !r.drop.length)) },
   { id: "watch", group: "Daybook", name: "Daybook watchlist picks", kind: "paper",
     about: () => "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
     load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];
@@ -2530,7 +2552,11 @@ async function init() {
   const groups = [...new Set(all.map(t => t.group))];
   $("tkPick").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${all.filter(t => t.group === g).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
   let start = "bot"; try { start = localStorage.getItem("v2-tracker") || "bot"; } catch (e) {}
+  const fromHash = () => { const h = location.hash.slice(1).split("/"); return h[0] === "calendar" && all.some(t => t.id === h[1]) ? h[1] : null; };
+  start = fromHash() || start;
   if (!all.some(t => t.id === start)) start = "bot";
+  window.addEventListener("hashchange", () => { const h = fromHash(); if (h && h !== (current && current.id)) { $("tkPick").value = h; show(all.find(t => t.id === h)); } });
+  $("tkZ").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; zview = b.dataset.v; try { localStorage.setItem("v2-z", zview); } catch (e) {} show(current); });
   $("tkPick").value = start;
   $("tkPick").onchange = () => { try { localStorage.setItem("v2-tracker", $("tkPick").value); } catch (e) {} show(all.find(t => t.id === $("tkPick").value)); };
   $("tkLayer").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; layer = b.dataset.v; try { localStorage.setItem("v2-layer", layer); } catch (e) {} show(current); });
@@ -2542,7 +2568,8 @@ function header(t, kindKey) {
   $("tkKind").className = "kind " + K[0]; $("tkKind").textContent = K[1];
   $("tkName").textContent = t.layered ? `The bot · ${layer === "compare" ? "backtest vs paper vs live" : LAYER[layer].label.toLowerCase()}` : t.name;
   $("tkAbout").textContent = t.about(layer);
-  $("tkLayer").hidden = !t.layered;
+  $("tkLayer").hidden = !t.layered; $("tkZ").hidden = !t.z; $("tkZx").hidden = !t.z; if (!t.z) $("tkZx").innerHTML = "";
+  $("tkZ").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === zview));
   $("tkLayer").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === layer));
 }
 
@@ -2566,6 +2593,8 @@ async function show(t) {
   } catch (e) { $("tkCal").innerHTML = `<div class="empty">Couldn't load this tracker: ${esc(e.message)}</div>`; return; }
   if (current !== t) return;
   if (t.layered && layer === "compare") return showCompare();
+  if (t.z) { zall = (await zdata()).map(zRow); if (current !== t) return; showZ(); }
+  if (t.z && zview === "both") return showZBoth();
   if (t.layered) rows = sigs.filter(s => s[layer] && (layer === "live" || s[layer].bot)).map(s => fromLedger(s, layer));
   const dp = t.layered && layer === "live" ? 2 : 0;
   $("tkStats").innerHTML = stats(rows, dp) + (t.layered ? `<div class="tk-size">${layer === "live" ? "Live: what was really bought" : `Sized at $${(led.settings[layer + "_dollars"] || 1000).toLocaleString()} a trade (whole contracts)`}</div>` : "");
@@ -2576,11 +2605,62 @@ function dayList(k, dp) {
   const rs = rows.filter(r => r.date === k); if (!rs.length) return "";
   const t = rs.reduce((a, r) => a + r.pnl, 0);
   return `<div class="tr"><b>${new Date(k + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` +
-    rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}
+    rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}${r.drop && r.drop.length ? ` <span class="plan ${r.pnl < 0 ? "zgood" : "zbad"}">dropped: ${esc(zWhy(r))}</span>` : ""}
       <small>${esc(r.label || r.symbol || "")}${r.qty ? ` · ${r.qty} contract${r.qty === 1 ? "" : "s"}` : ""} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
       <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${pct(r.ret)}</small>` : ""}</span>
       ${r.symbol && r.entry != null ? `<button class="chartbtn" data-i="${rows.indexOf(r)}" title="See the option's price through that day" aria-label="Option price chart">📈</button>` : ""}</span></div>`).join("");
 }
+
+// ---- #2z: what the two filters dropped, where the difference comes from, and what "worst drop" means
+const zSum = rs => rs.reduce((a, r) => a + r.pnl, 0);
+const zDate = (d, y) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", ...(y === false ? {} : { year: "numeric" }) });
+function zRisk(rs) {
+  const days = byDay(rs).sort((a, b) => a.date.localeCompare(b.date));
+  let cum = 0, peak = 0, pk = days[0].date, dd = 0, from = "", to = ""; days.forEach(d => { cum += d.pnl; if (cum > peak) { peak = cum; pk = d.date; } if (peak - cum > dd) { dd = peak - cum; from = pk; to = d.date; } });
+  const mon = new Map(); rs.forEach(r => mon.set(r.date.slice(0, 7), (mon.get(r.date.slice(0, 7)) || 0) + r.pnl));
+  return { dd, from, to, day: days.reduce((a, d) => d.pnl < a.pnl ? d : a), mon: [...mon].reduce((a, m) => m[1] < a[1] ? m : a), tr: rs.reduce((a, r) => r.pnl < a.pnl ? r : a) };
+}
+function showZ() {
+  const kept = zall.filter(r => !r.drop.length), out = zall.filter(r => r.drop.length), L = out.filter(r => r.pnl < 0), W = out.filter(r => r.pnl > 0), F = out.filter(r => r.pnl === 0);
+  const a = zRisk(zall), b = zRisk(kept), yr = y => -zSum(out.filter(r => r.date.startsWith(y))), by = f => { const x = out.filter(f); return [x.length, -zSum(x)]; };
+  const N = by(r => r.drop.join() === "news"), G = by(r => r.drop.join() === "range"), B = by(r => r.drop.length === 2);
+  const risk = (lab, sub, f) => `<tr><td>${lab}<small>${sub}</small></td>${[a, b].map(x => { const [v, t] = f(x); return `<td class="num"><span class="neg">−${money(Math.abs(v))}</span><small>${t}</small></td>`; }).join("")}</tr>`;
+  const mName = k => new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  $("tkZx").innerHTML = `<div class="zx"><section class="card2"><h2>Where the extra ${signed(-zSum(out))} comes from</h2><p>#2z adds no new trades. It skips ${out.length} of #10's ${zall.length}, and the losers it skips cost more than the winners it gives up.</p>
+      <table><tr><td>#10, every trade<small>${zall.length} trades</small></td><td class="num">${signed(zSum(zall))}</td></tr>
+      <tr><td>Losses avoided (good)<small>${L.length} losing trades skipped</small></td><td class="num pos">+${money(-zSum(L))}</td></tr>
+      <tr><td>Profits missed (bad)<small>${W.length} winning trades skipped${F.length ? `; ${F.length} more broke even` : ""}</small></td><td class="num neg">−${money(zSum(W))}</td></tr>
+      <tr class="sum"><td>#2z<small>${kept.length} trades</small></td><td class="num">${signed(zSum(kept))}</td></tr></table>
+      <p style="margin-top:10px">By filter: news ${signed(N[1])} (${N[0]} trades), tight range ${signed(G[1])} (${G[0]}), both ${signed(B[1])} (${B[0]}).</p>
+      <p><b>By year: 2025 ${signed(yr("2025"))}, 2026 ${signed(yr("2026"))}.</b> These filters were picked after looking at this same history, so treat the extra as a lead to test on new days, not a proven gain.</p></section>
+    <section class="card2"><h2>What "worst drop" means</h2><p>It isn't one option or one day. It's the most the running total fell from a high point to a later low, across many trades. #10's took ${Math.round((new Date(a.to) - new Date(a.from)) / 864e5)} days: it peaked ${zDate(a.from)} and bottomed ${zDate(a.to)}.</p>
+      <table><tr><th></th><th>#10</th><th>#2z</th></tr>
+      ${risk("Worst drop", "peak to low, over weeks", x => [x.dd, `${zDate(x.from, false)} → ${zDate(x.to)}`])}
+      ${risk("Worst month", "one calendar month", x => [x.mon[1], mName(x.mon[0])])}
+      ${risk("Worst day", "every trade that day", x => [x.day.pnl, zDate(x.day.date)])}
+      ${risk("Worst trade", "one position, about $1,000", x => [x.tr.pnl, `${esc(x.tr.ticker)} ${x.tr.dir === "CALLS" ? "call" : "put"}, ${zDate(x.tr.date)}`])}</table></section></div>
+    <section class="card2 zlist"><h2>Every trade #2z dropped</h2><p>Biggest first. Good = a loser it skipped. Bad = a winner it missed.</p>
+      <div class="seg" id="zSeg">${[["all", `All ${out.length}`], ["good", `Good drops ${L.length}`], ["bad", `Bad drops ${W.length}`]].map(([v, l]) => `<button data-z="${v}" class="${zfilter === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      ${(zfilter === "good" ? L : zfilter === "bad" ? W : out).slice().sort((x, y) => Math.abs(y.pnl) - Math.abs(x.pnl)).map(r => `<div class="tk-trade zrow"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(pn(r.plan))}</span> <span class="plan ${r.pnl < 0 ? "zgood" : r.pnl > 0 ? "zbad" : ""}">${r.pnl < 0 ? "good drop" : r.pnl > 0 ? "bad drop" : "broke even"}</span>
+        <small>${zDate(r.date)} · ${esc(zWhy(r))} · $${r.entry.toFixed(2)} → $${r.exit.toFixed(2)} · ${esc(r.why)}</small>${r.news ? `<small>“${esc(r.news[0])}”</small>` : ""}</div>
+        <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}">${signed(r.pnl)}</span><button class="chartbtn" data-zi="${zall.indexOf(r)}" title="See the option's price that day" aria-label="Option price chart">📈</button></span></div>`).join("")}</section>`;
+}
+function showZBoth() {
+  const kept = zall.filter(r => !r.drop.length), net = rs => zSum(rs), col = (n, c, rs) => `<div class="cmp-col" style="--c:${c}"><small>${n}</small><b class="num ${tone(net(rs))}">${signed(net(rs))}</b><span>${rs.length} trades · ${Math.round(rs.filter(r => r.pnl > 0).length / rs.filter(r => r.pnl !== 0).length * 100)}% won</span></div>`;
+  $("tkStats").innerHTML = `<div class="cmp-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">${col("#10, every trade", "var(--warn)", zall)}${col("#2z, filtered", "var(--accent)", kept)}</div>`;
+  const days = new Map(); zall.forEach(r => { const x = days.get(r.date) || { date: r.date, pnl: null, n: 0, a: 0, b: null }; x.n++; x.a += r.pnl; if (!r.drop.length) x.b = (x.b || 0) + r.pnl; days.set(r.date, x); });
+  const list = [...days.values()], short = v => { const r = Math.round(Math.abs(v)); return (v < 0 ? "−" : "") + (r >= 1000 ? (r / 1000).toFixed(1) + "K" : r); };
+  const amt = v => v == null ? "—" : `<span class="full ${tone(v)}">${signed(v)}</span><span class="short ${tone(v)}">${short(v)}</span>`;
+  V2Calendar($("tkCal"), { days: list, hint: "Click a day to see its trades and which ones #2z dropped.", dayHtml: k => dayList(k, 0),
+    monthVal: k => list.filter(x => x.date.startsWith(k)).reduce((s, x) => s + (x.b || 0) - x.a, 0),
+    monthHtml: k => { const xs = list.filter(x => x.date.startsWith(k)), A = xs.reduce((s, x) => s + x.a, 0), B = xs.reduce((s, x) => s + (x.b || 0), 0); return `<span style="color:var(--warn)">#10</span> <span class="${tone(A)}">${signed(A)}</span> · <span style="color:var(--accent)">#2z</span> <span class="${tone(B)}">${signed(B)}</span> · difference ${signed(B - A)}`; },
+    cellHtml: d => { const x = days.get(d.date); return `<span class="cmp3"><i style="color:var(--warn)">10</i> ${amt(x.a)}</span><span class="cmp3"><i style="color:var(--accent)">2z</i> ${amt(x.b)}</span>`; } });
+}
+$("tkZx").addEventListener("click", e => {
+  const f = e.target.closest("button[data-z]"), c = e.target.closest("button[data-zi]");
+  if (f) { zfilter = f.dataset.z; showZ(); }
+  if (c) openChart(zall[+c.dataset.zi], 0);
+});
 
 // ---- Compare: backtest vs paper vs live, same days, same signals
 function showCompare() {
@@ -2629,11 +2709,13 @@ $("tkCal").addEventListener("click", e => {
       facts: `<span>${esc(x.symbol)}</span><span><b>${x.qty} contract${x.qty === 1 ? "" : "s"}</b></span><span>${LAYER[L].label} bought <b>${esc(x.entry_time)} · $${x.entry.toFixed(2)}</b></span><span>Out <b>${esc(x.exit_time)} · $${x.exit.toFixed(2)}</b> (${esc(x.why)})</span><span class="${tone(x.pnl)}"><b>${signed(x.pnl, L === "live" ? 2 : 0)}</b></span>` +
         Object.keys(LAYER).filter(o => o !== L && s[o] && s[o].symbol !== x.symbol).map(o => `<span class="muted">${LAYER[o].label} used ${esc(s[o].symbol)} instead</span>`).join("") });
   }
-  const r = rows[+b.dataset.i], dp = current.layered && layer === "live" ? 2 : 0;
+  openChart(rows[+b.dataset.i], current.layered && layer === "live" ? 2 : 0);
+}, true);
+function openChart(r, dp) {
   V2ShowChart({ title: `${r.ticker} ${r.dir === "CALLS" ? "call" : "put"} · ${r.date} · ${current.layered ? "the bot (" + LAYER[layer].label.toLowerCase() + ")" : current.name}`, date: r.date, symbol: r.symbol, entry: r.entry, exit: r.exit,
     entryTime: r.entryTime, exitTime: r.exitTime, sellDate: r.sellDate, stop: r.stop, target: r.target,
-    facts: `<span>${esc(r.symbol)}</span>${r.qty ? `<span><b>${r.qty} contract${r.qty === 1 ? "" : "s"}</b>${r.qty > 1 ? ` · $${Math.round(r.qty * r.entry * 100).toLocaleString()}` : ""}</span>` : ""}<span>Bought <b>${esc(r.entryTime || "—")} · $${r.entry.toFixed(2)}</b></span>${r.exit != null ? `<span>Out <b>${esc(r.exitTime || "—")} · $${r.exit.toFixed(2)}</b>${r.why ? ` (${esc(r.why)})` : ""}</span>` : ""}<span class="${tone(r.pnl)}"><b>${signed(r.pnl, dp)}</b></span>` });
-}, true);
+    facts: `<span>${esc(r.symbol)}</span>${r.qty ? `<span><b>${r.qty} contract${r.qty === 1 ? "" : "s"}</b>${r.qty > 1 ? ` · $${Math.round(r.qty * r.entry * 100).toLocaleString()}` : ""}</span>` : ""}<span>Bought <b>${esc(r.entryTime || "—")} · $${r.entry.toFixed(2)}</b></span>${r.exit != null ? `<span>Out <b>${esc(r.exitTime || "—")} · $${r.exit.toFixed(2)}</b>${r.why ? ` (${esc(r.why)})` : ""}</span>` : ""}<span class="${tone(r.pnl)}"><b>${signed(r.pnl, dp)}</b></span>${r.drop && r.drop.length ? `<span class="muted">#2z dropped it: ${esc(zWhy(r))}</span>` : ""}` });
+}
 
 init();
 })();

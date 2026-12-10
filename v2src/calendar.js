@@ -5,6 +5,7 @@
 //   dayHtml: optional (date) => html listing that day's trades, shown under the grid
 //   monthHtml: optional (YYYY-MM) => html for the month line (Compare: three separate totals, never added together)
 //   cellHtml: optional (day) => html for a day cell, in place of its total (the Compare view's three numbers)
+//   monthVal: optional (YYYY-MM) => number for the month buttons, in place of the days' total
 // Month and selected day are kept on the host element, so re-rendering with new data keeps your place.
 window.V2Calendar = function (host, o) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -17,7 +18,7 @@ window.V2Calendar = function (host, o) {
   const months = [...new Set(o.days.map(d => d.date.slice(0, 7)))].sort();
   if (!st.month || !months.includes(st.month)) st.month = (st.sel && months.includes(st.sel.slice(0, 7))) ? st.sel.slice(0, 7) : months.at(-1) || new Date().toISOString().slice(0, 7);
   const scored = d => d.pnl != null;
-  const mTot = k => o.days.filter(d => d.date.startsWith(k) && scored(d)).reduce((a, d) => a + d.pnl, 0);
+  const mTot = k => o.monthVal ? o.monthVal(k) : o.days.filter(d => d.date.startsWith(k) && scored(d)).reduce((a, d) => a + d.pnl, 0);
 
   const draw = () => {
     const [y, mo] = st.month.split("-").map(Number), first = new Date(y, mo - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());

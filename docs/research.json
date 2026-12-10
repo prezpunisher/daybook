@@ -41,6 +41,447 @@
  },
  "watchlist_check": [
   {
+   "date": "2026-12-10",
+   "ticker": "PLTR",
+   "dir": "C",
+   "option": "190C",
+   "won": true,
+   "result": 0.03,
+   "pnl": 20,
+   "best": 0.14,
+   "min20": 32,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 2.73,
+   "macd_ok": true,
+   "fresh_cross": true,
+   "cross_against_1h": false,
+   "cci": 221.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": true,
+   "signal_before_push": "08:30",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 658,
+    "3": {
+     "ret": 0.03,
+     "pnl": 20
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 33
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 66
+    },
+    "best": {
+     "ret": 0.14,
+     "pnl": 92
+    }
+   },
+   "symbol": "PLTR261218C00190000",
+   "exits15": {
+    "cost": 658,
+    "3": {
+     "ret": 0.03,
+     "pnl": 20
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 33
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 66
+    },
+    "best": {
+     "ret": 0.14,
+     "pnl": 92
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "NVDA",
+   "dir": "P",
+   "option": "132P",
+   "won": true,
+   "result": 0.03,
+   "pnl": 18,
+   "best": 0.533,
+   "min20": null,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 0.17,
+   "macd_ok": true,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": -20.0,
+   "cci_ok": true,
+   "cci_strong": false,
+   "all3_ok": true,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 610,
+    "3": {
+     "ret": 0.03,
+     "pnl": 18
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 30
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 61
+    },
+    "best": {
+     "ret": 0.533,
+     "pnl": 325
+    }
+   },
+   "symbol": "NVDA261218P00132000",
+   "exits15": {
+    "cost": 610,
+    "3": {
+     "ret": 0.03,
+     "pnl": 18
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 30
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 61
+    },
+    "best": {
+     "ret": 0.533,
+     "pnl": 325
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "JNJ",
+   "dir": "P",
+   "option": "262.5P",
+   "won": true,
+   "result": 0.03,
+   "pnl": 27,
+   "best": 0.544,
+   "min20": null,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 1.38,
+   "macd_ok": false,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": -187.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": false,
+   "signal_before_push": "",
+   "signal_after_push": "08:45",
+   "turned_against": "",
+   "exits": {
+    "cost": 900,
+    "3": {
+     "ret": 0.03,
+     "pnl": 27
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 45
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 90
+    },
+    "best": {
+     "ret": 0.544,
+     "pnl": 490
+    }
+   },
+   "symbol": "JNJ261218P00262500",
+   "exits15": {
+    "cost": 900,
+    "3": {
+     "ret": 0.03,
+     "pnl": 27
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 45
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 90
+    },
+    "best": {
+     "ret": 0.544,
+     "pnl": 490
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "IBM",
+   "dir": "C",
+   "option": "290C",
+   "won": false,
+   "result": -0.2,
+   "pnl": -147,
+   "best": 0.014,
+   "min20": 22,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 1.88,
+   "macd_ok": true,
+   "fresh_cross": true,
+   "cross_against_1h": false,
+   "cci": 98.0,
+   "cci_ok": true,
+   "cci_strong": false,
+   "all3_ok": true,
+   "signal_before_push": "08:30",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 735,
+    "3": {
+     "ret": -0.2,
+     "pnl": -147
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -147
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -147
+    },
+    "best": {
+     "ret": 0.014,
+     "pnl": 10
+    }
+   },
+   "symbol": "IBM261218C00290000",
+   "exits15": {
+    "cost": 735,
+    "3": {
+     "ret": -0.15,
+     "pnl": -110
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -110
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -110
+    },
+    "best": {
+     "ret": 0.014,
+     "pnl": 10
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "GE",
+   "dir": "C",
+   "option": "340C",
+   "won": true,
+   "result": 0.03,
+   "pnl": 19,
+   "best": 0.184,
+   "min20": null,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 0.08,
+   "macd_ok": false,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": -165.0,
+   "cci_ok": false,
+   "cci_strong": false,
+   "all3_ok": false,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "09:00",
+   "exits": {
+    "cost": 642,
+    "3": {
+     "ret": 0.03,
+     "pnl": 19
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 32
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 64
+    },
+    "best": {
+     "ret": 0.184,
+     "pnl": 118
+    }
+   },
+   "symbol": "GE261218C00340000",
+   "exits15": {
+    "cost": 642,
+    "3": {
+     "ret": 0.03,
+     "pnl": 19
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 32
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 64
+    },
+    "best": {
+     "ret": 0.184,
+     "pnl": 118
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "FTNT",
+   "dir": "C",
+   "option": "180C",
+   "won": true,
+   "result": 0.03,
+   "pnl": 15,
+   "best": 0.059,
+   "min20": 73,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 0.2,
+   "macd_ok": true,
+   "fresh_cross": true,
+   "cross_against_1h": false,
+   "cci": 59.0,
+   "cci_ok": true,
+   "cci_strong": false,
+   "all3_ok": true,
+   "signal_before_push": "08:30",
+   "signal_after_push": "",
+   "turned_against": "09:00",
+   "exits": {
+    "cost": 508,
+    "3": {
+     "ret": 0.03,
+     "pnl": 15
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 25
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -102
+    },
+    "best": {
+     "ret": 0.059,
+     "pnl": 30
+    }
+   },
+   "symbol": "FTNT261218C00180000",
+   "exits15": {
+    "cost": 508,
+    "3": {
+     "ret": 0.03,
+     "pnl": 15
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 25
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -76
+    },
+    "best": {
+     "ret": 0.059,
+     "pnl": 30
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "ticker": "CSCO",
+   "dir": "C",
+   "option": "120C",
+   "won": false,
+   "result": -0.2,
+   "pnl": -138,
+   "best": 0.0,
+   "min20": 14,
+   "alert": "8:47",
+   "ema_ok": true,
+   "ema_dist_%": 2.36,
+   "macd_ok": false,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": 159.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": false,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "09:15",
+   "exits": {
+    "cost": 690,
+    "3": {
+     "ret": -0.2,
+     "pnl": -138
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -138
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -138
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "symbol": "CSCO261218C00120000",
+   "exits15": {
+    "cost": 690,
+    "3": {
+     "ret": -0.15,
+     "pnl": -104
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -104
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -104
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
+  {
    "date": "2026-12-09",
    "ticker": "V",
    "dir": "C",
@@ -11363,8 +11804,1478 @@
    "exits15": null
   }
  ],
- "updated": "2026-12-10T11:45-06:00",
+ "updated": "2026-12-10T15:16-06:00",
  "shadow": [
+  {
+   "ticker": "META",
+   "direction": "PUTS",
+   "time": "10:45",
+   "close": 650.46,
+   "ema": 653.56,
+   "macd": 0.782,
+   "macd_signal": 0.799,
+   "cci": -10.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "META261218P00650000",
+   "day_option_volume": 2358,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "650P",
+   "entry": 19.1,
+   "entry_time": "10:49",
+   "qty": 1,
+   "hit3": "11:12",
+   "hit5": "11:15",
+   "hit10": "12:01",
+   "hit20": null,
+   "min3": 23,
+   "min5": 26,
+   "min10": 72,
+   "min20": null,
+   "best": 0.181,
+   "now": 0.013,
+   "result": 0.03,
+   "pnl": 57,
+   "exits": {
+    "cost": 1910,
+    "3": {
+     "ret": 0.03,
+     "pnl": 57
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 96
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 191
+    },
+    "best": {
+     "ret": 0.181,
+     "pnl": 346
+    }
+   },
+   "exits15": {
+    "cost": 1910,
+    "3": {
+     "ret": 0.03,
+     "pnl": 57
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 96
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 191
+    },
+    "best": {
+     "ret": 0.181,
+     "pnl": 346
+    }
+   }
+  },
+  {
+   "ticker": "MSFT",
+   "direction": "PUTS",
+   "time": "10:00",
+   "close": 451.72,
+   "ema": 460.1,
+   "macd": -2.059,
+   "macd_signal": -2.025,
+   "cci": -157.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "MSFT261218P00450000",
+   "day_option_volume": 1321,
+   "thin": false,
+   "daily_trend_agrees": true,
+   "label": "450P",
+   "entry": 10.0,
+   "entry_time": "10:02",
+   "qty": 1,
+   "hit3": "10:33",
+   "hit5": "10:37",
+   "hit10": "10:41",
+   "hit20": null,
+   "min3": 31,
+   "min5": 35,
+   "min10": 39,
+   "min20": null,
+   "best": 0.53,
+   "now": 0.425,
+   "result": 0.03,
+   "pnl": 30,
+   "exits": {
+    "cost": 1000,
+    "3": {
+     "ret": 0.03,
+     "pnl": 30
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 50
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 100
+    },
+    "best": {
+     "ret": 0.53,
+     "pnl": 530
+    }
+   },
+   "exits15": {
+    "cost": 1000,
+    "3": {
+     "ret": 0.03,
+     "pnl": 30
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 50
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 100
+    },
+    "best": {
+     "ret": 0.53,
+     "pnl": 530
+    }
+   }
+  },
+  {
+   "ticker": "QQQ",
+   "direction": "PUTS",
+   "time": "9:30",
+   "close": 644.75,
+   "ema": 649.9,
+   "macd": -0.163,
+   "macd_signal": -0.003,
+   "cci": -138.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "QQQ261218P00645000",
+   "day_option_volume": 5674,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "645P",
+   "entry": 14.0,
+   "entry_time": "9:31",
+   "qty": 1,
+   "hit3": "9:59",
+   "hit5": "10:00",
+   "hit10": "10:45",
+   "hit20": null,
+   "min3": 28,
+   "min5": 29,
+   "min10": 74,
+   "min20": null,
+   "best": 0.379,
+   "now": 0.286,
+   "result": 0.03,
+   "pnl": 42,
+   "exits": {
+    "cost": 1400,
+    "3": {
+     "ret": 0.03,
+     "pnl": 42
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 70
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 140
+    },
+    "best": {
+     "ret": 0.379,
+     "pnl": 531
+    }
+   },
+   "exits15": {
+    "cost": 1400,
+    "3": {
+     "ret": -0.15,
+     "pnl": -210
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -210
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -210
+    },
+    "best": {
+     "ret": 0.379,
+     "pnl": 531
+    }
+   }
+  },
+  {
+   "ticker": "GOOGL",
+   "direction": "PUTS",
+   "time": "9:30",
+   "close": 277.01,
+   "ema": 282.86,
+   "macd": -1.04,
+   "macd_signal": -0.933,
+   "cci": -269.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "GOOGL261218P00277500",
+   "day_option_volume": 214,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "label": "277.5P",
+   "entry": 7.7,
+   "entry_time": "9:31",
+   "qty": 1,
+   "hit3": "10:06",
+   "hit5": "10:06",
+   "hit10": "10:41",
+   "hit20": null,
+   "min3": 35,
+   "min5": 35,
+   "min10": 70,
+   "min20": null,
+   "best": 0.378,
+   "now": 0.253,
+   "result": 0.03,
+   "pnl": 23,
+   "exits": {
+    "cost": 770,
+    "3": {
+     "ret": 0.03,
+     "pnl": 23
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 38
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 77
+    },
+    "best": {
+     "ret": 0.378,
+     "pnl": 291
+    }
+   },
+   "exits15": {
+    "cost": 770,
+    "3": {
+     "ret": 0.03,
+     "pnl": 23
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 38
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 77
+    },
+    "best": {
+     "ret": 0.378,
+     "pnl": 291
+    }
+   }
+  },
+  {
+   "ticker": "AMZN",
+   "direction": "PUTS",
+   "time": "9:30",
+   "close": 254.29,
+   "ema": 257.51,
+   "macd": -0.66,
+   "macd_signal": -0.569,
+   "cci": -127.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "AMZN261218P00255000",
+   "day_option_volume": 3326,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "255P",
+   "entry": 6.92,
+   "entry_time": "9:31",
+   "qty": 1,
+   "hit3": "9:35",
+   "hit5": "9:59",
+   "hit10": "10:05",
+   "hit20": null,
+   "min3": 4,
+   "min5": 28,
+   "min10": 34,
+   "min20": null,
+   "best": 0.331,
+   "now": 0.228,
+   "result": 0.03,
+   "pnl": 21,
+   "exits": {
+    "cost": 692,
+    "3": {
+     "ret": 0.03,
+     "pnl": 21
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 35
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 69
+    },
+    "best": {
+     "ret": 0.331,
+     "pnl": 229
+    }
+   },
+   "exits15": {
+    "cost": 692,
+    "3": {
+     "ret": 0.03,
+     "pnl": 21
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 35
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 69
+    },
+    "best": {
+     "ret": 0.331,
+     "pnl": 229
+    }
+   }
+  },
+  {
+   "ticker": "AMD",
+   "direction": "PUTS",
+   "time": "9:30",
+   "close": 423.65,
+   "ema": 430.03,
+   "macd": 0.731,
+   "macd_signal": 1.189,
+   "cci": -134.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "AMD261218P00422500",
+   "day_option_volume": 306,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "label": "422.5P",
+   "entry": 23.05,
+   "entry_time": "9:33",
+   "qty": 1,
+   "hit3": "9:35",
+   "hit5": "1:51",
+   "hit10": "1:51",
+   "hit20": null,
+   "min3": 2,
+   "min5": 258,
+   "min10": 258,
+   "min20": null,
+   "best": 0.128,
+   "now": 0.128,
+   "result": 0.03,
+   "pnl": 69,
+   "exits": {
+    "cost": 2305,
+    "3": {
+     "ret": 0.03,
+     "pnl": 69
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 115
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 230
+    },
+    "best": {
+     "ret": 0.128,
+     "pnl": 295
+    }
+   },
+   "exits15": {
+    "cost": 2305,
+    "3": {
+     "ret": 0.03,
+     "pnl": 69
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 115
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 230
+    },
+    "best": {
+     "ret": 0.128,
+     "pnl": 295
+    }
+   }
+  },
+  {
+   "ticker": "AAPL",
+   "direction": "PUTS",
+   "time": "9:30",
+   "close": 348.23,
+   "ema": 350.65,
+   "macd": -0.444,
+   "macd_signal": -0.384,
+   "cci": -113.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "AAPL261218P00347500",
+   "day_option_volume": 892,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "347.5P",
+   "entry": 5.5,
+   "entry_time": "9:33",
+   "qty": 1,
+   "hit3": "10:01",
+   "hit5": "10:01",
+   "hit10": "10:02",
+   "hit20": null,
+   "min3": 28,
+   "min5": 28,
+   "min10": 29,
+   "min20": null,
+   "best": 0.6,
+   "now": 0.591,
+   "result": 0.03,
+   "pnl": 16,
+   "exits": {
+    "cost": 550,
+    "3": {
+     "ret": 0.03,
+     "pnl": 16
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 28
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 55
+    },
+    "best": {
+     "ret": 0.6,
+     "pnl": 330
+    }
+   },
+   "exits15": {
+    "cost": 550,
+    "3": {
+     "ret": -0.15,
+     "pnl": -82
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -82
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -82
+    },
+    "best": {
+     "ret": 0.6,
+     "pnl": 330
+    }
+   }
+  },
+  {
+   "ticker": "WMT",
+   "direction": "PUTS",
+   "time": "9:15",
+   "close": 124.04,
+   "ema": 125.4,
+   "macd": -0.188,
+   "macd_signal": -0.136,
+   "cci": -194.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "WMT261218P00124000",
+   "day_option_volume": 751,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "124P",
+   "entry": 2.03,
+   "entry_time": "9:16",
+   "qty": 4,
+   "hit3": "9:20",
+   "hit5": "9:20",
+   "hit10": null,
+   "hit20": null,
+   "min3": 4,
+   "min5": 4,
+   "min10": null,
+   "min20": null,
+   "best": 0.099,
+   "now": -0.143,
+   "result": 0.03,
+   "pnl": 24,
+   "exits": {
+    "cost": 812,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": -0.143,
+     "pnl": -116
+    },
+    "best": {
+     "ret": 0.099,
+     "pnl": 80
+    }
+   },
+   "exits15": {
+    "cost": 812,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -122
+    },
+    "best": {
+     "ret": 0.099,
+     "pnl": 80
+    }
+   }
+  },
+  {
+   "ticker": "SPY",
+   "direction": "PUTS",
+   "time": "9:15",
+   "close": 717.94,
+   "ema": 722.61,
+   "macd": -0.757,
+   "macd_signal": -0.755,
+   "cci": -94.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "SPY261218P00718000",
+   "day_option_volume": 1238,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "718P",
+   "entry": 10.88,
+   "entry_time": "9:18",
+   "qty": 1,
+   "hit3": "9:19",
+   "hit5": "9:24",
+   "hit10": "9:24",
+   "hit20": null,
+   "min3": 1,
+   "min5": 6,
+   "min10": 6,
+   "min20": null,
+   "best": 0.802,
+   "now": 0.802,
+   "result": 0.03,
+   "pnl": 33,
+   "exits": {
+    "cost": 1088,
+    "3": {
+     "ret": 0.03,
+     "pnl": 33
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 54
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 109
+    },
+    "best": {
+     "ret": 0.802,
+     "pnl": 873
+    }
+   },
+   "exits15": {
+    "cost": 1088,
+    "3": {
+     "ret": 0.03,
+     "pnl": 33
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 54
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 109
+    },
+    "best": {
+     "ret": 0.802,
+     "pnl": 873
+    }
+   }
+  },
+  {
+   "ticker": "NBIS",
+   "direction": "PUTS",
+   "time": "9:15",
+   "close": 95.87,
+   "ema": 96.23,
+   "macd": 0.711,
+   "macd_signal": 0.822,
+   "cci": -45.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "NBIS261218P00096000",
+   "day_option_volume": 90,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "label": "96P",
+   "entry": 7.45,
+   "entry_time": "9:17",
+   "qty": 1,
+   "hit3": "9:23",
+   "hit5": "9:36",
+   "hit10": "9:36",
+   "hit20": null,
+   "min3": 6,
+   "min5": 19,
+   "min10": 19,
+   "min20": null,
+   "best": 0.446,
+   "now": 0.315,
+   "result": 0.03,
+   "pnl": 22,
+   "exits": {
+    "cost": 745,
+    "3": {
+     "ret": 0.03,
+     "pnl": 22
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 37
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 74
+    },
+    "best": {
+     "ret": 0.446,
+     "pnl": 332
+    }
+   },
+   "exits15": {
+    "cost": 745,
+    "3": {
+     "ret": 0.03,
+     "pnl": 22
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 37
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 74
+    },
+    "best": {
+     "ret": 0.446,
+     "pnl": 332
+    }
+   }
+  },
+  {
+   "ticker": "JPM",
+   "direction": "PUTS",
+   "time": "9:15",
+   "close": 309.58,
+   "ema": 312.2,
+   "macd": -0.252,
+   "macd_signal": -0.205,
+   "cci": -76.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "JPM261218P00310000",
+   "day_option_volume": 376,
+   "thin": true,
+   "daily_trend_agrees": true,
+   "label": "310P",
+   "entry": 5.75,
+   "entry_time": "9:19",
+   "qty": 1,
+   "hit3": "9:32",
+   "hit5": "9:32",
+   "hit10": "9:32",
+   "hit20": null,
+   "min3": 13,
+   "min5": 13,
+   "min10": 13,
+   "min20": null,
+   "best": 0.53,
+   "now": 0.53,
+   "result": 0.03,
+   "pnl": 17,
+   "exits": {
+    "cost": 575,
+    "3": {
+     "ret": 0.03,
+     "pnl": 17
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 29
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 58
+    },
+    "best": {
+     "ret": 0.53,
+     "pnl": 305
+    }
+   },
+   "exits15": {
+    "cost": 575,
+    "3": {
+     "ret": 0.03,
+     "pnl": 17
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 29
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 58
+    },
+    "best": {
+     "ret": 0.53,
+     "pnl": 305
+    }
+   }
+  },
+  {
+   "ticker": "INTC",
+   "direction": "PUTS",
+   "time": "9:15",
+   "close": 55.12,
+   "ema": 55.94,
+   "macd": 0.033,
+   "macd_signal": 0.093,
+   "cci": -154.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "INTC261218P00055000",
+   "day_option_volume": 9202,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "55P",
+   "entry": 2.71,
+   "entry_time": "9:16",
+   "qty": 3,
+   "hit3": "9:20",
+   "hit5": "9:25",
+   "hit10": "9:31",
+   "hit20": null,
+   "min3": 4,
+   "min5": 9,
+   "min10": 15,
+   "min20": null,
+   "best": 0.292,
+   "now": 0.107,
+   "result": 0.03,
+   "pnl": 24,
+   "exits": {
+    "cost": 813,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 81
+    },
+    "best": {
+     "ret": 0.292,
+     "pnl": 237
+    }
+   },
+   "exits15": {
+    "cost": 813,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 81
+    },
+    "best": {
+     "ret": 0.292,
+     "pnl": 237
+    }
+   }
+  },
+  {
+   "ticker": "QQQ",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 655.45,
+   "ema": 649.97,
+   "macd": 0.187,
+   "macd_signal": -0.184,
+   "cci": 115.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "QQQ261218C00655000",
+   "day_option_volume": 4074,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "655C",
+   "entry": 12.89,
+   "entry_time": "8:46",
+   "qty": 1,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:04",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 18,
+   "best": 0.016,
+   "now": -0.614,
+   "result": -0.2,
+   "pnl": -258,
+   "exits": {
+    "cost": 1289,
+    "3": {
+     "ret": -0.2,
+     "pnl": -258
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -258
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -258
+    },
+    "best": {
+     "ret": 0.016,
+     "pnl": 21
+    }
+   },
+   "exits15": {
+    "cost": 1289,
+    "3": {
+     "ret": -0.15,
+     "pnl": -193
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -193
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -193
+    },
+    "best": {
+     "ret": 0.016,
+     "pnl": 20
+    }
+   }
+  },
+  {
+   "ticker": "PLTR",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 190.7,
+   "ema": 185.63,
+   "macd": 0.856,
+   "macd_signal": 0.759,
+   "cci": 221.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "PLTR261218C00190000",
+   "day_option_volume": 3264,
+   "thin": false,
+   "daily_trend_agrees": true,
+   "label": "190C",
+   "entry": 7.15,
+   "entry_time": "8:46",
+   "qty": 1,
+   "hit3": "8:52",
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:05",
+   "min3": 6,
+   "min5": null,
+   "min10": null,
+   "min20": 19,
+   "best": 0.049,
+   "now": -0.615,
+   "result": 0.03,
+   "pnl": 21,
+   "exits": {
+    "cost": 715,
+    "3": {
+     "ret": 0.03,
+     "pnl": 21
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -143
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -143
+    },
+    "best": {
+     "ret": 0.049,
+     "pnl": 35
+    }
+   },
+   "exits15": {
+    "cost": 715,
+    "3": {
+     "ret": 0.03,
+     "pnl": 21
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -107
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -107
+    },
+    "best": {
+     "ret": 0.049,
+     "pnl": 35
+    }
+   }
+  },
+  {
+   "ticker": "ORCL",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 103.28,
+   "ema": 98.14,
+   "macd": 0.586,
+   "macd_signal": 0.406,
+   "cci": 399.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "ORCL261218C00103000",
+   "day_option_volume": 88,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "label": "103C",
+   "entry": 7.91,
+   "entry_time": "8:52",
+   "qty": 1,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:38",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 46,
+   "best": 0.0,
+   "now": -0.343,
+   "result": -0.2,
+   "pnl": -158,
+   "exits": {
+    "cost": 791,
+    "3": {
+     "ret": -0.2,
+     "pnl": -158
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -158
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -158
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "exits15": {
+    "cost": 791,
+    "3": {
+     "ret": -0.15,
+     "pnl": -119
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -119
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -119
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
+  {
+   "ticker": "NFLX",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 60.82,
+   "ema": 59.62,
+   "macd": 0.095,
+   "macd_signal": 0.028,
+   "cci": 216.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "NFLX261218C00061000",
+   "day_option_volume": 3332,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "61C",
+   "entry": 1.52,
+   "entry_time": "8:47",
+   "qty": 6,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "8:51",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 4,
+   "best": 0.0,
+   "now": -0.368,
+   "result": -0.2,
+   "pnl": -182,
+   "exits": {
+    "cost": 912,
+    "3": {
+     "ret": -0.2,
+     "pnl": -182
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -182
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -182
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "exits15": {
+    "cost": 912,
+    "3": {
+     "ret": -0.15,
+     "pnl": -137
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -137
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -137
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
+  {
+   "ticker": "MRVL",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 155.47,
+   "ema": 149.85,
+   "macd": 0.765,
+   "macd_signal": 0.487,
+   "cci": 281.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "MRVL261218C00155000",
+   "day_option_volume": 726,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "155C",
+   "entry": 8.57,
+   "entry_time": "8:47",
+   "qty": 1,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:05",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 18,
+   "best": 0.0,
+   "now": -0.446,
+   "result": -0.2,
+   "pnl": -171,
+   "exits": {
+    "cost": 857,
+    "3": {
+     "ret": -0.2,
+     "pnl": -171
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -171
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -171
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "exits15": {
+    "cost": 857,
+    "3": {
+     "ret": -0.15,
+     "pnl": -129
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -129
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -129
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
+  {
+   "ticker": "JPM",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 313.5,
+   "ema": 312.3,
+   "macd": -0.137,
+   "macd_signal": -0.222,
+   "cci": 31.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "JPM261218C00312500",
+   "day_option_volume": 795,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "312.5C",
+   "entry": 5.7,
+   "entry_time": "8:57",
+   "qty": 1,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:29",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 32,
+   "best": 0.0,
+   "now": -0.649,
+   "result": -0.2,
+   "pnl": -114,
+   "exits": {
+    "cost": 570,
+    "3": {
+     "ret": -0.2,
+     "pnl": -114
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -114
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -114
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "exits15": {
+    "cost": 570,
+    "3": {
+     "ret": -0.15,
+     "pnl": -86
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -86
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -86
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
+  {
+   "ticker": "IWM",
+   "direction": "PUTS",
+   "time": "8:45",
+   "close": 269.66,
+   "ema": 271.09,
+   "macd": -0.178,
+   "macd_signal": -0.174,
+   "cci": -89.0,
+   "cci_strong": false,
+   "date": "2026-12-10",
+   "symbol": "IWM261218P00270000",
+   "day_option_volume": 2667,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "270P",
+   "entry": 4.48,
+   "entry_time": "8:47",
+   "qty": 2,
+   "hit3": "8:48",
+   "hit5": "9:02",
+   "hit10": "9:02",
+   "hit20": null,
+   "min3": 1,
+   "min5": 15,
+   "min10": 15,
+   "min20": null,
+   "best": 0.786,
+   "now": 0.683,
+   "result": 0.03,
+   "pnl": 27,
+   "exits": {
+    "cost": 896,
+    "3": {
+     "ret": 0.03,
+     "pnl": 27
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 45
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 90
+    },
+    "best": {
+     "ret": 0.786,
+     "pnl": 704
+    }
+   },
+   "exits15": {
+    "cost": 896,
+    "3": {
+     "ret": 0.03,
+     "pnl": 27
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 45
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 90
+    },
+    "best": {
+     "ret": 0.786,
+     "pnl": 704
+    }
+   }
+  },
+  {
+   "ticker": "AVGO",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 339.89,
+   "ema": 313.22,
+   "macd": 2.336,
+   "macd_signal": 0.589,
+   "cci": 586.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "AVGO261218C00340000",
+   "day_option_volume": 2966,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "340C",
+   "entry": 13.0,
+   "entry_time": "8:46",
+   "qty": 1,
+   "hit3": "8:49",
+   "hit5": "8:49",
+   "hit10": "8:50",
+   "hit20": "9:07",
+   "min3": 3,
+   "min5": 3,
+   "min10": 4,
+   "min20": 21,
+   "best": 0.178,
+   "now": -0.423,
+   "result": 0.03,
+   "pnl": 39,
+   "exits": {
+    "cost": 1300,
+    "3": {
+     "ret": 0.03,
+     "pnl": 39
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 65
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 130
+    },
+    "best": {
+     "ret": 0.178,
+     "pnl": 231
+    }
+   },
+   "exits15": {
+    "cost": 1300,
+    "3": {
+     "ret": 0.03,
+     "pnl": 39
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 65
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 130
+    },
+    "best": {
+     "ret": 0.178,
+     "pnl": 232
+    }
+   }
+  },
+  {
+   "ticker": "AMD",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 440.14,
+   "ema": 429.85,
+   "macd": 1.307,
+   "macd_signal": 1.037,
+   "cci": 111.0,
+   "cci_strong": true,
+   "date": "2026-12-10",
+   "symbol": "AMD261218C00440000",
+   "day_option_volume": 1743,
+   "thin": false,
+   "daily_trend_agrees": false,
+   "label": "440C",
+   "entry": 25.14,
+   "entry_time": "8:46",
+   "qty": 1,
+   "hit3": null,
+   "hit5": null,
+   "hit10": null,
+   "hit20": "9:07",
+   "min3": null,
+   "min5": null,
+   "min10": null,
+   "min20": 21,
+   "best": 0.0,
+   "now": -0.542,
+   "result": -0.2,
+   "pnl": -503,
+   "exits": {
+    "cost": 2514,
+    "3": {
+     "ret": -0.2,
+     "pnl": -503
+    },
+    "5": {
+     "ret": -0.2,
+     "pnl": -503
+    },
+    "10": {
+     "ret": -0.2,
+     "pnl": -503
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   },
+   "exits15": {
+    "cost": 2514,
+    "3": {
+     "ret": -0.15,
+     "pnl": -377
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -377
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -377
+    },
+    "best": {
+     "ret": 0.0,
+     "pnl": 0
+    }
+   }
+  },
   {
    "ticker": "NFLX",
    "direction": "CALLS",
@@ -38379,7 +40290,8 @@
   "2026-12-04",
   "2026-12-07",
   "2026-12-08",
-  "2026-12-09"
+  "2026-12-09",
+  "2026-12-10"
  ],
  "backtest": {
   "ran": "2026-12-08T07:58-06:00",

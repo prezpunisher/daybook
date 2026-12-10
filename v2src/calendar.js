@@ -9,7 +9,7 @@
 window.V2Calendar = function (host, o) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dp = o.dp || 0, money = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
-  const signed = v => (v > 0 ? "+" : "") + money(v), tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
+  const signed = v => (v > 0 ? "+" : "") + money(v), cellAmt = v => (v > 0 ? `<span class="plus">+</span>` : "") + money(v), tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const st = host._cal = host._cal || {};
   if (o.selected !== undefined) st.sel = o.selected;
@@ -33,7 +33,7 @@ window.V2Calendar = function (host, o) {
         const k = iso(cur), x = byD.get(k), out = cur.getMonth() !== mo - 1, has = x && !out;
         if (has) { wn += x.n; if (scored(x)) { wp += x.pnl; ws++; } }
         const cls = has ? "has " + (scored(x) ? (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") : "") + (k === st.sel ? " sel" : "") : "";
-        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (o.cellHtml ? o.cellHtml(x) : (scored(x) ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>`) : ""}</td>`;
+        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (o.cellHtml ? o.cellHtml(x) : (scored(x) ? `<b class="num ${tone(x.pnl)}">${cellAmt(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>`) : ""}</td>`;
         cur.setDate(cur.getDate() + 1);
       }
       grid += `<td class="wk ${ws ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${ws ? `<b class="num ${tone(wp)}">${signed(wp)}</b><small>${wn} trade${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;

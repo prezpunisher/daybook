@@ -129,7 +129,9 @@ function showCompare() {
   const list = [...days.values()].map(x => ({ ...x, pnl: null }));          // three versions are compared, never added together
   const month = k => { const xs = list.filter(x => x.date.startsWith(k)), sum = f => xs.reduce((a, x) => a + (x[f] || 0), 0), has = f => xs.some(x => x[f] != null);
     return [["b", "Backtest", "var(--warn)", 0], ["p", "Paper", "var(--accent)", 0], ["l", "Live", "var(--pos)", 2]].map(([f, n, c, d]) => `<span style="color:${c}">${n}</span> ${has(f) ? `<span class="${tone(sum(f))}">${signed(sum(f), d)}</span>` : "—"}`).join(" · "); };
-  const cell = x => `<span class="cmp3"><i style="color:var(--warn)">B</i> ${x.b == null ? "—" : signed(x.b)}</span><span class="cmp3"><i style="color:var(--accent)">P</i> ${x.p == null ? "—" : signed(x.p)}</span><span class="cmp3"><i style="color:var(--pos)">L</i> ${x.l == null ? "—" : signed(x.l, 2)}</span>`;
+  const short = v => { const r = Math.round(Math.abs(v)); return (v < 0 ? "−" : "") + (r >= 1000 ? (r / 1000).toFixed(1) + "K" : r); };   // phones
+  const amt = (v, d) => v == null ? "—" : `<span class="full">${signed(v, d)}</span><span class="short">${short(v)}</span>`;
+  const cell = x => `<span class="cmp3"><i style="color:var(--warn)">B</i> ${amt(x.b, 0)}</span><span class="cmp3"><i style="color:var(--accent)">P</i> ${amt(x.p, 0)}</span><span class="cmp3"><i style="color:var(--pos)">L</i> ${amt(x.l, 2)}</span>`;
   V2Calendar($("tkCal"), { days: list, monthHtml: month, cellHtml: d => cell(days.get(d.date)), hint: "Click a day to see each signal in all three versions and why they differ.", dayHtml: k => compareDay(k) });
 }
 

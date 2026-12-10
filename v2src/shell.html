@@ -206,6 +206,24 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   .perf { grid-template-columns: minmax(0, 1fr); } .side { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } .view { padding: 16px 12px; } .stat3 { grid-template-columns: minmax(0, 1fr); } .v2cal td { height: 58px; padding: 4px; } }
+/* phones: seven full-width day columns, with each week's total on its own line underneath */
+.cmp3 .short { display: none; }
+@media (max-width: 700px) {
+  .mons2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tbl:has(> .v2cal) { overflow: visible; margin: 0 -8px; }
+  .tbl .v2cal, .v2cal thead, .v2cal tbody { display: block; }
+  .v2cal tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; }
+  .tbl .v2cal th { padding: 4px 0; text-align: center; letter-spacing: 0; border: 0; }
+  .v2cal th:last-child { display: none; }
+  .tbl .v2cal td { height: auto; min-height: 60px; padding: 4px 1px; text-align: center; white-space: normal; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tbl .v2cal td.g { border-color: color-mix(in srgb, var(--pos) 35%, transparent); } .tbl .v2cal td.r { border-color: color-mix(in srgb, var(--neg) 35%, transparent); }
+  .v2cal td b { font-size: clamp(9.5px, 2.65vw, 12px); letter-spacing: -.03em; white-space: nowrap; } .v2cal td small { display: block; font-size: 10px; line-height: 1.2; }
+  .v2cal td .plus { display: none; }
+  .tbl .v2cal td.wk { grid-column: 1 / -1; min-height: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 10px; margin-bottom: 6px; }
+  .v2cal td.wk:not(:has(b)) { display: none !important; }
+  .v2cal td.wk b { margin: 0 0 0 auto; font-size: 13px; letter-spacing: 0; } .v2cal td.wk .plus { display: inline; } .v2cal td.wk .d, .v2cal td.wk small { font-size: 11px; }
+  .cmp3 { font-size: 10px; letter-spacing: -.03em; } .cmp3 i { margin-right: 0; } .cmp3 .full { display: none; } .cmp3 .short { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ---- ported pages, scoped to their tab */

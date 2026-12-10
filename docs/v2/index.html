@@ -206,6 +206,24 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   .perf { grid-template-columns: minmax(0, 1fr); } .side { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } .view { padding: 16px 12px; } .stat3 { grid-template-columns: minmax(0, 1fr); } .v2cal td { height: 58px; padding: 4px; } }
+/* phones: seven full-width day columns, with each week's total on its own line underneath */
+.cmp3 .short { display: none; }
+@media (max-width: 700px) {
+  .mons2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tbl:has(> .v2cal) { overflow: visible; margin: 0 -8px; }
+  .tbl .v2cal, .v2cal thead, .v2cal tbody { display: block; }
+  .v2cal tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; }
+  .tbl .v2cal th { padding: 4px 0; text-align: center; letter-spacing: 0; border: 0; }
+  .v2cal th:last-child { display: none; }
+  .tbl .v2cal td { height: auto; min-height: 60px; padding: 4px 1px; text-align: center; white-space: normal; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tbl .v2cal td.g { border-color: color-mix(in srgb, var(--pos) 35%, transparent); } .tbl .v2cal td.r { border-color: color-mix(in srgb, var(--neg) 35%, transparent); }
+  .v2cal td b { font-size: clamp(9.5px, 2.65vw, 12px); letter-spacing: -.03em; white-space: nowrap; } .v2cal td small { display: block; font-size: 10px; line-height: 1.2; }
+  .v2cal td .plus { display: none; }
+  .tbl .v2cal td.wk { grid-column: 1 / -1; min-height: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 10px; margin-bottom: 6px; }
+  .v2cal td.wk:not(:has(b)) { display: none !important; }
+  .v2cal td.wk b { margin: 0 0 0 auto; font-size: 13px; letter-spacing: 0; } .v2cal td.wk .plus { display: inline; } .v2cal td.wk .d, .v2cal td.wk small { font-size: 11px; }
+  .cmp3 { font-size: 10px; letter-spacing: -.03em; } .cmp3 i { margin-right: 0; } .cmp3 .full { display: none; } .cmp3 .short { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ---- ported pages, scoped to their tab */
@@ -919,7 +937,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 window.V2Calendar = function (host, o) {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dp = o.dp || 0, money = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
-  const signed = v => (v > 0 ? "+" : "") + money(v), tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
+  const signed = v => (v > 0 ? "+" : "") + money(v), cellAmt = v => (v > 0 ? `<span class="plus">+</span>` : "") + money(v), tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const st = host._cal = host._cal || {};
   if (o.selected !== undefined) st.sel = o.selected;
@@ -943,7 +961,7 @@ window.V2Calendar = function (host, o) {
         const k = iso(cur), x = byD.get(k), out = cur.getMonth() !== mo - 1, has = x && !out;
         if (has) { wn += x.n; if (scored(x)) { wp += x.pnl; ws++; } }
         const cls = has ? "has " + (scored(x) ? (x.pnl > 0 ? "g" : x.pnl < 0 ? "r" : "") : "") + (k === st.sel ? " sel" : "") : "";
-        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (o.cellHtml ? o.cellHtml(x) : (scored(x) ? `<b class="num ${tone(x.pnl)}">${signed(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>`) : ""}</td>`;
+        grid += `<td class="${out ? "out" : ""} ${cls}" ${has ? `data-d="${k}" tabindex="0"` : ""}><span class="d">${cur.getDate()}</span>${has ? (o.cellHtml ? o.cellHtml(x) : (scored(x) ? `<b class="num ${tone(x.pnl)}">${cellAmt(x.pnl)}</b>` : "") + `<small>${esc(x.note || `${x.n} trade${x.n === 1 ? "" : "s"}`)}</small>`) : ""}</td>`;
         cur.setDate(cur.getDate() + 1);
       }
       grid += `<td class="wk ${ws ? (wp > 0 ? "g" : wp < 0 ? "r" : "") : ""}"><span class="d">Week ${w + 1}</span>${ws ? `<b class="num ${tone(wp)}">${signed(wp)}</b><small>${wn} trade${wn === 1 ? "" : "s"}</small>` : ""}</td></tr>`;
@@ -2579,7 +2597,9 @@ function showCompare() {
   const list = [...days.values()].map(x => ({ ...x, pnl: null }));          // three versions are compared, never added together
   const month = k => { const xs = list.filter(x => x.date.startsWith(k)), sum = f => xs.reduce((a, x) => a + (x[f] || 0), 0), has = f => xs.some(x => x[f] != null);
     return [["b", "Backtest", "var(--warn)", 0], ["p", "Paper", "var(--accent)", 0], ["l", "Live", "var(--pos)", 2]].map(([f, n, c, d]) => `<span style="color:${c}">${n}</span> ${has(f) ? `<span class="${tone(sum(f))}">${signed(sum(f), d)}</span>` : "—"}`).join(" · "); };
-  const cell = x => `<span class="cmp3"><i style="color:var(--warn)">B</i> ${x.b == null ? "—" : signed(x.b)}</span><span class="cmp3"><i style="color:var(--accent)">P</i> ${x.p == null ? "—" : signed(x.p)}</span><span class="cmp3"><i style="color:var(--pos)">L</i> ${x.l == null ? "—" : signed(x.l, 2)}</span>`;
+  const short = v => { const r = Math.round(Math.abs(v)); return (v < 0 ? "−" : "") + (r >= 1000 ? (r / 1000).toFixed(1) + "K" : r); };   // phones
+  const amt = (v, d) => v == null ? "—" : `<span class="full">${signed(v, d)}</span><span class="short">${short(v)}</span>`;
+  const cell = x => `<span class="cmp3"><i style="color:var(--warn)">B</i> ${amt(x.b, 0)}</span><span class="cmp3"><i style="color:var(--accent)">P</i> ${amt(x.p, 0)}</span><span class="cmp3"><i style="color:var(--pos)">L</i> ${amt(x.l, 2)}</span>`;
   V2Calendar($("tkCal"), { days: list, monthHtml: month, cellHtml: d => cell(days.get(d.date)), hint: "Click a day to see each signal in all three versions and why they differ.", dayHtml: k => compareDay(k) });
 }
 

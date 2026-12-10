@@ -27,7 +27,8 @@ const advRow = (r, plan) => ({ date: r.date, ticker: r.ticker, dir: r.dir, plan:
 const fromLedger = (s, L) => { const x = s[L]; return { date: s.date, ticker: s.ticker, dir: s.dir, plan: s.plan, entry: x.entry, entryTime: x.entry_time, exit: x.exit, exitTime: x.exit_time,
   sellDate: x.sell_date, why: x.why, pnl: x.pnl, ret: x.ret, symbol: x.symbol, qty: x.qty, stop: 0.30, label: x.label, v: x.v, sig: s }; };
 
-const zdata = () => once("2z", () => get("2z.json").then(d => d.rows));
+const zpaper = () => once("z2", () => get(ADV + "z2.json"));
+const zdata = () => once("2z", () => Promise.all([get("2z.json"), zpaper().catch(() => ({ rows: [] }))]).then(([d, n]) => [...d.rows, ...n.rows.filter(r => r.src === "backtest" && r.date > d.to)]));
 const zRow = r => ({ ...cheapRow(r, 0.30), drop: r.drop, or: r.or, news: r.news, sent: r.sent });
 const zWhy = r => [r.drop.includes("news") ? `news was ${r.sent > 0 ? "positive, trade was a put" : "negative, trade was a call"}` : null, r.drop.includes("range") ? `tight opening range (${r.or.toFixed(2)} ATR)` : null].filter(Boolean).join(" + ");
 let zview = "kept", zfilter = "all", zall = [];
@@ -45,11 +46,14 @@ const TRACKERS = [
   { id: "bt10", group: "The bot (#2v + #5)", name: "Backtest #10: the live rules, Feb 2025 → today", kind: "test",
     about: () => "The bot's live rules replayed on past option prices: #2v and #5, up to 5 a day, $1,000 a trade in whole contracts (each up to $10), −30% stop, out by 2:50 pm. The 2-year test runs Feb 2025 – Nov 13, 2026; from Nov 14 the same backtest carries on each day after the close. Hypothetical.",
     load: () => cheap().then(d => [...(d.test.rows || []), ...((d.forward || {}).rows || [])].filter(r => r.bot).map(r => cheapRow(r, 0.30))) },
-  { id: "2z", group: "The bot (#2v + #5)", name: "#2z: backtest #10 + two filters, Feb 2025 – Dec 2026", kind: "test", z: true,
+  { id: "2z", group: "The bot (#2v + #5)", name: "#2z backtest: #10 + two filters, Feb 2025 → today", kind: "test", z: true,
     about: () => ({ kept: "Backtest #10's trades, same prices and $1,000 sizing, minus the ones two filters skip: (1) news since the last close is against the trade, or (2) the 8:30–8:45 range is under 0.24 of the stock's usual daily range (ATR). Hypothetical; the bot does not use these filters.",
       dropped: "The trades #2z skipped, with what each one would have made. Red days are good here: losses #2z avoided. Green days are profits it missed.",
       both: "Each day's result with every trade (#10) and with the two filters (#2z). The month buttons show the difference: green means the filters helped." })[zview],
     load: () => zdata().then(d => d.map(zRow).filter(r => zview === "both" || (zview === "kept") === !r.drop.length)) },
+  { id: "2zp", group: "The bot (#2v + #5)", name: "#2z paper test: new days since Dec 8, 2026", kind: "paper", zp: true,
+    about: () => "The bot's 8:45 paper signals on days the filters had never seen. Totals count only the trades #2z would take; skipped ones stay in each day's list, marked dropped. $1,000 a trade, scored after the close. Watch only: the bot doesn't use it.",
+    load: () => zpaper().then(d => d.rows.filter(r => r.src === "paper").map(r => ({ ...zRow(r), conf: r.conf }))) },
   { id: "watch", group: "Daybook", name: "Daybook watchlist picks", kind: "paper",
     about: () => "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
     load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];
@@ -90,7 +94,7 @@ function header(t, kindKey) {
   $("tkKind").className = "kind " + K[0]; $("tkKind").textContent = K[1];
   $("tkName").textContent = t.layered ? `The bot · ${layer === "compare" ? "backtest vs paper vs live" : LAYER[layer].label.toLowerCase()}` : t.name;
   $("tkAbout").textContent = t.about(layer);
-  $("tkLayer").hidden = !t.layered; $("tkZ").hidden = !t.z; $("tkZx").hidden = !t.z; if (!t.z) $("tkZx").innerHTML = "";
+  $("tkLayer").hidden = !t.layered; $("tkZ").hidden = !t.z; $("tkZx").hidden = !t.z && !t.zp; if (!t.z) $("tkZx").innerHTML = "";
   $("tkZ").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === zview));
   $("tkLayer").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === layer));
 }
@@ -117,6 +121,7 @@ async function show(t) {
   if (t.layered && layer === "compare") return showCompare();
   if (t.z) { zall = (await zdata()).map(zRow); if (current !== t) return; showZ(); }
   if (t.z && zview === "both") return showZBoth();
+  if (t.zp) { const d = await zpaper(); if (current !== t) return; return showZPaper(d); }
   if (t.layered) rows = sigs.filter(s => s[layer] && (layer === "live" || s[layer].bot)).map(s => fromLedger(s, layer));
   const dp = t.layered && layer === "live" ? 2 : 0;
   $("tkStats").innerHTML = stats(rows, dp) + (t.layered ? `<div class="tk-size">${layer === "live" ? "Live: what was really bought" : `Sized at $${(led.settings[layer + "_dollars"] || 1000).toLocaleString()} a trade (whole contracts)`}</div>` : "");
@@ -125,7 +130,7 @@ async function show(t) {
 
 function dayList(k, dp) {
   const rs = rows.filter(r => r.date === k); if (!rs.length) return "";
-  const t = rs.reduce((a, r) => a + r.pnl, 0);
+  const t = rs.reduce((a, r) => a + (current.zp && r.drop.length ? 0 : r.pnl), 0);
   return `<div class="tr"><b>${new Date(k + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` +
     rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}${r.drop && r.drop.length ? ` <span class="plan ${r.pnl < 0 ? "zgood" : "zbad"}">dropped: ${esc(zWhy(r))}</span>` : ""}
       <small>${esc(r.label || r.symbol || "")}${r.qty ? ` · ${r.qty} contract${r.qty === 1 ? "" : "s"}` : ""} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
@@ -166,6 +171,20 @@ function showZ() {
       ${(zfilter === "good" ? L : zfilter === "bad" ? W : out).slice().sort((x, y) => Math.abs(y.pnl) - Math.abs(x.pnl)).map(r => `<div class="tk-trade zrow"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(pn(r.plan))}</span> <span class="plan ${r.pnl < 0 ? "zgood" : r.pnl > 0 ? "zbad" : ""}">${r.pnl < 0 ? "good drop" : r.pnl > 0 ? "bad drop" : "broke even"}</span>
         <small>${zDate(r.date)} · ${esc(zWhy(r))} · $${r.entry.toFixed(2)} → $${r.exit.toFixed(2)} · ${esc(r.why)}</small>${r.news ? `<small>“${esc(r.news[0])}”</small>` : ""}</div>
         <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}">${signed(r.pnl)}</span><button class="chartbtn" data-zi="${zall.indexOf(r)}" title="See the option's price that day" aria-label="Option price chart">📈</button></span></div>`).join("")}</section>`;
+}
+// The paper test: what each version would have made on the same new signals
+function showZPaper(d) {
+  const kept = rows.filter(r => !r.drop.length), conf = rs => rs.filter(r => r.conf).map(r => ({ ...r, pnl: r.conf.pnl }));
+  const V = [["#10: every trade", "what the bot's rules take today", rows], ["News filter only", "skips news against the trade", rows.filter(r => !r.drop.includes("news"))],
+    ["Range filter only", "skips a tight 8:30–8:45 range", rows.filter(r => !r.drop.includes("range"))], ["#2z: both filters", "the version being tested", kept],
+    ["#2z + wait for +15%", "buys only if the option is up 15% by 9:15: lower risk, fewer trades", conf(kept)]];
+  const n = d.days.length, days = byDay(kept);
+  rows.forEach(r => { if (r.drop.length && !days.some(x => x.date === r.date)) days.push({ date: r.date, pnl: null, n: 0, note: " · all dropped" }); });
+  $("tkStats").innerHTML = stats(kept, 0) + `<div class="tk-size">${n} paper day${n === 1 ? "" : "s"} so far · ${rows.length} signal${rows.length === 1 ? "" : "s"}, ${rows.length - kept.length} dropped${d.pending.length ? ` · ${d.pending.length} waiting for prices or news, retried next run` : ""}. About 60 signals are needed before this says much.</div>`;
+  V2Calendar($("tkCal"), { days, hint: rows.length ? "Click a shaded day to see its trades and what was dropped." : "No signals yet. Trades appear here after the close on days the bot's rules find one.", dayHtml: k => dayList(k, 0) });
+  $("tkZx").innerHTML = `<section class="card2 zx" style="display:block"><h2>Scoreboard: same signals, five ways</h2><p>Compare profit and worst drop together. Worst drop is the most the running total fell from a high to a later low.</p>
+    <div class="tbl"><table><tr><th>Version</th><th class="r">Trades</th><th class="r">Won</th><th class="r">Net</th><th class="r">Worst drop</th></tr>${V.map(([a, b, rs]) => { const net = zSum(rs), w = rs.filter(r => r.pnl > 0).length, dd = rs.length ? zRisk(rs).dd : 0;
+      return `<tr><td>${a}<small>${b}</small></td><td class="num">${rs.length}</td><td class="num">${rs.length ? Math.round(w / rs.length * 100) + "%" : "—"}</td><td class="num"><span class="${tone(net)}">${rs.length ? signed(net) : "—"}</span></td><td class="num">${dd ? "−" + money(dd) : "—"}</td></tr>`; }).join("")}</table></div></section>`;
 }
 function showZBoth() {
   const kept = zall.filter(r => !r.drop.length), net = rs => zSum(rs), col = (n, c, rs) => `<div class="cmp-col" style="--c:${c}"><small>${n}</small><b class="num ${tone(net(rs))}">${signed(net(rs))}</b><span>${rs.length} trades · ${Math.round(rs.filter(r => r.pnl > 0).length / rs.filter(r => r.pnl !== 0).length * 100)}% won</span></div>`;

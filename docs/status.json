@@ -1,6 +1,145 @@
 {
  "runs": [
   {
+   "time": "2026-12-15T09:45:01-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/49561063123",
+   "kind": "watchlist",
+   "universe": 2033,
+   "downloaded": 2033,
+   "session": "2026-12-15",
+   "vix": 23.5,
+   "vix_text": "VIX 23.5 (elevated, options pricier)",
+   "aligned": 999,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AMD",
+    "META",
+    "PANW",
+    "GEV"
+   ],
+   "skipped_thin": [
+    "ORCL (27/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "SPY",
+     "direction": "PUTS",
+     "price": 700.58,
+     "stop": 743.6,
+     "day_chg": 0.45,
+     "contract": "Dec 18 $701P (3 DTE) 7.85/7.94 at 8:48 CT, OI 4,297, IV 24%",
+     "target": "+3% target: option ~$8.13 \u2248 stock $700.22",
+     "symbol": "SPY261218P00701000",
+     "qty": 1,
+     "opt_avg_vol": 1107,
+     "size": "max 1 contract ($794)",
+     "mid": 7.89
+    },
+    {
+     "ticker": "IWM",
+     "direction": "PUTS",
+     "price": 261.02,
+     "stop": 278.54,
+     "day_chg": 0.04,
+     "contract": "Dec 18 $261P (3 DTE) 2.44/2.46 at 8:48 CT, OI 27,458, IV 20%",
+     "target": "+3% target: option ~$2.52 \u2248 stock $260.91",
+     "symbol": "IWM261218P00261000",
+     "qty": 4,
+     "opt_avg_vol": 19943,
+     "size": "max 4 contracts ($984)",
+     "mid": 2.45
+    },
+    {
+     "ticker": "NVDA",
+     "direction": "PUTS",
+     "price": 123.11,
+     "stop": 152.42,
+     "day_chg": -0.41,
+     "contract": "Dec 18 $123P (3 DTE) 3.60/3.65 at 8:48 CT, OI 6,474, IV 67%",
+     "target": "+3% target: option ~$3.73 \u2248 stock $122.93",
+     "symbol": "NVDA261218P00123000",
+     "qty": 2,
+     "opt_avg_vol": 3003,
+     "size": "max 2 contracts ($730)",
+     "mid": 3.62
+    },
+    {
+     "ticker": "AAPL",
+     "direction": "PUTS",
+     "price": 332.51,
+     "stop": 357.79,
+     "day_chg": -0.05,
+     "contract": "Dec 18 $332.5P (3 DTE) 4.90/5.20 at 8:48 CT, OI 2,728, IV 34%",
+     "target": "+3% target: option ~$5.20 \u2248 stock $332.26",
+     "symbol": "AAPL261218P00332500",
+     "qty": 1,
+     "opt_avg_vol": 1990,
+     "size": "max 1 contract ($520)",
+     "mid": 5.05
+    },
+    {
+     "ticker": "MSFT",
+     "direction": "PUTS",
+     "price": 434.49,
+     "stop": 483.17,
+     "day_chg": 1.47,
+     "contract": "Dec 18 $435P (3 DTE) 6.90/8.15 at 8:48 CT, OI 2,652, IV 40% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$7.75 \u2248 stock $434.11",
+     "symbol": "MSFT261218P00435000",
+     "qty": 1,
+     "opt_avg_vol": 732,
+     "size": "max 1 contract ($815)",
+     "mid": 7.53
+    },
+    {
+     "ticker": "GOOGL",
+     "direction": "PUTS",
+     "price": 269.1,
+     "stop": 295.19,
+     "day_chg": 0.94,
+     "contract": "Dec 18 $270P (3 DTE) 5.20/5.75 at 8:48 CT, OI 10,558, IV 41% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$5.64 \u2248 stock $268.85",
+     "symbol": "GOOGL261218P00270000",
+     "qty": 1,
+     "opt_avg_vol": 1911,
+     "size": "max 1 contract ($575)",
+     "mid": 5.47
+    },
+    {
+     "ticker": "GOOG",
+     "direction": "PUTS",
+     "price": 265.59,
+     "stop": 290.7,
+     "day_chg": 0.97,
+     "contract": "Dec 18 $265P (3 DTE) 4.45/5.00 at 8:48 CT, OI 4,374, IV 42% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$4.87 \u2248 stock $265.36",
+     "symbol": "GOOG261218P00265000",
+     "qty": 2,
+     "opt_avg_vol": 1079,
+     "size": "max 2 contracts ($1,000)",
+     "mid": 4.72
+    },
+    {
+     "ticker": "WMT",
+     "direction": "PUTS",
+     "price": 122.56,
+     "stop": 131.29,
+     "day_chg": -0.04,
+     "contract": "Dec 18 $123P (3 DTE) 1.57/1.86 at 8:48 CT, OI 1,477, IV 31% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$1.77 \u2248 stock $122.47",
+     "symbol": "WMT261218P00123000",
+     "qty": 5,
+     "opt_avg_vol": 646,
+     "size": "max 5 contracts ($930)",
+     "mid": 1.72
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 213
+  },
+  {
    "time": "2026-12-15T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/49546189875",
@@ -15506,7 +15645,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-15T09:15:00-05:00",
+ "last_checked": "2026-12-15T09:45:01-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

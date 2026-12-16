@@ -1,6 +1,90 @@
 {
  "runs": [
   {
+   "time": "2026-12-16T09:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/49802816550",
+   "kind": "premarket",
+   "universe": 2033,
+   "downloaded": 2033,
+   "aligned": 1150,
+   "market": "S&P fut -0.1% \u00b7 Nasdaq fut +0.3% \u00b7 VIX 24.3 (elevated, options pricier)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AMD",
+    "META"
+   ],
+   "picks": [
+    {
+     "ticker": "SPY",
+     "direction": "PUTS",
+     "price": 688.57,
+     "stop": 734.46,
+     "premarket": 692.83,
+     "day_chg": 0.62
+    },
+    {
+     "ticker": "QQQ",
+     "direction": "PUTS",
+     "price": 626.53,
+     "stop": 682.32,
+     "premarket": 635.96,
+     "day_chg": 1.51
+    },
+    {
+     "ticker": "IWM",
+     "direction": "PUTS",
+     "price": 256.57,
+     "stop": 274.16,
+     "premarket": 257.53,
+     "day_chg": 0.37
+    },
+    {
+     "ticker": "NVDA",
+     "direction": "PUTS",
+     "price": 119.22,
+     "stop": 145.4,
+     "premarket": 121.97,
+     "day_chg": 2.31
+    },
+    {
+     "ticker": "AAPL",
+     "direction": "PUTS",
+     "price": 327.68,
+     "stop": 351.76,
+     "premarket": 327.82,
+     "day_chg": 0.04
+    },
+    {
+     "ticker": "MSFT",
+     "direction": "PUTS",
+     "price": 422.28,
+     "stop": 476.1,
+     "premarket": 424.42,
+     "day_chg": 0.51
+    },
+    {
+     "ticker": "GOOGL",
+     "direction": "PUTS",
+     "price": 262.57,
+     "stop": 294.46,
+     "premarket": 263.85,
+     "day_chg": 0.49
+    },
+    {
+     "ticker": "GOOG",
+     "direction": "PUTS",
+     "price": 258.92,
+     "stop": 289.84,
+     "premarket": 260.27,
+     "day_chg": 0.52
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 197
+  },
+  {
    "time": "2026-12-15T16:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/49640176496",
@@ -15937,7 +16021,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-15T16:15:00-05:00",
+ "last_checked": "2026-12-16T09:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

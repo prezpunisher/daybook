@@ -41,6 +41,195 @@
  },
  "watchlist_check": [
   {
+   "date": "2026-12-17",
+   "ticker": "PLTR",
+   "dir": "C",
+   "option": "190C",
+   "won": true,
+   "result": 0.03,
+   "pnl": 17,
+   "best": 0.543,
+   "min20": null,
+   "alert": "8:49",
+   "ema_ok": true,
+   "ema_dist_%": 4.51,
+   "macd_ok": true,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": 270.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": true,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 575,
+    "3": {
+     "ret": 0.03,
+     "pnl": 17
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 29
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 58
+    },
+    "best": {
+     "ret": 0.543,
+     "pnl": 312
+    }
+   },
+   "symbol": "PLTR261224C00190000",
+   "exits15": {
+    "cost": 575,
+    "3": {
+     "ret": 0.03,
+     "pnl": 17
+    },
+    "5": {
+     "ret": -0.15,
+     "pnl": -86
+    },
+    "10": {
+     "ret": -0.15,
+     "pnl": -86
+    },
+    "best": {
+     "ret": 0.543,
+     "pnl": 312
+    }
+   }
+  },
+  {
+   "date": "2026-12-17",
+   "ticker": "MSTR",
+   "dir": "P",
+   "option": "57P",
+   "won": true,
+   "result": 0.03,
+   "pnl": 24,
+   "best": 0.25,
+   "min20": null,
+   "alert": "8:49",
+   "ema_ok": false,
+   "ema_dist_%": -3.87,
+   "macd_ok": false,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": 342.0,
+   "cci_ok": false,
+   "cci_strong": false,
+   "all3_ok": false,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "09:00",
+   "exits": {
+    "cost": 816,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 82
+    },
+    "best": {
+     "ret": 0.25,
+     "pnl": 204
+    }
+   },
+   "symbol": "MSTR261224P00057000",
+   "exits15": {
+    "cost": 816,
+    "3": {
+     "ret": 0.03,
+     "pnl": 24
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 41
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 82
+    },
+    "best": {
+     "ret": 0.25,
+     "pnl": 204
+    }
+   }
+  },
+  {
+   "date": "2026-12-17",
+   "ticker": "IBIT",
+   "dir": "P",
+   "option": "25.5P",
+   "won": true,
+   "result": 0.03,
+   "pnl": 28,
+   "best": 0.301,
+   "min20": null,
+   "alert": "8:49",
+   "ema_ok": false,
+   "ema_dist_%": -2.46,
+   "macd_ok": false,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": 254.0,
+   "cci_ok": false,
+   "cci_strong": false,
+   "all3_ok": false,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "09:00",
+   "exits": {
+    "cost": 949,
+    "3": {
+     "ret": 0.03,
+     "pnl": 28
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 47
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 95
+    },
+    "best": {
+     "ret": 0.301,
+     "pnl": 286
+    }
+   },
+   "symbol": "IBIT261224P00025500",
+   "exits15": {
+    "cost": 949,
+    "3": {
+     "ret": 0.03,
+     "pnl": 28
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 47
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 95
+    },
+    "best": {
+     "ret": 0.301,
+     "pnl": 286
+    }
+   }
+  },
+  {
    "date": "2026-12-16",
    "ticker": "WMT",
    "dir": "P",
@@ -13568,8 +13757,42 @@
    "exits15": null
   }
  ],
- "updated": "2026-12-17T11:40-06:00",
+ "updated": "2026-12-17T15:16-06:00",
  "shadow": [
+  {
+   "ticker": "NFLX",
+   "direction": "CALLS",
+   "time": "11:30",
+   "close": 60.06,
+   "ema": 59.4,
+   "macd": 0.144,
+   "macd_signal": 0.124,
+   "cci": 197.0,
+   "cci_strong": true,
+   "date": "2026-12-17",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "MSFT",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 435.57,
+   "ema": 425.97,
+   "macd": 0.859,
+   "macd_signal": 0.149,
+   "cci": 514.0,
+   "cci_strong": true,
+   "date": "2026-12-17",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
   {
    "ticker": "META",
    "direction": "CALLS",
@@ -48709,7 +48932,8 @@
   "2026-12-11",
   "2026-12-14",
   "2026-12-15",
-  "2026-12-16"
+  "2026-12-16",
+  "2026-12-17"
  ],
  "backtest": {
   "ran": "2026-12-15T09:32-06:00",

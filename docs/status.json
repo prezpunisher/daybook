@@ -1,6 +1,95 @@
 {
  "runs": [
   {
+   "time": "2026-12-17T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50074272412",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-17",
+   "vix": 22.0,
+   "vix_text": "VIX 22.0 (elevated, options pricier)",
+   "aligned": 1154,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "QQQ",
+    "MSFT",
+    "META",
+    "PANW",
+    "APP",
+    "WDC",
+    "COHR",
+    "ADI"
+   ],
+   "skipped_thin": [
+    "SPY (143/day)",
+    "IWM (467/day)",
+    "NVDA (56/day)",
+    "AAPL (238/day)",
+    "GOOG (123/day)",
+    "WMT (90/day)",
+    "UNH (46/day)",
+    "JPM (109/day)",
+    "QCOM (10/day)",
+    "JNJ (59/day)",
+    "SHOP (24/day)",
+    "KO (153/day)",
+    "BAC (234/day)",
+    "ANET (207/day)",
+    "HD (39/day)",
+    "CBRS (30/day)",
+    "PEP (25/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 189.21,
+     "stop": 160.59,
+     "day_chg": 3.42,
+     "contract": "Dec 24 $190C (7 DTE) 4.75/5.05 at 8:47 CT, OI 1,699, IV 45%",
+     "target": "+3% target: option ~$5.05 \u2248 stock $189.48",
+     "symbol": "PLTR261224C00190000",
+     "qty": 1,
+     "opt_avg_vol": 1753,
+     "size": "max 1 contract ($505)",
+     "mid": 4.9
+    },
+    {
+     "ticker": "IBIT",
+     "direction": "PUTS",
+     "price": 25.6,
+     "stop": 29.0,
+     "day_chg": 3.41,
+     "contract": "Dec 24 $25.5P (7 DTE) 0.88/0.91 at 8:47 CT, OI 0, IV 63% \u26a0\ufe0f low OI",
+     "target": "+3% target: option ~$0.92 \u2248 stock $25.55",
+     "symbol": "IBIT261224P00025500",
+     "qty": 10,
+     "opt_avg_vol": 712,
+     "size": "max 10 contracts ($910)",
+     "mid": 0.9
+    },
+    {
+     "ticker": "MSTR",
+     "direction": "PUTS",
+     "price": 57.32,
+     "stop": 70.54,
+     "day_chg": 6.88,
+     "contract": "Dec 24 $57P (7 DTE) 3.25/3.35 at 8:49 CT, OI 2,190, IV 108%",
+     "target": "+3% target: option ~$3.40 \u2248 stock $57.11",
+     "symbol": "MSTR261224P00057000",
+     "qty": 2,
+     "opt_avg_vol": 2657,
+     "size": "max 2 contracts ($670)",
+     "mid": 3.3
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 246
+  },
+  {
    "time": "2026-12-17T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50059047691",
@@ -16542,7 +16631,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-17T09:15:00-05:00",
+ "last_checked": "2026-12-17T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

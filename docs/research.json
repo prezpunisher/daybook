@@ -41,6 +41,132 @@
  },
  "watchlist_check": [
   {
+   "date": "2026-12-18",
+   "ticker": "PLTR",
+   "dir": "C",
+   "option": "202.5C",
+   "won": true,
+   "result": 0.03,
+   "pnl": 15,
+   "best": 0.381,
+   "min20": null,
+   "alert": "8:48",
+   "ema_ok": true,
+   "ema_dist_%": 6.38,
+   "macd_ok": true,
+   "fresh_cross": true,
+   "cross_against_1h": false,
+   "cci": 245.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": true,
+   "signal_before_push": "08:30",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 515,
+    "3": {
+     "ret": 0.03,
+     "pnl": 15
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 26
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 52
+    },
+    "best": {
+     "ret": 0.381,
+     "pnl": 196
+    }
+   },
+   "symbol": "PLTR261224C00202500",
+   "exits15": {
+    "cost": 515,
+    "3": {
+     "ret": 0.03,
+     "pnl": 15
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 26
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 52
+    },
+    "best": {
+     "ret": 0.381,
+     "pnl": 196
+    }
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "ticker": "IBIT",
+   "dir": "P",
+   "option": "25.5P",
+   "won": true,
+   "result": 0.03,
+   "pnl": 28,
+   "best": 0.161,
+   "min20": 97,
+   "alert": "8:48",
+   "ema_ok": true,
+   "ema_dist_%": 0.62,
+   "macd_ok": true,
+   "fresh_cross": false,
+   "cross_against_1h": false,
+   "cci": -341.0,
+   "cci_ok": true,
+   "cci_strong": true,
+   "all3_ok": true,
+   "signal_before_push": "",
+   "signal_after_push": "",
+   "turned_against": "",
+   "exits": {
+    "cost": 930,
+    "3": {
+     "ret": 0.03,
+     "pnl": 28
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 47
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 93
+    },
+    "best": {
+     "ret": 0.161,
+     "pnl": 150
+    }
+   },
+   "symbol": "IBIT261224P00025500",
+   "exits15": {
+    "cost": 930,
+    "3": {
+     "ret": 0.03,
+     "pnl": 28
+    },
+    "5": {
+     "ret": 0.05,
+     "pnl": 47
+    },
+    "10": {
+     "ret": 0.1,
+     "pnl": 93
+    },
+    "best": {
+     "ret": 0.161,
+     "pnl": 150
+    }
+   }
+  },
+  {
    "date": "2026-12-17",
    "ticker": "PLTR",
    "dir": "C",
@@ -13757,8 +13883,229 @@
    "exits15": null
   }
  ],
- "updated": "2026-12-18T11:25-06:00",
+ "updated": "2026-12-18T15:16-06:00",
  "shadow": [
+  {
+   "ticker": "INTC",
+   "direction": "CALLS",
+   "time": "11:45",
+   "close": 58.15,
+   "ema": 56.61,
+   "macd": 0.261,
+   "macd_signal": 0.241,
+   "cci": 64.0,
+   "cci_strong": false,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "AMD",
+   "direction": "CALLS",
+   "time": "11:45",
+   "close": 512.55,
+   "ema": 488.14,
+   "macd": 6.103,
+   "macd_signal": 6.082,
+   "cci": 171.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "AVGO",
+   "direction": "CALLS",
+   "time": "11:30",
+   "close": 392.68,
+   "ema": 379.93,
+   "macd": 3.437,
+   "macd_signal": 3.411,
+   "cci": 169.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": true,
+   "exits": null
+  },
+  {
+   "ticker": "QQQ",
+   "direction": "CALLS",
+   "time": "10:30",
+   "close": 673.77,
+   "ema": 658.33,
+   "macd": 4.269,
+   "macd_signal": 4.244,
+   "cci": 202.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "SPY",
+   "direction": "CALLS",
+   "time": "10:15",
+   "close": 725.7,
+   "ema": 711.97,
+   "macd": 3.64,
+   "macd_signal": 3.481,
+   "cci": 260.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "JPM",
+   "direction": "CALLS",
+   "time": "9:30",
+   "close": 303.78,
+   "ema": 298.06,
+   "macd": 1.699,
+   "macd_signal": 1.664,
+   "cci": 199.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "IWM",
+   "direction": "CALLS",
+   "time": "9:30",
+   "close": 266.76,
+   "ema": 262.86,
+   "macd": 1.117,
+   "macd_signal": 1.085,
+   "cci": 242.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "MSFT",
+   "direction": "CALLS",
+   "time": "9:15",
+   "close": 446.55,
+   "ema": 436.0,
+   "macd": 2.79,
+   "macd_signal": 2.642,
+   "cci": 226.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "CRWV",
+   "direction": "CALLS",
+   "time": "9:15",
+   "close": 53.91,
+   "ema": 49.38,
+   "macd": 1.061,
+   "macd_signal": 1.025,
+   "cci": 243.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "AMZN",
+   "direction": "CALLS",
+   "time": "9:15",
+   "close": 263.2,
+   "ema": 256.67,
+   "macd": 1.594,
+   "macd_signal": 1.57,
+   "cci": 369.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "AAPL",
+   "direction": "CALLS",
+   "time": "9:15",
+   "close": 331.62,
+   "ema": 328.55,
+   "macd": 0.488,
+   "macd_signal": 0.368,
+   "cci": 357.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "NFLX",
+   "direction": "CALLS",
+   "time": "9:00",
+   "close": 60.93,
+   "ema": 59.91,
+   "macd": 0.271,
+   "macd_signal": 0.255,
+   "cci": 176.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": false,
+   "exits": null
+  },
+  {
+   "ticker": "PLTR",
+   "direction": "CALLS",
+   "time": "8:45",
+   "close": 201.25,
+   "ema": 189.19,
+   "macd": 2.7,
+   "macd_signal": 2.53,
+   "cci": 245.0,
+   "cci_strong": true,
+   "date": "2026-12-18",
+   "symbol": null,
+   "day_option_volume": 0,
+   "thin": true,
+   "daily_trend_agrees": true,
+   "exits": null
+  },
   {
    "ticker": "NFLX",
    "direction": "CALLS",
@@ -48933,7 +49280,8 @@
   "2026-12-14",
   "2026-12-15",
   "2026-12-16",
-  "2026-12-17"
+  "2026-12-17",
+  "2026-12-18"
  ],
  "backtest": {
   "ran": "2026-12-15T09:32-06:00",

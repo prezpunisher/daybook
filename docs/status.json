@@ -1,6 +1,85 @@
 {
  "runs": [
   {
+   "time": "2026-12-18T16:15:01-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50382213092",
+   "kind": "review",
+   "scorecard": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "symbol": "PLTR261224C00202500",
+     "label": "202.5C",
+     "alert": "8:48",
+     "quoted_mid": 1.92,
+     "entry": 5.15,
+     "entry_time": "8:49",
+     "qty": 1,
+     "vol_alert_min": 16,
+     "vol_before_alert": 1490,
+     "hit3": "8:50",
+     "hit5": "8:51",
+     "hit10": "8:58",
+     "hit20": null,
+     "min3": 1,
+     "min5": 2,
+     "min10": 9,
+     "min20": null,
+     "best_in": {
+      "5": 0.097,
+      "15": 0.272,
+      "30": 0.272,
+      "60": 0.381
+     },
+     "at_alert_entry": 4.81,
+     "at_alert_hit3": "8:49",
+     "at_alert_hit20": null,
+     "best": 0.381,
+     "now": -0.05,
+     "result": 0.03,
+     "pnl": 15
+    },
+    {
+     "ticker": "IBIT",
+     "direction": "PUTS",
+     "symbol": "IBIT261224P00025500",
+     "label": "25.5P",
+     "alert": "8:48",
+     "quoted_mid": 1.2,
+     "entry": 0.93,
+     "entry_time": "8:52",
+     "qty": 10,
+     "vol_alert_min": 34,
+     "vol_before_alert": 34,
+     "hit3": "8:55",
+     "hit5": "8:55",
+     "hit10": "8:57",
+     "hit20": "10:29",
+     "min3": 3,
+     "min5": 3,
+     "min10": 5,
+     "min20": 97,
+     "best_in": {
+      "5": 0.161,
+      "15": 0.161,
+      "30": 0.161,
+      "60": 0.161
+     },
+     "at_alert_entry": 0.93,
+     "at_alert_hit3": "8:55",
+     "at_alert_hit20": "10:29",
+     "best": 0.161,
+     "now": -0.226,
+     "result": 0.03,
+     "pnl": 28
+    }
+   ],
+   "result": "review sent",
+   "notified": true,
+   "seconds": 3
+  },
+  {
    "time": "2026-12-18T15:30:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50378040787",
@@ -16933,7 +17012,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-18T15:30:00-05:00",
+ "last_checked": "2026-12-18T16:15:01-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

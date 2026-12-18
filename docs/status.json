@@ -1,6 +1,88 @@
 {
  "runs": [
   {
+   "time": "2026-12-18T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50313466119",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-18",
+   "vix": 20.2,
+   "vix_text": "VIX 20.2 (elevated, options pricier)",
+   "aligned": 1126,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "MU",
+    "MSFT",
+    "META",
+    "PANW",
+    "LITE",
+    "STX",
+    "WDC",
+    "COHR",
+    "MPWR"
+   ],
+   "skipped_thin": [
+    "SPY (109/day)",
+    "IWM (81/day)",
+    "AAPL (238/day)",
+    "MRVL (161/day)",
+    "BE (272/day)",
+    "WMT (157/day)",
+    "APP (11/day)",
+    "COST (47/day)",
+    "JPM (29/day)",
+    "XOM (65/day)",
+    "JNJ (13/day)",
+    "NET (10/day)",
+    "SHOP (183/day)",
+    "KO (214/day)",
+    "BAC (5/day)",
+    "ANET (77/day)",
+    "HD (51/day)",
+    "CVX (8/day)",
+    "CBRS (36/day)",
+    "IBM (102/day)",
+    "MRK (18/day)",
+    "CRM (201/day)",
+    "UBER (419/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 201.35,
+     "stop": 165.16,
+     "day_chg": 3.36,
+     "contract": "Dec 24 $202.5C (6 DTE) 1.82/2.01 at 8:47 CT, OI 0, IV 19% \u26a0\ufe0f low OI",
+     "target": "+3% target: option ~$1.97 \u2248 stock $201.46",
+     "symbol": "PLTR261224C00202500",
+     "qty": 4,
+     "opt_avg_vol": 631,
+     "size": "max 4 contracts ($804)",
+     "mid": 1.92
+    },
+    {
+     "ticker": "IBIT",
+     "direction": "PUTS",
+     "price": 25.41,
+     "stop": 29.0,
+     "day_chg": -2.46,
+     "contract": "Dec 24 $25.5P (6 DTE) 1.17/1.23 at 8:47 CT, OI 0, IV 92% \u26a0\ufe0f low OI",
+     "target": "+3% target: option ~$1.24 \u2248 stock $25.34",
+     "symbol": "IBIT261224P00025500",
+     "qty": 8,
+     "opt_avg_vol": 598,
+     "size": "max 8 contracts ($984)",
+     "mid": 1.2
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 234
+  },
+  {
    "time": "2026-12-18T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50300776614",
@@ -16842,7 +16924,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-18T09:15:00-05:00",
+ "last_checked": "2026-12-18T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

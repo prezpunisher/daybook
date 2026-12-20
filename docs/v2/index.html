@@ -161,6 +161,12 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .zx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; margin-top: 14px; } .zx p, .zlist p { color: var(--fg-2); margin: 4px 0 8px; }
 .zx table, .zlist table { width: 100%; border-collapse: collapse; font-size: 13px; } .zx td, .zx th { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; } .zx td:first-child, .zx th:first-child { text-align: left; }
 .zx th { color: var(--fg-3); font-weight: 500; font-size: 12px; } .zx td small { display: block; color: var(--fg-3); font-size: 11.5px; } .zx tr.sum td { font-weight: 600; border-bottom: 0; }
+.wm { margin-top: 14px; } .wm p { color: var(--fg-2); margin: 4px 0 10px; font-size: 13px; } .wm h3 { margin: 16px 0 2px; font: 600 13.5px var(--display); }
+.wm .chart { position: relative; } .wm svg { display: block; width: 100%; height: auto; overflow: visible; } .wm svg text { fill: var(--fg-3); font-size: 10.5px; }
+.wm .grid { stroke: var(--line); } .wm .zero { stroke: var(--line-2); } .wm .hit { fill: transparent; cursor: default; } .wm .hit:hover { fill: color-mix(in srgb, var(--fg) 5%, transparent); }
+.wm .key { display: flex; gap: 14px; font-size: 12px; color: var(--fg-2); margin: 2px 0 4px; } .wm .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.wm .tip { opacity: 1; display: none; white-space: normal; min-width: 190px; } .wm .tip b { display: block; margin-bottom: 3px; } .wm .tip span { display: flex; justify-content: space-between; gap: 12px; color: var(--fg-2); }
+.wm .tbl td.yr { color: var(--fg-3); font-size: 12px; padding-top: 14px; } .wm .tbl tr.sum td { font-weight: 600; border-bottom: 0; }
 .zlist { margin-top: 14px; } .zlist .seg { margin: 6px 0 10px; } .zlist .tk-trade small { display: block; color: var(--fg-3); font-size: 12px; } .zlist .zrow { display: flex; justify-content: space-between; gap: 12px; }
 .plan.zgood { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 45%, transparent); } .plan.zbad { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
 .tk-size { grid-column: 1 / -1; font-size: 12px; color: var(--fg-3); }
@@ -686,6 +692,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
         <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
         <div class="tk-stats" id="tkStats"></div>
       </section>
+      <div id="tkW" hidden></div>
       <section class="card2" id="tkCal" style="margin-top:14px"></section>
       <div id="tkZx" hidden></div>
     </section>
@@ -2496,7 +2503,7 @@ const money = (v, d = 0) => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(
 const signed = (v, d = 0) => (v > 0 ? "+" : "") + money(v, d);
 const pct = v => v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 1000) / 10) + "%";
 const tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
-const PN = { "2v": "#2v", "5": "#5", A3: "All 3", L: "L" };
+const PN = { "2v": "#2v", "5": "#5", "2w": "new in #2w", A3: "All 3", L: "L" };
 const pn = p => PN[p] || "#" + p;
 const LAYER = { backtest: { label: "Backtest", kind: "test", c: "var(--warn)" }, paper: { label: "Paper", kind: "paper", c: "var(--accent)" }, live: { label: "Live", kind: "real", c: "var(--pos)" } };
 const exitText = e => [e.target ? `take +${Math.round(e.target * 100)}%` : null, e.stop ? `stop −${Math.round(e.stop * 100)}%` : "no stop", e.cut ? `out by ${e.cut.replace(/^14:/, "2:")} pm` : null].filter(Boolean).join(", ");
@@ -2510,6 +2517,7 @@ const zpaper = () => once("z2", () => get(ADV + "z2.json"));
 const zdata = () => once("2z", () => Promise.all([get("2z.json"), zpaper().catch(() => ({ rows: [] }))]).then(([d, n]) => [...d.rows, ...n.rows.filter(r => r.src === "backtest" && r.date > d.to)]));
 const zRow = r => ({ ...cheapRow(r, 0.30), drop: r.drop, or: r.or, news: r.news, sent: r.sent });
 const zWhy = r => [r.drop.includes("news") ? `news was ${r.sent > 0 ? "positive, trade was a put" : "negative, trade was a call"}` : null, r.drop.includes("range") ? `tight opening range (${r.or.toFixed(2)} ATR)` : null].filter(Boolean).join(" + ");
+const wdata = () => once("2w", () => get("2w.json"));
 let zview = "kept", zfilter = "all", zall = [];
 try { zview = localStorage.getItem("v2-z") || "kept"; } catch (e) {}
 if (!["kept", "dropped", "both"].includes(zview)) zview = "kept";
@@ -2533,6 +2541,9 @@ const TRACKERS = [
   { id: "2zp", group: "The bot (#2v + #5)", name: "#2z paper test: new days since Dec 8, 2026", kind: "paper", zp: true,
     about: () => "The bot's 8:45 paper signals on days the filters had never seen. Totals count only the trades #2z would take; skipped ones stay in each day's list, marked dropped. $1,000 a trade, scored after the close. Watch only: the bot doesn't use it.",
     load: () => zpaper().then(d => d.rows.filter(r => r.src === "paper").map(r => ({ ...zRow(r), conf: r.conf }))) },
+  { id: "2w", group: "The bot (#2v + #5)", name: "#2w backtest: the wider version, Feb 2025 → Dec 18, 2026", kind: "test", w: true,
+    about: () => "Gap and go with the daily trend at any SPY direction or VIX level, plus #5, with the two #2z filters (news, opening range). Up to 5 trades and $5,000 a day, $1,000 a trade in whole contracts, −30% stop, out by 2:50 pm. Amounts include realistic buy/sell costs (half the bid-ask spread each way). Hypothetical; the bot doesn't use it. Trades marked “new in #2w” are ones today's rules wouldn't take.",
+    load: () => wdata().then(d => d.rows.map(r => ({ ...cheapRow(r, 0.30), note: r.new }))) },
   { id: "watch", group: "Daybook", name: "Daybook watchlist picks", kind: "paper",
     about: () => "The 8:45 watchlist (up to 8 names lined up with their trend), each scored at 3:15 CT on its suggested contract: +3% target, −20% stop, else the close. Stocks you won't trade left out.",
     load: () => Promise.all([status(), noTrade()]).then(([s, nt]) => { const seen = new Set(), out = [];
@@ -2573,7 +2584,7 @@ function header(t, kindKey) {
   $("tkKind").className = "kind " + K[0]; $("tkKind").textContent = K[1];
   $("tkName").textContent = t.layered ? `The bot · ${layer === "compare" ? "backtest vs paper vs live" : LAYER[layer].label.toLowerCase()}` : t.name;
   $("tkAbout").textContent = t.about(layer);
-  $("tkLayer").hidden = !t.layered; $("tkZ").hidden = !t.z; $("tkZx").hidden = !t.z && !t.zp; if (!t.z) $("tkZx").innerHTML = "";
+  $("tkLayer").hidden = !t.layered; $("tkZ").hidden = !t.z; $("tkZx").hidden = !t.z && !t.zp; $("tkW").hidden = !t.w; if (!t.w) $("tkW").innerHTML = ""; if (!t.z) $("tkZx").innerHTML = "";
   $("tkZ").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === zview));
   $("tkLayer").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === layer));
 }
@@ -2601,6 +2612,7 @@ async function show(t) {
   if (t.z) { zall = (await zdata()).map(zRow); if (current !== t) return; showZ(); }
   if (t.z && zview === "both") return showZBoth();
   if (t.zp) { const d = await zpaper(); if (current !== t) return; return showZPaper(d); }
+  if (t.w) { const d = await wdata(); if (current !== t) return; showW(d); }
   if (t.layered) rows = sigs.filter(s => s[layer] && (layer === "live" || s[layer].bot)).map(s => fromLedger(s, layer));
   const dp = t.layered && layer === "live" ? 2 : 0;
   $("tkStats").innerHTML = stats(rows, dp) + (t.layered ? `<div class="tk-size">${layer === "live" ? "Live: what was really bought" : `Sized at $${(led.settings[layer + "_dollars"] || 1000).toLocaleString()} a trade (whole contracts)`}</div>` : "");
@@ -2611,7 +2623,7 @@ function dayList(k, dp) {
   const rs = rows.filter(r => r.date === k); if (!rs.length) return "";
   const t = rs.reduce((a, r) => a + (current.zp && r.drop.length ? 0 : r.pnl), 0);
   return `<div class="tr"><b>${new Date(k + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</b><b class="num ${tone(t)}">${signed(t, dp)}</b></div>` +
-    rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}${r.drop && r.drop.length ? ` <span class="plan ${r.pnl < 0 ? "zgood" : "zbad"}">dropped: ${esc(zWhy(r))}</span>` : ""}
+    rs.map(r => `<div class="tr tk-trade"><div><b>${esc(r.ticker)} ${r.dir === "CALLS" ? "▲ call" : "▼ put"}</b> <span class="plan">${esc(r.plan === "watch" ? "Watchlist" : pn(r.plan))}</span>${r.v ? ` <span class="plan">rules v${r.v}</span>` : ""}${r.note ? ` <span class="plan">${esc(r.note.replace(/^new: /, "today's rules skip: "))}</span>` : ""}${r.drop && r.drop.length ? ` <span class="plan ${r.pnl < 0 ? "zgood" : "zbad"}">dropped: ${esc(zWhy(r))}</span>` : ""}
       <small>${esc(r.label || r.symbol || "")}${r.qty ? ` · ${r.qty} contract${r.qty === 1 ? "" : "s"}` : ""} · bought ${r.entry != null ? "$" + r.entry.toFixed(2) : "—"}${r.entryTime ? " at " + esc(r.entryTime) : ""} · ${r.exit != null ? "out $" + r.exit.toFixed(2) + (r.exitTime ? " at " + esc(r.exitTime) : "") : "not closed"}${r.why ? " · " + esc(r.why) : ""}</small></div>
       <span style="display:flex;gap:10px;align-items:center"><span class="num ${tone(r.pnl)}" style="text-align:right">${signed(r.pnl, dp)}${r.ret != null ? `<small>${pct(r.ret)}</small>` : ""}</span>
       ${r.symbol && r.entry != null ? `<button class="chartbtn" data-i="${rows.indexOf(r)}" title="See the option's price through that day" aria-label="Option price chart">📈</button>` : ""}</span></div>`).join("");
@@ -2681,6 +2693,50 @@ $("tkZx").addEventListener("click", e => {
   if (f) { zfilter = f.dataset.z; showZ(); }
   if (c) openChart(zall[+c.dataset.zi], 0);
 });
+
+// ---- #2w: month by month. Two charts (profit, then trade count vs today's rules) and the same numbers as a table.
+function showW(d) {
+  const M = new Map(), mk = k => M.get(k) || M.set(k, { k, n: 0, w: 0, l: 0, wa: 0, la: 0, net: 0, days: new Set() }).get(k);
+  Object.keys(d.trading_days).forEach(mk);
+  rows.forEach(r => { const x = mk(r.date.slice(0, 7)); x.n++; x.net += r.pnl; x.days.add(r.date); if (r.pnl > 0) { x.w++; x.wa += r.pnl; } else if (r.pnl < 0) { x.l++; x.la += r.pnl; } });
+  const ms = [...M.values()].sort((a, b) => a.k.localeCompare(b.k)), T = k => d.today[k] || { n: 0, pnl: 0 };
+  const lab = (k, y) => new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "short", ...(y ? { year: "numeric" } : {}) });
+  const W = 760, L = 44, R = 8, n = ms.length, bw = (W - L - R) / n, xs = i => L + i * bw;
+  const nice = v => { const s = [500, 1000, 2000, 2500, 5000]; return s.find(x => x >= v / 4) || 5000; };
+  const short = v => (v < 0 ? "−" : "") + "$" + (Math.abs(v) >= 1000 ? Math.abs(v) / 1000 + "K" : Math.abs(v));
+  const bar = (x, y0, y1, w, c) => { const t = Math.min(y0, y1), h = Math.max(Math.abs(y1 - y0), 1.5), r = Math.min(4, w / 2, h), up = y1 <= y0;
+    return up ? `<path d="M${x},${t + h}V${t + r}q0,-${r} ${r},-${r}H${x + w - r}q${r},0 ${r},${r}V${t + h}Z" fill="${c}"/>` : `<path d="M${x},${t}V${t + h - r}q0,${r} ${r},${r}H${x + w - r}q${r},0 ${r},-${r}V${t}Z" fill="${c}"/>`; };
+  const xlab = H => ms.map((m, i) => (m.k.endsWith("-01") || i === 0 || m.k.endsWith("-07")) ? `<text x="${xs(i) + bw / 2}" y="${H - 4}" text-anchor="middle">${lab(m.k)}${m.k.endsWith("-01") || i === 0 ? " " + m.k.slice(2, 4).replace(/^/, "’") : ""}</text>` : "").join("");
+  // profit chart
+  const hi = Math.max(...ms.map(m => m.net), 0), lo = Math.min(...ms.map(m => m.net), 0), st = nice(hi - lo), top = Math.ceil(hi / st) * st, bot = Math.floor(lo / st) * st;
+  const H1 = 220, y1 = v => 10 + (top - v) / (top - bot) * (H1 - 34), ticks1 = []; for (let v = bot; v <= top; v += st) ticks1.push(v);
+  const svg1 = `<svg viewBox="0 0 ${W} ${H1}" role="img" aria-label="Net profit each month">${ticks1.map(v => `<line class="${v ? "grid" : "zero"}" x1="${L}" x2="${W - R}" y1="${y1(v)}" y2="${y1(v)}"/><text x="${L - 6}" y="${y1(v) + 3.5}" text-anchor="end">${short(v)}</text>`).join("")}
+    ${ms.map((m, i) => bar(xs(i) + 2, y1(0), y1(m.net), bw - 4, m.net >= 0 ? "var(--pos)" : "var(--neg)")).join("")}${xlab(H1)}
+    ${ms.map((m, i) => `<rect class="hit" data-m="${i}" x="${xs(i)}" y="0" width="${bw}" height="${H1 - 18}"/>`).join("")}</svg>`;
+  // trades chart: #2w vs today's rules, side by side in each month
+  const cmax = Math.ceil(Math.max(...ms.map(m => Math.max(m.n, T(m.k).n))) / 10) * 10, H2 = 180, y2 = v => 10 + (cmax - v) / cmax * (H2 - 34), hw = (bw - 6) / 2, ticks2 = []; for (let v = 0; v <= cmax; v += 10) ticks2.push(v);
+  const svg2 = `<svg viewBox="0 0 ${W} ${H2}" role="img" aria-label="Trades each month, #2w and today's rules">${ticks2.map(v => `<line class="${v ? "grid" : "zero"}" x1="${L}" x2="${W - R}" y1="${y2(v)}" y2="${y2(v)}"/><text x="${L - 6}" y="${y2(v) + 3.5}" text-anchor="end">${v}</text>`).join("")}
+    ${ms.map((m, i) => bar(xs(i) + 2, y2(0), y2(m.n), hw, "var(--accent)") + bar(xs(i) + 4 + hw, y2(0), y2(T(m.k).n), hw, "var(--warn)")).join("")}${xlab(H2)}
+    ${ms.map((m, i) => `<rect class="hit" data-m="${i}" x="${xs(i)}" y="0" width="${bw}" height="${H2 - 18}"/>`).join("")}</svg>`;
+  const sum = f => ms.reduce((a, m) => a + f(m), 0), tot = { n: sum(m => m.n), w: sum(m => m.w), l: sum(m => m.l), wa: sum(m => m.wa), la: sum(m => m.la), net: sum(m => m.net), days: sum(m => m.days.size) };
+  const pos = ms.filter(m => m.net > 0).length, tn = sum(m => T(m.k).n), tnet = sum(m => T(m.k).pnl), td = Object.values(d.trading_days).reduce((a, b) => a + b, 0);
+  const row = (name, m, t, cls = "") => `<tr class="${cls}"><td>${name}</td><td class="r">${m.n}</td><td class="r">${m.days.size ?? m.days} of ${m.td}</td><td class="r">${m.w} / ${m.l}</td><td class="r pos">${m.wa ? "+" + money(m.wa) : "—"}</td><td class="r neg">${m.la ? "−" + money(-m.la) : "—"}</td><td class="r"><b class="${tone(m.net)}">${m.n ? signed(m.net) : "—"}</b></td><td class="r muted">${t.n}</td><td class="r"><span class="${tone(t.pnl)}">${t.n ? signed(t.pnl) : "—"}</span></td></tr>`;
+  let yr = "";
+  const body = ms.map(m => { const y = m.k.slice(0, 4), h = y !== yr ? `<tr><td class="yr" colspan="9">${y}</td></tr>` : ""; yr = y; return h + row(lab(m.k), { ...m, td: d.trading_days[m.k] }, T(m.k)); }).join("");
+  $("tkW").innerHTML = `<section class="card2 wm"><h2>Month by month</h2>
+    <p>${tot.n} trades in ${ms.length} months: about ${Math.round(tot.n / ms.length)} a month, on ${tot.days} of ${td} trading days. ${pos} of ${ms.length} months made money; the worst was ${lab(ms.reduce((a, m) => m.net < a.net ? m : a).k, 1)} (${signed(Math.min(...ms.map(m => m.net)))}). December 2026 runs through Dec 18.</p>
+    <h3>Net profit each month</h3><div class="chart" data-c="1">${svg1}<div class="tip"></div></div>
+    <h3>Trades each month</h3><div class="key"><span><i style="background:var(--accent)"></i>#2w (wider)</span><span><i style="background:var(--warn)"></i>Today's rules (#2v + #5)</span></div><div class="chart" data-c="2">${svg2}<div class="tip"></div></div>
+    <h3>The numbers</h3><p>Won / lost counts the trades that made or lost money; the dollar columns add up each side. Today's rules are booked the same way, for comparison.</p>
+    <div class="tbl"><table><tr><th>Month</th><th class="r">Trades</th><th class="r">Days traded</th><th class="r">Won / lost</th><th class="r">$ won</th><th class="r">$ lost</th><th class="r">Net</th><th class="r">Today's rules: trades</th><th class="r">Net</th></tr>
+    ${body}${row("Total", { ...tot, td }, { n: tn, pnl: tnet }, "sum")}</table></div></section>`;
+  $("tkW").querySelectorAll(".chart").forEach(c => { const tip = c.querySelector(".tip"), svg = c.querySelector("svg");
+    c.addEventListener("mousemove", e => { const h = e.target.closest(".hit"); if (!h) return tip.style.display = "none"; const m = ms[+h.dataset.m], t = T(m.k), b = c.getBoundingClientRect();
+      tip.innerHTML = `<b>${lab(m.k, 1)}</b>` + (c.dataset.c === "1" ? `<span>Trades <b class="num">${m.n} (${m.w} won, ${m.l} lost)</b></span><span>Won <b class="num pos">+${money(m.wa)}</b></span><span>Lost <b class="num neg">−${money(-m.la)}</b></span><span>Net <b class="num ${tone(m.net)}">${signed(m.net)}</b></span>`
+        : `<span>#2w <b class="num">${m.n} trades, ${m.days.size} days</b></span><span>Today's rules <b class="num">${t.n} trades</b></span><span>Trading days <b class="num">${d.trading_days[m.k]}</b></span>`);
+      tip.style.display = "block"; const x = e.clientX - b.left, w = tip.offsetWidth; tip.style.left = Math.min(Math.max(x - w / 2, 0), b.width - w) + "px"; tip.style.top = (e.clientY - b.top + 14) + "px"; });
+    c.addEventListener("mouseleave", () => tip.style.display = "none"); });
+}
 
 // ---- Compare: backtest vs paper vs live, same days, same signals
 function showCompare() {

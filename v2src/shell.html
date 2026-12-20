@@ -161,6 +161,12 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 .zx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; margin-top: 14px; } .zx p, .zlist p { color: var(--fg-2); margin: 4px 0 8px; }
 .zx table, .zlist table { width: 100%; border-collapse: collapse; font-size: 13px; } .zx td, .zx th { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; } .zx td:first-child, .zx th:first-child { text-align: left; }
 .zx th { color: var(--fg-3); font-weight: 500; font-size: 12px; } .zx td small { display: block; color: var(--fg-3); font-size: 11.5px; } .zx tr.sum td { font-weight: 600; border-bottom: 0; }
+.wm { margin-top: 14px; } .wm p { color: var(--fg-2); margin: 4px 0 10px; font-size: 13px; } .wm h3 { margin: 16px 0 2px; font: 600 13.5px var(--display); }
+.wm .chart { position: relative; } .wm svg { display: block; width: 100%; height: auto; overflow: visible; } .wm svg text { fill: var(--fg-3); font-size: 10.5px; }
+.wm .grid { stroke: var(--line); } .wm .zero { stroke: var(--line-2); } .wm .hit { fill: transparent; cursor: default; } .wm .hit:hover { fill: color-mix(in srgb, var(--fg) 5%, transparent); }
+.wm .key { display: flex; gap: 14px; font-size: 12px; color: var(--fg-2); margin: 2px 0 4px; } .wm .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.wm .tip { opacity: 1; display: none; white-space: normal; min-width: 190px; } .wm .tip b { display: block; margin-bottom: 3px; } .wm .tip span { display: flex; justify-content: space-between; gap: 12px; color: var(--fg-2); }
+.wm .tbl td.yr { color: var(--fg-3); font-size: 12px; padding-top: 14px; } .wm .tbl tr.sum td { font-weight: 600; border-bottom: 0; }
 .zlist { margin-top: 14px; } .zlist .seg { margin: 6px 0 10px; } .zlist .tk-trade small { display: block; color: var(--fg-3); font-size: 12px; } .zlist .zrow { display: flex; justify-content: space-between; gap: 12px; }
 .plan.zgood { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 45%, transparent); } .plan.zbad { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
 .tk-size { grid-column: 1 / -1; font-size: 12px; color: var(--fg-3); }
@@ -328,6 +334,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
         <div class="hd"><div><span class="kind" id="tkKind"></span> <h2 id="tkName" style="display:inline"></h2><p id="tkAbout"></p></div></div>
         <div class="tk-stats" id="tkStats"></div>
       </section>
+      <div id="tkW" hidden></div>
       <section class="card2" id="tkCal" style="margin-top:14px"></section>
       <div id="tkZx" hidden></div>
     </section>

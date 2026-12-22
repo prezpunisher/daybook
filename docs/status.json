@@ -1,6 +1,95 @@
 {
  "runs": [
   {
+   "time": "2026-12-22T09:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/51064235751",
+   "kind": "premarket",
+   "universe": 2051,
+   "downloaded": 2051,
+   "aligned": 1070,
+   "market": "S&P fut -0.4% \u00b7 Nasdaq fut -0.9% \u00b7 VIX 17.8 (normal)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "MU",
+    "AMD",
+    "META",
+    "LLY",
+    "PANW",
+    "BE",
+    "GEV"
+   ],
+   "picks": [
+    {
+     "ticker": "IWM",
+     "direction": "PUTS",
+     "price": 267.59,
+     "stop": 272.13,
+     "premarket": 266.79,
+     "day_chg": -0.3
+    },
+    {
+     "ticker": "AAPL",
+     "direction": "PUTS",
+     "price": 342.01,
+     "stop": 346.34,
+     "premarket": 343.77,
+     "day_chg": 0.51
+    },
+    {
+     "ticker": "AVGO",
+     "direction": "CALLS",
+     "price": 399.79,
+     "stop": 341.63,
+     "premarket": 386.49,
+     "day_chg": -3.33
+    },
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 269.62,
+     "stop": 245.81,
+     "premarket": 269.34,
+     "day_chg": -0.1
+    },
+    {
+     "ticker": "MRVL",
+     "direction": "CALLS",
+     "price": 174.9,
+     "stop": 141.6,
+     "premarket": 164.83,
+     "day_chg": -5.76
+    },
+    {
+     "ticker": "ORCL",
+     "direction": "CALLS",
+     "price": 120.98,
+     "stop": 103.61,
+     "premarket": 118.37,
+     "day_chg": -2.15
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 207.04,
+     "stop": 181.26,
+     "premarket": 203.16,
+     "day_chg": -1.87
+    },
+    {
+     "ticker": "CRWV",
+     "direction": "CALLS",
+     "price": 54.86,
+     "stop": 40.99,
+     "premarket": 52.94,
+     "day_chg": -3.5
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 97
+  },
+  {
    "time": "2026-12-21T16:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/50892203209",
@@ -17415,7 +17504,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-21T16:15:00-05:00",
+ "last_checked": "2026-12-22T09:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

@@ -1,6 +1,96 @@
 {
  "runs": [
   {
+   "time": "2026-12-23T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/51354189260",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-23",
+   "vix": 17.4,
+   "vix_text": "VIX 17.4 (normal)",
+   "aligned": 992,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "META",
+    "PANW",
+    "WDC",
+    "MPWR",
+    "TMO",
+    "LIN"
+   ],
+   "skipped_thin": [
+    "IWM (445/day)",
+    "AAPL (306/day)",
+    "AVGO (180/day)",
+    "BE (42/day)",
+    "CSCO (282/day)",
+    "CRWD (278/day)",
+    "COHR (61/day)",
+    "JPM (55/day)",
+    "KO (210/day)",
+    "ANET (73/day)",
+    "HD (54/day)",
+    "IBM (68/day)",
+    "MRK (10/day)",
+    "GE (28/day)",
+    "CRM (99/day)",
+    "NXPI (6/day)",
+    "UBER (182/day)",
+    "BA (125/day)",
+    "GILD (57/day)",
+    "CEG (35/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 272.87,
+     "stop": 245.81,
+     "day_chg": 1.21,
+     "contract": "Dec 28 $272.5C (5 DTE) 2.18/2.70 at 8:47 CT, OI 540, IV 19% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$2.51 \u2248 stock $273.02",
+     "symbol": "AMZN261228C00272500",
+     "qty": 3,
+     "opt_avg_vol": 506,
+     "size": "max 3 contracts ($810)",
+     "mid": 2.44
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 206.86,
+     "stop": 181.26,
+     "day_chg": -0.09,
+     "contract": "Dec 31 $207.5C (8 DTE) 3.95/4.30 at 8:47 CT, OI 103, IV 39%",
+     "target": "+3% target: option ~$4.25 \u2248 stock $207.13",
+     "symbol": "PLTR261231C00207500",
+     "qty": 2,
+     "opt_avg_vol": 741,
+     "size": "max 2 contracts ($860)",
+     "mid": 4.12
+    },
+    {
+     "ticker": "CBRS",
+     "direction": "CALLS",
+     "price": 130.57,
+     "stop": 106.52,
+     "day_chg": -7.64,
+     "contract": "Dec 31 $131C (8 DTE) 3.10/4.60 at 8:47 CT, OI 5, IV 54% \u26a0\ufe0f low OI, wide spread",
+     "target": "+3% target: option ~$3.97 \u2248 stock $130.81",
+     "symbol": "CBRS261231C00131000",
+     "qty": 2,
+     "opt_avg_vol": 1507,
+     "size": "max 2 contracts ($920)",
+     "mid": 3.85
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 180
+  },
+  {
    "time": "2026-12-23T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/51338778591",
@@ -17852,7 +17942,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-23T09:15:00-05:00",
+ "last_checked": "2026-12-23T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

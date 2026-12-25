@@ -1,6 +1,16 @@
 {
  "runs": [
   {
+   "time": "2026-12-25T09:21:35-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/51798782178",
+   "kind": "premarket",
+   "result": "failed",
+   "error": "ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)",
+   "notified": true,
+   "seconds": 30
+  },
+  {
    "time": "2026-12-25T09:20:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/51798591346",
@@ -18354,7 +18364,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-25T09:20:00-05:00",
+ "last_checked": "2026-12-25T09:21:35-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

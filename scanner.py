@@ -143,12 +143,19 @@ def build_universe():
 
 
 def get_universe(max_age_hours=float(os.environ.get("UNIVERSE_MAX_AGE_HOURS", 20))):
-    if UNIVERSE_FILE.exists():
-        u = json.loads(UNIVERSE_FILE.read_text())
-        age = datetime.now(ET) - datetime.fromisoformat(u["built"])
-        if age < timedelta(hours=max_age_hours):
-            return with_etfs(u["tickers"])
-    return with_etfs(build_universe())
+    u = json.loads(UNIVERSE_FILE.read_text()) if UNIVERSE_FILE.exists() else None
+    if u and datetime.now(ET) - datetime.fromisoformat(u["built"]) < timedelta(hours=max_age_hours):
+        return with_etfs(u["tickers"])
+    try:
+        return with_etfs(build_universe())
+    except Exception as e:
+        # Nasdaq's screener sometimes times out from GitHub's servers; a stock list a few days old is fine,
+        # and failing here made the keeper retry the slot every 90 seconds with an error push each time.
+        if not u:
+            raise
+        log.warning("Universe rebuild failed (%s: %s); using the saved list built %s",
+                    type(e).__name__, e, u["built"])
+        return with_etfs(u["tickers"])
 
 
 def with_etfs(universe):

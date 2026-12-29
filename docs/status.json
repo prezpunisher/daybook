@@ -1,6 +1,151 @@
 {
  "runs": [
   {
+   "time": "2026-12-29T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52539716551",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-29",
+   "vix": 15.7,
+   "vix_text": "VIX 15.7 (normal)",
+   "aligned": 787,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "GEV",
+    "STX"
+   ],
+   "skipped_thin": [
+    "AVGO (205/day)",
+    "META (401/day)",
+    "ORCL (320/day)",
+    "PANW (117/day)",
+    "BE (205/day)",
+    "CSCO (461/day)",
+    "V (135/day)",
+    "BRK-B (109/day)",
+    "WDC (10/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "SPY",
+     "direction": "CALLS",
+     "price": 738.4,
+     "stop": 706.96,
+     "day_chg": -0.02,
+     "contract": "Dec 31 $738C (2 DTE) 3.48/3.50 at 8:48 CT, OI 6,787, IV 14%",
+     "target": "+3% target: option ~$3.59 \u2248 stock $738.58",
+     "symbol": "SPY261231C00738000",
+     "qty": 2,
+     "opt_avg_vol": 3830,
+     "size": "max 2 contracts ($700)",
+     "mid": 3.49
+    },
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 274.27,
+     "stop": 256.89,
+     "day_chg": 0.09,
+     "contract": "Dec 31 $275C (2 DTE) 1.76/1.96 at 8:48 CT, OI 6,828, IV 24% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$1.92 \u2248 stock $274.38",
+     "symbol": "AMZN261231C00275000",
+     "qty": 5,
+     "opt_avg_vol": 4600,
+     "size": "max 5 contracts ($980)",
+     "mid": 1.86
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 207.82,
+     "stop": 186.89,
+     "day_chg": 0.49,
+     "contract": "Dec 31 $207.5C (2 DTE) 3.45/3.70 at 8:48 CT, OI 1,073, IV 46%",
+     "target": "+3% target: option ~$3.68 \u2248 stock $207.99",
+     "symbol": "PLTR261231C00207500",
+     "qty": 2,
+     "opt_avg_vol": 1734,
+     "size": "max 2 contracts ($740)",
+     "mid": 3.58
+    },
+    {
+     "ticker": "CRWV",
+     "direction": "CALLS",
+     "price": 59.43,
+     "stop": 42.87,
+     "day_chg": 2.84,
+     "contract": "Dec 31 $59C (2 DTE) 2.05/2.30 at 8:48 CT, OI 426, IV 101% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$2.24 \u2248 stock $59.54",
+     "symbol": "CRWV261231C00059000",
+     "qty": 4,
+     "opt_avg_vol": 502,
+     "size": "max 4 contracts ($920)",
+     "mid": 2.17
+    },
+    {
+     "ticker": "CRWD",
+     "direction": "CALLS",
+     "price": 264.98,
+     "stop": 225.17,
+     "day_chg": 2.2,
+     "contract": "Dec 31 $265C (2 DTE) 4.30/4.30 at 8:48 CT, OI 1,306, IV 43%",
+     "target": "+3% target: option ~$4.43 \u2248 stock $265.18",
+     "symbol": "CRWD261231C00265000",
+     "qty": 2,
+     "opt_avg_vol": 713,
+     "size": "max 2 contracts ($860)",
+     "mid": 4.3
+    },
+    {
+     "ticker": "NFLX",
+     "direction": "CALLS",
+     "price": 64.46,
+     "stop": 60.06,
+     "day_chg": -0.21,
+     "contract": "Dec 31 $64C (2 DTE) 0.80/1.07 at 8:48 CT, OI 3,522, IV 42% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$0.96 \u2248 stock $64.52",
+     "symbol": "NFLX261231C00064000",
+     "qty": 9,
+     "opt_avg_vol": 2308,
+     "size": "max 9 contracts ($963)",
+     "mid": 0.94
+    },
+    {
+     "ticker": "XOM",
+     "direction": "CALLS",
+     "price": 162.43,
+     "stop": 152.62,
+     "day_chg": 0.64,
+     "contract": "Dec 31 $162.5C (2 DTE) 0.97/1.71 at 8:48 CT, OI 1,974, IV 30% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$1.38 \u2248 stock $162.51",
+     "symbol": "XOM261231C00162500",
+     "qty": 5,
+     "opt_avg_vol": 1192,
+     "size": "max 5 contracts ($855)",
+     "mid": 1.34
+    },
+    {
+     "ticker": "NET",
+     "direction": "CALLS",
+     "price": 399.15,
+     "stop": 336.18,
+     "day_chg": 1.35,
+     "contract": "Dec 31 $400C (2 DTE) 6.30/7.30 at 8:48 CT, OI 474, IV 53% \u26a0\ufe0f wide spread",
+     "target": "+3% target: option ~$7.00 \u2248 stock $399.51",
+     "symbol": "NET261231C00400000",
+     "qty": 1,
+     "opt_avg_vol": 649,
+     "size": "max 1 contract ($730)",
+     "mid": 6.8
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 212
+  },
+  {
    "time": "2026-12-29T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52526382392",
@@ -19360,7 +19505,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-29T09:15:00-05:00",
+ "last_checked": "2026-12-29T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

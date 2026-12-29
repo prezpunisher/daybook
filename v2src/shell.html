@@ -61,6 +61,10 @@ button { font: inherit; color: inherit; }
 .main { border: 1px solid var(--line); border-radius: 22px; background: var(--rail); box-shadow: var(--shadow); min-width: 0; }
 .bar { padding: 14px 22px; border-bottom: 1px solid var(--line); color: var(--fg-2); font-weight: 500; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
 .bar .note { font-size: 12px; color: var(--fg-3); }
+.bar .age { font-size: 12px; color: var(--fg-3); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: flex-end; }
+.bar .age span { white-space: nowrap; }
+.bar .age b { color: var(--fg-2); font-weight: 500; }
+.bar .age .stale, .bar .age .stale b { color: var(--warn); }
 .view { padding: 20px 22px 28px; }
 .view[hidden] { display: none !important; }
 .seg[hidden], select[hidden]:not(#ovPlan) { display: none !important; }
@@ -261,7 +265,7 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
   </aside>
 
   <main class="main">
-    <div class="bar"><span id="barTitle">Overview</span><span class="note">New design · preview · the current pages are unchanged</span></div>
+    <div class="bar"><span id="barTitle">Overview</span><span class="age" id="dataAge" aria-live="polite"></span></div>
 
     <section class="view" id="view-overview">
       <div class="ov-top">
@@ -355,6 +359,75 @@ select.sel { background: var(--panel); color: var(--fg); border: 1px solid var(-
 <!--__MODAL__-->
 
 <script src="../ui.js"></script>
+<script>
+// ---- how fresh the data is: every .json the page loads is noted with the time written inside it, and the bar shows
+// it for the files behind the tab you're on (and, on Overview and Calendar, behind what you picked there).
+(() => {
+  const LABEL = { "status.json": "Daybook runs", "live_trades.json": "Live trades", "no_trade.json": "No-trade list",
+    "tracking.json": "Paper tracking", "history.json": "2-year backtest", "cheap.json": "Bot backtest & paper", "ledger.json": "Backtest/paper/live ledger",
+    "z2.json": "#2z paper", "2z.json": "#2z study", "2w.json": "#2w study", "advisor.json": "Advisor", "explore.json": "Better plans",
+    "explore_2y.json": "Better plans (2y)", "later.json": "Later entries", "strategy.json": "Live rules", "config_options.json": "Config options",
+    "backtests/index.json": "Config backtests" };
+  // files that should be rewritten every weekday evening (the others change only when a study or a rule changes)
+  const DAILY = new Set(["status.json", "live_trades.json", "tracking.json", "history.json", "cheap.json", "ledger.json", "z2.json", "advisor.json", "explore.json"]);
+  const TABS = { db: ["status.json", "live_trades.json", "no_trade.json"], sm: ["cheap.json", "live_trades.json"], pb: ["cheap.json"],
+    ta: ["advisor.json", "tracking.json", "history.json", "explore.json"], cf: ["strategy.json", "backtests/index.json", "cheap.json"],
+    lb: ["tracking.json", "cheap.json", "ledger.json"] };
+  const OVERVIEW = { real: ["live_trades.json"], adv: ["tracking.json"], paper: ["cheap.json"], test: ["cheap.json"], z2: ["2z.json", "z2.json"], picks: ["status.json"] };
+  const CALENDAR = id => !id ? [] : id === "bot" ? ["ledger.json"] : id === "bt10" ? ["cheap.json"] : id === "2z" ? ["2z.json", "z2.json"] : id === "2zp" ? ["z2.json"]
+    : id === "2w" ? ["2w.json"] : id === "watch" ? ["status.json"] : id.startsWith("advbt") ? ["history.json"] : id.startsWith("adv") ? ["tracking.json"] : [];
+  const seen = {};
+  const fileOf = u => { const parts = u.pathname.split("/"), f = parts.pop();
+    if (!f.endsWith(".json") || /^\d{4}-\d\d-\d\d\.json$/.test(f)) return null;        // per-day price files are not data sources
+    return parts[parts.length - 1] === "backtests" ? "backtests/" + f : f; };
+  // a time with no zone was written by a GitHub Actions run, whose clock is UTC
+  const parse = v => { if (!v) return null; const t = String(v);
+    if (/^\d{4}-\d\d-\d\d$/.test(t)) return { at: new Date(t + "T12:00:00"), dateOnly: true };
+    const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t + "Z"); return isNaN(d) ? null : { at: d }; };
+  const stampOf = (d, res) => {
+    let v = d && (d.updated || d.generated || d.built);
+    if (!v && d && Array.isArray(d.runs) && d.runs.length) v = d.runs[0].time || d.runs.map(r => r.created || "").sort().pop();
+    if (!v && d && d.last_checked) v = d.last_checked;
+    return parse(v) || parse(res.headers.get("last-modified"));
+  };
+  const orig = window.fetch.bind(window);
+  window.fetch = (input, init) => orig(input, init).then(res => {
+    try { const f = fileOf(new URL(typeof input === "string" ? input : input.url, location.href));
+      if (f && LABEL[f] && res.ok) res.clone().json().then(d => { seen[f] = stampOf(d, res) || { at: null }; render(); }).catch(() => {}); } catch (e) {}
+    return res; });
+  const CT = { timeZone: "America/Chicago" };
+  const ago = d => { const m = Math.round((Date.now() - d) / 60000);
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 48 * 60 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + " days ago"; };
+  // daily data is late when it's older than the latest weekday 3 pm CT that is at least 12 hours ago
+  const due = () => { const ct = s => new Date(new Date(s).toLocaleString("en-US", CT));
+    const now = new Date(), off = now - ct(now); let d = new Date(now - 12 * 3600e3);
+    for (let i = 0; i < 7; i++, d = new Date(d - 86400e3)) { const c = ct(d); if (c.getDay() === 0 || c.getDay() === 6) continue;
+      c.setHours(15, 0, 0, 0); const at = new Date(c.getTime() + off); if (at <= now - 12 * 3600e3) return at; }
+    return null; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const files = () => { const v = (document.querySelector(".view:not([hidden])") || {}).id?.slice(5);
+    if (v === "overview") return OVERVIEW[window.V2OvSrc ? window.V2OvSrc() : "real"] || [];
+    if (v === "cal") return CALENDAR(window.V2CalId ? window.V2CalId() : null);
+    return TABS[v] || []; };
+  let last = "";
+  function render() {
+    const el = document.getElementById("dataAge"); if (!el) return;
+    const limit = due();
+    const html = files().map(f => { const x = seen[f], name = esc(LABEL[f]);
+      if (!x) return `<span>${name}: <b>loading…</b></span>`;
+      if (!x.at) return `<span>${name}: <b>time not recorded</b></span>`;
+      const when = x.dateOnly ? x.at.toLocaleDateString("en-US", { ...CT, month: "short", day: "numeric", year: "numeric" })
+        : x.at.toLocaleString("en-US", { ...CT, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " CT";
+      const late = DAILY.has(f) && limit && x.at < limit;
+      return `<span${late ? ' class="stale"' : ""} title="${esc(LABEL[f])} data updated ${esc(when)}${late ? " — older than the last evening update, which may have failed" : ""}">${late ? "⚠ " : ""}${name} updated <b>${esc(x.dateOnly ? when : ago(x.at))}</b></span>`; }).join("");
+    if (html !== last) { el.innerHTML = html; last = html; }
+  }
+  window.addEventListener("hashchange", render);
+  document.addEventListener("click", () => setTimeout(render, 0));
+  document.addEventListener("change", () => setTimeout(render, 0));
+  setInterval(render, 30000);
+})();
+</script>
 <script>
 // ---- theme: night by default, remembered in this browser
 (() => {

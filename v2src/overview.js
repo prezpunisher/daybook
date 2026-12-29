@@ -67,6 +67,7 @@ window.V2Metrics = metrics; window.V2Sources = SOURCES;
 
 // ---- state
 let src = "real", plan = "auto", range = "all";
+window.V2OvSrc = () => src;
 const rangeRows = rows => {
   if (range === "all" || !rows.length) return rows;
   const last = rows.reduce((a, r) => r.date > a ? r.date : a, "");

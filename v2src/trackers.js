@@ -84,6 +84,7 @@ const advPlans = tracking().then(t => (t.plans || []).filter(p => KEEP_ADV.inclu
   .catch(() => []);
 
 let all = [], current = null, layer = "compare", rows = [], sigs = [], led = null;
+window.V2CalId = () => current && current.id;
 try { layer = localStorage.getItem("v2-layer") || "compare"; } catch (e) {}
 
 async function init() {

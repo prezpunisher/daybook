@@ -1,6 +1,95 @@
 {
  "runs": [
   {
+   "time": "2026-12-30T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52768682985",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-30",
+   "vix": 15.6,
+   "vix_text": "VIX 15.6 (normal)",
+   "aligned": 749,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "PANW",
+    "BE",
+    "GEV",
+    "MRNA",
+    "NET",
+    "NXPI",
+    "MPWR",
+    "TMO"
+   ],
+   "skipped_thin": [
+    "AVGO (408/day)",
+    "META (40/day)",
+    "CRWV (215/day)",
+    "CSCO (56/day)",
+    "V (17/day)",
+    "CRWD (60/day)",
+    "XOM (306/day)",
+    "SHOP (126/day)",
+    "MA (11/day)",
+    "ANET (21/day)",
+    "HD (12/day)",
+    "ABBV (23/day)",
+    "FTNT (31/day)",
+    "MCHP (42/day)",
+    "TTWO (4/day)",
+    "VZ (134/day)",
+    "RKLB (70/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "SPY",
+     "direction": "CALLS",
+     "price": 736.81,
+     "stop": 709.14,
+     "day_chg": 0.07,
+     "contract": "Jan 04 $737C (5 DTE) 3.17/3.19 at 8:48 CT, OI 2,596, IV 9%",
+     "target": "+3% target: option ~$3.28 \u2248 stock $736.99",
+     "symbol": "SPY270104C00737000",
+     "qty": 3,
+     "opt_avg_vol": 3821,
+     "size": "max 3 contracts ($957)",
+     "mid": 3.18
+    },
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 274.72,
+     "stop": 258.36,
+     "day_chg": 0.27,
+     "contract": "Jan 04 $275C (5 DTE) 1.96/1.98 at 8:48 CT, OI 1,071, IV 15%",
+     "target": "+3% target: option ~$2.03 \u2248 stock $274.84",
+     "symbol": "AMZN270104C00275000",
+     "qty": 5,
+     "opt_avg_vol": 1172,
+     "size": "max 5 contracts ($990)",
+     "mid": 1.97
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 214.61,
+     "stop": 189.48,
+     "day_chg": 2.92,
+     "contract": "Jan 08 $215C (9 DTE) 3.75/3.95 at 8:48 CT, OI 1,803, IV 25%",
+     "target": "+3% target: option ~$3.97 \u2248 stock $214.80",
+     "symbol": "PLTR270108C00215000",
+     "qty": 2,
+     "opt_avg_vol": 891,
+     "size": "max 2 contracts ($790)",
+     "mid": 3.85
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 206
+  },
+  {
    "time": "2026-12-30T09:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52755548882",
@@ -19880,7 +19969,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-30T09:15:01-05:00",
+ "last_checked": "2026-12-30T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

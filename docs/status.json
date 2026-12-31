@@ -1,6 +1,66 @@
 {
  "runs": [
   {
+   "time": "2026-12-31T09:45:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52980174019",
+   "kind": "watchlist",
+   "universe": 2051,
+   "downloaded": 2051,
+   "session": "2026-12-31",
+   "vix": 17.6,
+   "vix_text": "VIX 17.6 (normal)",
+   "aligned": 710,
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "META",
+    "PANW",
+    "BE",
+    "APP",
+    "MRNA",
+    "NET",
+    "GE",
+    "VLO"
+   ],
+   "skipped_thin": [
+    "AMZN (459/day)",
+    "CRWD (198/day)",
+    "BRK-B (28/day)",
+    "XOM (287/day)",
+    "SHOP (6/day)",
+    "HD (31/day)",
+    "ABBV (21/day)",
+    "IBM (49/day)",
+    "DDOG (56/day)",
+    "CEG (7/day)",
+    "FTNT (82/day)",
+    "T (243/day)",
+    "TTWO (7/day)",
+    "VZ (360/day)",
+    "RKLB (148/day)",
+    "SNPS (3/day)"
+   ],
+   "picks": [
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 212.36,
+     "stop": 192.57,
+     "day_chg": -0.26,
+     "contract": "Jan 08 $212.5C (8 DTE) 6.10/6.45 at 8:48 CT, OI 583, IV 48%",
+     "target": "+3% target: option ~$6.46 \u2248 stock $212.71",
+     "symbol": "PLTR270108C00212500",
+     "qty": 1,
+     "opt_avg_vol": 1039,
+     "size": "max 1 contract ($645)",
+     "mid": 6.28
+    }
+   ],
+   "notified": true,
+   "result": "watchlist sent",
+   "seconds": 197
+  },
+  {
    "time": "2026-12-31T09:15:00-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/52969414492",
@@ -20186,7 +20246,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-31T09:15:00-05:00",
+ "last_checked": "2026-12-31T09:45:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

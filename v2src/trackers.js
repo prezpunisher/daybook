@@ -36,7 +36,7 @@ let zview = "kept", zfilter = "all", zall = [];
 try { zview = localStorage.getItem("v2-z") || "kept"; } catch (e) {}
 if (!["kept", "dropped", "both"].includes(zview)) zview = "kept";
 
-const KEEP_ADV = ["2v", "5", "4", "2s"];         // the plans the bot trades, plus the two strongest candidates
+const KEEP_ADV = ["2v", "2m", "5", "4", "2s"];   // the plans the bot trades, plus the strongest candidates (#2m = #2v, puts only with SPY under its 50-day average)
 const TRACKERS = [
   { id: "bot", group: "The bot (#2v + #5)", name: "The bot: backtest · paper · live", layered: true,
     about: L => ({
@@ -69,13 +69,14 @@ const TRACKERS = [
       return out; }) },
 ];
 const history = () => once("history", () => get(ADV + "history.json"));
-const planText = p => `${p.setup}${Object.keys(p.filters).length ? ": " + Object.values(p.filters).map(v => Array.isArray(v) ? "VIX " + v.map(x => x.replace(/^VIX /, "")).join(" or ") : v).join(" · ") : ", every gap (no filter)"}. ` +
+const planText = p => `${p.setup}${Object.keys(p.filters).length ? ": " + Object.values(p.filters).map(v => Array.isArray(v) ? "VIX " + v.map(x => x.replace(/^VIX /, "")).join(" or ") : v).join(" · ") : ", every gap (no filter)"}` +
+  `${Object.values(p.put_filters || {}).map(v => " · puts only with " + v).join("")}. ` +
   `Exit: ${exitText(p.exit)}.`;
 // Each Advisor plan twice, under the same rules: the backtest (Massive prices, the 2-year study's 21 stocks, carried on
 // to the last finished day) and paper (each day's 8:45 signals across Daybook's whole list, Yahoo prices).
 const advPlans = tracking().then(t => (t.plans || []).filter(p => KEEP_ADV.includes(p.id)).flatMap(p => [
   { id: "adv" + p.id, group: "Trade Advisor plans ($1,000 a trade, paper)", name: `${pn(p.id)} · ${p.setup}`, kind: "paper",
-    about: () => `${planText(p)} Tracked on real option prices since Nov 4 across Daybook's daily stock list; stocks you won't trade left out.${["2v", "5"].includes(p.id) ? " The bot trades this plan." : " A candidate: strong on paper, not traded."}`,
+    about: () => `${planText(p)} Tracked on real option prices since Nov 4 across Daybook's daily stock list; stocks you won't trade left out.${["2v", "5"].includes(p.id) ? " The bot trades this plan." : p.put_filters ? " A candidate added Dec 31, 2026 to watch; the bot doesn't trade it." : " A candidate: strong on paper, not traded."}`,
     load: () => tracking().then(t => { const skip = new Set(t.no_trade || []); return t.rows.filter(r => r.plan === p.id && "ret" in r && !skip.has(r.ticker)).map(r => advRow(r, p)); }) },
   { id: "advbt" + p.id, group: "Trade Advisor plans ($1,000 a trade, backtest)", name: `${pn(p.id)} backtest · Feb 2025 → today`, kind: "test",
     about: () => `${planText(p)} The same rules replayed on real 1-minute option prices from Massive for the 21 stocks of the 2-year study, Feb 3, 2025 to the last finished trading day (extended each evening). Hypothetical.`,

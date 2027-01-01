@@ -10,7 +10,7 @@ const signed = v => (v > 0 ? "+" : "") + money(v);
 const tone = v => v > 0 ? "pos" : v < 0 ? "neg" : "muted";
 const MIN_N = 30;                                     // fewer trades than this: shown, but not ranked
 const PN = { "2v": "#2v", "5": "#5", A3: "All 3", L: "L" };
-const KEEP = ["2v", "5", "4", "2s"];
+const KEEP = ["2v", "2m", "5", "4", "2s"];
 
 function measure(rets, dates) {
   const n = rets.length; if (!n) return null;
@@ -40,6 +40,7 @@ async function init() {
   list = (t.plans || []).map(p => { const rs = t.rows.filter(r => r.plan === p.id && "ret" in r && !skip.has(r.ticker)).sort((a, b) => a.date.localeCompare(b.date));
     return { id: p.id, name: `${PN[p.id] || "#" + p.id} · ${p.setup}`, group: "Trade Advisor plan · paper since Nov 4",
       about: (Object.values(p.filters).map(v => Array.isArray(v) ? "VIX " + v.map(x => x.replace(/^VIX /, "")).join("/") : v).join(" · ") || "every gap") +
+        Object.values(p.put_filters || {}).map(v => " · puts only with " + v).join("") +
         ` · ${p.exit.target ? "+" + Math.round(p.exit.target * 100) + "% / " : ""}${p.exit.stop ? "−" + Math.round(p.exit.stop * 100) + "%" : "no stop"}`,
       status: ["2v", "5"].includes(p.id) ? "Bot trades it" : KEEP.includes(p.id) ? "Candidate" : "Retired from the menus",
       m: measure(rs.map(r => r.ret), rs.map(r => r.date)) }; }).filter(x => x.m);

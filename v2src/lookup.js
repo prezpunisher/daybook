@@ -67,9 +67,9 @@
   const getJSON = u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
   async function loadRecords() {
     if (records) return records;
-    const [status, live, cheap, tracking, strategy] = await Promise.all([getJSON("../status.json"), getJSON("../live_trades.json"),
-      getJSON(ADVROOT + "cheap.json"), getJSON(ADVROOT + "tracking.json"), getJSON(ADVROOT + "strategy.json")]);
-    records = { status, live, cheap, tracking, strategy };
+    const [status, live, cheap, tracking] = await Promise.all([getJSON("../status.json"), getJSON("../live_trades.json"),
+      getJSON(ADVROOT + "cheap.json"), getJSON(ADVROOT + "tracking.json")]);
+    records = { status, live, cheap, tracking };
     return records;
   }
   function eventsFor(t, d) {
@@ -416,7 +416,7 @@
     b.dataset.armed = "1"; b.textContent = "Click again to forget it"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Forget key"; }, 4000); return false; }
   $("keyToggle").onclick = () => { const p = $("keyPanel"); p.hidden = !p.hidden; if (!p.hidden) showKeyPanel(); };
   // quick picks: the stocks the bot watches (strategy.json), else a default list
-  (async () => { const st = await getJSON(ADVROOT + "strategy.json");
+  (async () => { const st = await getJSON("https://raw.githubusercontent.com/prezpunisher/trade-advisor/main/strategy.json");
     const list = [...new Set([...(st && st.tickers) || DEFAULT_TICKERS, "NVDA", "AMZN", "GOOGL", "TSLA"])].slice(0, 25);
     $("picks").innerHTML = list.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join(""); })();
   $("picks").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) search(b.dataset.t, $("date").value); });

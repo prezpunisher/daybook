@@ -1,6 +1,95 @@
 {
  "runs": [
   {
+   "time": "2027-01-01T09:15:00-05:00",
+   "trigger": "keeper",
+   "run_url": "https://github.com/prezpunisher/daybook/actions/runs/53142188884",
+   "kind": "premarket",
+   "universe": 2051,
+   "downloaded": 2050,
+   "aligned": 763,
+   "market": "VIX 17.7 (normal)",
+   "skipped_earnings": [],
+   "skipped_pricey": [
+    "AVGO",
+    "META",
+    "LLY",
+    "PANW",
+    "CRWD",
+    "STX",
+    "WDC"
+   ],
+   "picks": [
+    {
+     "ticker": "IWM",
+     "direction": "PUTS",
+     "price": 259.94,
+     "stop": 271.28,
+     "premarket": 259.3,
+     "day_chg": -0.25
+    },
+    {
+     "ticker": "AMZN",
+     "direction": "CALLS",
+     "price": 270.02,
+     "stop": 258.36,
+     "premarket": 269.72,
+     "day_chg": -0.11
+    },
+    {
+     "ticker": "PLTR",
+     "direction": "CALLS",
+     "price": 210.54,
+     "stop": 192.57,
+     "premarket": 209.18,
+     "day_chg": -0.65
+    },
+    {
+     "ticker": "BE",
+     "direction": "CALLS",
+     "price": 205.54,
+     "stop": 174.59,
+     "premarket": 204.26,
+     "day_chg": -0.62
+    },
+    {
+     "ticker": "CSCO",
+     "direction": "CALLS",
+     "price": 134.31,
+     "stop": 126.05,
+     "premarket": 134.56,
+     "day_chg": 0.19
+    },
+    {
+     "ticker": "V",
+     "direction": "CALLS",
+     "price": 434.24,
+     "stop": 429.39,
+     "premarket": 434.24,
+     "day_chg": 0.0
+    },
+    {
+     "ticker": "BRK-B",
+     "direction": "CALLS",
+     "price": 587.01,
+     "stop": 573.33,
+     "premarket": 586.19,
+     "day_chg": -0.14
+    },
+    {
+     "ticker": "XOM",
+     "direction": "CALLS",
+     "price": 163.73,
+     "stop": 155.52,
+     "premarket": 163.88,
+     "day_chg": 0.09
+    }
+   ],
+   "notified": true,
+   "result": "premarket sent",
+   "seconds": 138
+  },
+  {
    "time": "2026-12-31T16:15:01-05:00",
    "trigger": "keeper",
    "run_url": "https://github.com/prezpunisher/daybook/actions/runs/53033614183",
@@ -20300,7 +20389,7 @@
    "seconds": 489
   }
  ],
- "last_checked": "2026-12-31T16:15:01-05:00",
+ "last_checked": "2027-01-01T09:15:00-05:00",
  "settings": {
   "take_profit": 0.03,
   "stop_loss": 0.2,

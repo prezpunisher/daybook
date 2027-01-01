@@ -1,0 +1,77 @@
+<div class="lk-top">
+        <div><h1>Lookup</h1><p>Any stock, any day in the last 2 years: the whole session from 3 am to 7 pm CT, fetched live from Massive with your key, plus what Daybook, the bot and the Advisor did that day. Times are Central.</p></div>
+        <button type="button" class="lk-keybtn" id="lk-keyToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Massive key</button>
+      </div>
+
+      <section class="card2 lk-key" id="lk-keyPanel" aria-label="Massive key">
+        <div class="lk-keyhead"><b>Your Massive key</b> <span id="lk-keyState"></span></div>
+        <form id="lk-keyNew" autocomplete="off" hidden>
+          <p class="muted">Saved only in this browser, encrypted with a passphrase you choose. Nobody else can read it, not even on this device, without the passphrase. It's sent only to Massive and never shown again. You'll type the passphrase once per visit.</p>
+          <div class="lk-fields">
+            <label>Massive API key<input id="lk-keyIn" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <label>Passphrase (8+ characters)<input id="lk-pass1" type="password" autocomplete="new-password"></label>
+            <label>Passphrase again<input id="lk-pass2" type="password" autocomplete="new-password"></label>
+            <button class="lk-go" type="submit">Check and save</button>
+          </div>
+        </form>
+        <form id="lk-keyUnlock" autocomplete="off" hidden>
+          <div class="lk-fields">
+            <label>Passphrase<input id="lk-pass" type="password" autocomplete="current-password"></label>
+            <button class="lk-go" type="submit">Unlock</button>
+          </div>
+        </form>
+        <div id="lk-keyOn" class="lk-keyon" hidden>
+          <span class="muted">The key is unlocked in this page's memory only. Closing or reloading the page locks it again.</span>
+          <button type="button" id="lk-lock">Lock now</button>
+          <button type="button" id="lk-forget" class="danger">Forget key</button>
+        </div>
+        <div class="lk-keymsg" id="lk-keyMsg" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card2 lk-search">
+        <form id="lk-form" class="lk-form" autocomplete="off">
+          <label class="lk-t">Stock<input id="lk-ticker" placeholder="NVDA" maxlength="10" spellcheck="false" autocapitalize="characters"></label>
+          <label class="lk-d">Day<input id="lk-date" type="date"></label>
+          <div class="lk-nav"><button type="button" id="lk-prev" aria-label="Previous trading day">‹</button><button type="button" id="lk-next" aria-label="Next trading day">›</button></div>
+          <button class="lk-go" type="submit">Search</button>
+        </form>
+        <div class="lk-picks" id="lk-picks" aria-label="Quick picks"></div>
+      </section>
+
+      <div class="lk-msg" id="lk-msg" role="status" aria-live="polite" hidden></div>
+
+      <div id="lk-out" hidden>
+        <div class="lk-head"><h2 id="lk-title"></h2><span class="muted" id="lk-when"></span></div>
+        <div class="lk-tiles" id="lk-tiles"></div>
+
+        <section class="card2 lk-chartcard">
+          <div class="lk-tools">
+            <div class="lk-seg" id="lk-tfs" role="group" aria-label="Candle size">
+              <button type="button" data-tf="1" aria-pressed="false">1m</button><button type="button" data-tf="5" aria-pressed="true">5m</button><button type="button" data-tf="15" aria-pressed="false">15m</button><button type="button" data-tf="30" aria-pressed="false">30m</button><button type="button" data-tf="60" aria-pressed="false">1h</button>
+            </div>
+            <label class="lk-chk"><input type="checkbox" id="lk-ext" checked> Premarket &amp; after hours</label>
+          </div>
+          <div class="lk-legend">
+            <label class="lk-chk"><input type="checkbox" id="lk-showVwap" checked><span class="sw" style="background:var(--warn)"></span>VWAP</label>
+            <label class="lk-chk"><input type="checkbox" id="lk-showE20" checked><span class="sw" style="background:var(--accent-2)"></span>EMA 20 (this candle size)</label>
+            <label class="lk-chk"><input type="checkbox" id="lk-showE50" checked><span class="sw dash" style="border-color:var(--accent)"></span>15m EMA50</label>
+            <span><span class="sw dash" style="border-color:var(--fg-3)"></span>prior close</span>
+            <span><span class="sw" style="background:var(--panel-2);outline:1px solid var(--line-2)"></span>outside regular hours</span>
+          </div>
+          <div class="lk-canvas"><canvas id="lk-chart" aria-label="Price chart for the day" role="img"></canvas><div class="lk-cross" id="lk-cross" hidden></div><div class="lk-tip" id="lk-tip" hidden></div></div>
+          <div class="lk-legend lk-marks">
+            <span><span class="sw" style="background:var(--accent)"></span>Bot (real)</span>
+            <span><span class="sw" style="background:var(--teal)"></span>Bot paper</span>
+            <span><span class="sw" style="background:var(--fg-2)"></span>Bot backtest</span>
+            <span><span class="sw" style="background:var(--warn)"></span>Daybook pick</span>
+            <span><span class="sw" style="background:var(--accent-2)"></span>Advisor signal</span>
+            <span class="muted">▲ buy or calls · ▼ sell or puts · numbers match the list below</span>
+          </div>
+        </section>
+
+        <div class="lk-cols">
+          <section class="card2"><div class="hd"><div><h2>The session</h2></div></div><div class="lk-analysis" id="lk-analysis"></div></section>
+          <section class="card2"><div class="hd"><div><h2>Daybook, the bot and the Advisor</h2><p>Option trades are marked at their time on the stock chart.</p></div></div><ol class="lk-events" id="lk-events"></ol></section>
+        </div>
+        <section class="card2" style="margin-top:14px"><div class="hd"><div><h2>News</h2><p>From 3 pm CT the day before through the evening. Sentiment is Massive's read for this stock.</p></div></div><ul class="lk-news" id="lk-news"></ul></section>
+      </div>
